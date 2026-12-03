@@ -5,6 +5,9 @@ const ROOT = path.resolve(__dirname, '..');
 const CONFIG = require(path.join(ROOT, 'js/config.js'));
 const CATALOGO = require(path.join(ROOT, 'js/catalog-data.js'));
 const MANIFESTO = require(path.join(ROOT, 'tools/imagens/manifesto.json'));
+// Versão dos favicons: os arquivos mantêm os nomes do site anterior (cujos ícones tinham fundo preto).
+// Mudar este valor obriga navegadores e o iPhone a buscar os ícones de novo, em vez da cópia guardada.
+const ICONES_VERSAO = '20261203';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -157,10 +160,10 @@ ${pg.semIndexar ? '<meta name="robots" content="noindex">' : `<link rel="canonic
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#C8102E">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="icon" href="${r}images/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="${r}images/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="${r}images/favicon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="${r}images/favicon-180.png">
+<link rel="icon" href="${r}images/favicon.ico?v=${ICONES_VERSAO}" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="${r}images/favicon-32.png?v=${ICONES_VERSAO}">
+<link rel="icon" type="image/png" sizes="192x192" href="${r}images/favicon-192.png?v=${ICONES_VERSAO}">
+<link rel="apple-touch-icon" sizes="180x180" href="${r}images/favicon-180.png?v=${ICONES_VERSAO}">
 <link rel="preload" href="${r}fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${r}fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${pg.classe === 'pg-inicio' ? `<link rel="preload" href="${r}fonts/londrina-solid-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>\n` : ''}<link rel="stylesheet" href="${r}css/site.css?v=${ctx.versao}">

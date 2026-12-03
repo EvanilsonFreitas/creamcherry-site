@@ -54,7 +54,10 @@ function montarIco(itens) {
 async function favicons() {
   const salvar = (nome, dados) => fs.writeFileSync(path.join(ROOT, 'images', nome), dados);
   for (const lado of [32, 192]) salvar(`favicon-${lado}.png`, await icone(lado));
-  salvar('favicon.ico', montarIco(await Promise.all([16, 32, 48].map(async lado => [lado, await icone(lado)]))));
+  const ico = montarIco(await Promise.all([16, 32, 48].map(async lado => [lado, await icone(lado)])));
+  salvar('favicon.ico', ico);
+  // Cópia na raiz: navegadores, leitores e buscadores pedem /favicon.ico mesmo sem a tag <link>.
+  fs.writeFileSync(path.join(ROOT, 'favicon.ico'), ico);
   // Ícone de tela inicial do iPhone: o iOS pinta de preto o que for transparente; por isso o fundo
   // é o vermelho da marca, que mantém visível o aro branco do símbolo.
   salvar('favicon-180.png', await icone(180, { fundo: COR.cereja, folga: .07 }));

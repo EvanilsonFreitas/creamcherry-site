@@ -271,6 +271,45 @@ teste('logotipo: pelo menos 180 px no cabeçalho, sem encostar no que vem depois
   }
 });
 
+teste('favicon: transparente em 16, 32 e 48 px, igual na raiz e com versão que renova o cache', async ({ page }) => {
+  await ir(page, 'index.html');
+  const icones = await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map(l => ({ rel: l.rel, href: l.href })));
+  assert.equal(icones.length, 4, 'quatro ícones declarados');
+  for (const { href } of icones) assert.match(href, /\?v=\d{8}$/, href + ': sem versão para renovar o cache');
+  const m = await page.evaluate(async lista => {
+    const pixels = async blob => {
+      const img = await createImageBitmap(blob);
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, img.width, img.height).data;
+      let escurosOpacos = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60) escurosOpacos++;
+      const canto = (a, b) => [...d.slice((b * img.width + a) * 4, (b * img.width + a) * 4 + 4)];
+      return { lado: img.width, cantos: [canto(0, 0), canto(img.width - 1, 0), canto(0, img.height - 1), canto(img.width - 1, img.height - 1)], escurosOpacos };
+    };
+    const saida = {};
+    for (const { href } of lista) {
+      const b = await (await fetch(href, { cache: 'no-store' })).blob();
+      if (href.includes('.ico')) {
+        const v = new DataView(await b.arrayBuffer()), n = v.getUint16(4, true);
+        saida.ico = [];
+        for (let i = 0; i < n; i++) { const o = 6 + 16 * i; saida.ico.push(await pixels(b.slice(v.getUint32(o + 12, true), v.getUint32(o + 12, true) + v.getUint32(o + 8, true), 'image/png'))); }
+      } else saida[href.split('/').pop().split('?')[0]] = await pixels(b);
+    }
+    return saida;
+  }, icones);
+  assert.deepEqual(m.ico.map(e => e.lado), [16, 32, 48], 'o .ico traz 16, 32 e 48 px');
+  for (const e of [...m.ico, m['favicon-32.png'], m['favicon-192.png']]) {
+    assert.ok(e.cantos.every(c => c[3] === 0), `${e.lado} px: cantos não transparentes ${JSON.stringify(e.cantos)}`);
+    assert.equal(e.escurosOpacos, 0, `${e.lado} px: pixels pretos opacos`);
+  }
+  // Tela inicial do iPhone: fundo vermelho da marca, nunca preto.
+  assert.ok(m['favicon-180.png'].cantos.every(c => c[3] === 255 && c[0] > 150 && c[1] < 60), 'ícone do iPhone sem o fundo vermelho');
+  assert.equal(m['favicon-180.png'].escurosOpacos, 0, 'ícone do iPhone com pixels pretos');
+  // /favicon.ico é lido fora da página: o isolamento de rede do navegador não deixa a página buscá-lo.
+  const raiz = await page.request.get(`${BASE}/favicon.ico`), ico = await page.request.get(icones.find(i => i.href.includes('.ico')).href);
+  assert.equal(raiz.status(), 200, '/favicon.ico ausente');
+  assert.ok((await raiz.body()).equals(await ico.body()), '/favicon.ico diferente de images/favicon.ico');
+});
+
 teste('imagens: sem etiquetas sobre as fotos e uma única observação no rodapé', async ({ page }) => {
   for (const pagina of PAGINAS) {
     await ir(page, pagina);
