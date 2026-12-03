@@ -1,0 +1,11 @@
+{
+  "name": "creamcherry-tools-qa",
+  "private": true,
+  "description": "Testes locais. Nao faz parte do site publicado.",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "lighthouse": "^13.6.0",
+    "playwright": "^1.65.1"
+  }
+}

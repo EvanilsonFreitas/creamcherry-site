@@ -1,575 +1,248 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<!-- Gerado por tools/site/build.cjs a partir de _src/. Não edite este arquivo. -->
+<html lang="pt-BR" class="sem-js">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cardápio | CreamCherry Sobremesas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=Caveat:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/reset.css">
-  <link rel="stylesheet" href="../css/header.css">
-  <link rel="stylesheet" href="../css/sections.css">
-  <link rel="stylesheet" href="../css/footer.css">
-  <link rel="stylesheet" href="../css/animations.css">
-  <style>
-    .page-hero {
-      background: var(--red);
-      margin-top: 0;
-      padding-top: calc(var(--header-h) + 36px + 3.5rem);
-      padding-bottom: 7rem;
-      padding-left: 0;
-      padding-right: 0;
-      position: relative;
-      overflow: hidden;
-      text-align: center;
-    }
-    .page-hero::before { content:''; position:absolute; inset:0; background-image:radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px); background-size:28px 28px; }
-    .page-hero__content { position:relative; z-index:2; }
-    .page-hero h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.8rem); font-weight:900; color:white; margin:.4rem 0; line-height:1.15; }
-    .page-hero h1 em { font-style:italic; color:#FFD0D8; }
-    .page-hero p { color:rgba(255,255,255,0.82); font-size:1rem; max-width:520px; margin:.75rem auto 0; line-height:1.7; }
-    .page-hero__wave { position:absolute; bottom:-1px; left:0; right:0; line-height:0; }
-    .page-hero__wave svg { width:100%; height:60px; display:block; }
-
-    /* Cardápio layout */
-    .cardapio-page { padding:var(--space-lg) 0 var(--space-2xl); background:var(--gray-50); min-height:60vh; }
-
-    /* Toolbar */
-    .cardapio-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-    }
-
-    .search-bar {
-      position: relative;
-      flex: 1;
-      max-width: 360px;
-    }
-    .search-bar input {
-      width: 100%;
-      padding: .75rem 1rem .75rem 2.8rem;
-      border-radius: var(--radius-full);
-      border: 1.5px solid var(--gray-200);
-      font-size: .9rem;
-      background: white;
-      outline: none;
-      transition: border-color var(--dur-fast);
-      font-family: var(--font-body);
-    }
-    .search-bar input:focus { border-color: var(--red); }
-    .search-bar i { position:absolute; left:1rem; top:50%; transform:translateY(-50%); color:var(--gray-400); font-size:.9rem; }
-
-    /* Category tabs */
-    .cat-tabs {
-      display: flex;
-      gap: .5rem;
-      flex-wrap: wrap;
-    }
-    .cat-tab {
-      padding: .48rem 1.1rem;
-      border-radius: var(--radius-full);
-      font-size: .85rem;
-      font-weight: 600;
-      color: var(--gray-600);
-      background: white;
-      border: 1.5px solid var(--gray-200);
-      cursor: pointer;
-      transition: all var(--dur-fast);
-    }
-    .cat-tab:hover { color:var(--red); border-color:rgba(200,16,46,.25); background:var(--red-pale); }
-    .cat-tab.active { background:var(--red); color:white; border-color:var(--red); box-shadow:0 4px 12px rgba(200,16,46,.25); }
-
-    /* Results info */
-    .results-info { font-size:.82rem; color:var(--gray-400); margin-bottom:1.5rem; }
-    .results-info strong { color:var(--gray-700); }
-
-    /* Product grid */
-    .prod-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .prod-card {
-      background: white;
-      border-radius: var(--radius-lg);
-      border: 1.5px solid var(--gray-100);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: all var(--dur-base) var(--ease-out);
-      cursor: pointer;
-    }
-    .prod-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 12px 32px rgba(0,0,0,.09);
-      border-color: rgba(200,16,46,.18);
-    }
-
-    .prod-card__thumb {
-      height: 160px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 4rem;
-      transition: transform var(--dur-base) var(--ease-bounce);
-      position: relative;
-      overflow: hidden;
-    }
-    /* ↓ swap with real product image when available */
-    .prod-card__thumb img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      position: absolute; inset: 0;
-    }
-    .prod-card:hover .prod-card__thumb { transform: scale(1.04); }
-
-    .prod-card__body { padding:.9rem 1.1rem 1.1rem; flex:1; display:flex; flex-direction:column; gap:.35rem; }
-    .prod-card__cat  { font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--red); }
-    .prod-card__cat.c-vegano  { color:#2D8A4E; }
-    .prod-card__cat.c-gelatto { color:#1565C0; }
-    .prod-card__name { font-family:var(--font-display); font-size:1.05rem; font-weight:900; color:var(--gray-800); }
-    .prod-card__desc { font-size:.8rem; color:var(--gray-500); line-height:1.5; flex:1; }
-
-    .prod-card__footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: .6rem;
-      padding-top: .7rem;
-      border-top: 1px solid var(--gray-100);
-    }
-
-    .prod-card__actions { display:flex; gap:.4rem; }
-    .btn-saiba {
-      padding: .38rem .85rem;
-      border-radius: var(--radius-full);
-      font-size: .76rem;
-      font-weight: 700;
-      border: 1.5px solid var(--red);
-      color: var(--red);
-      background: transparent;
-      cursor: pointer;
-      transition: all var(--dur-fast);
-    }
-    .btn-saiba:hover { background:var(--red); color:white; }
-    .btn-add {
-      width:32px; height:32px;
-      border-radius:50%;
-      background:var(--red);
-      color:white;
-      border:none;
-      font-size:1.1rem;
-      display:flex; align-items:center; justify-content:center;
-      cursor:pointer;
-      transition:all var(--dur-fast) var(--ease-bounce);
-    }
-    .btn-add:hover { background:var(--red-dark); transform:scale(1.15); }
-
-    /* Empty state */
-    .empty-state {
-      grid-column: 1/-1;
-      text-align: center;
-      padding: 4rem 2rem;
-      color: var(--gray-400);
-    }
-    .empty-state i { font-size:3rem; margin-bottom:1rem; display:block; }
-
-    /* ════════════════════════════════════════
-       PRODUCT DETAIL MODAL
-    ════════════════════════════════════════ */
-    .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,.55);
-      z-index: 400;  /* below mobile-menu (9999) */
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity var(--dur-base) var(--ease-out);
-    }
-    .modal-backdrop.open { opacity:1; pointer-events:all; }
-
-    .modal {
-      background: white;
-      border-radius: var(--radius-xl);
-      max-width: 640px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      transform: translateY(24px) scale(.97);
-      transition: all var(--dur-base) var(--ease-out);
-    }
-    .modal-backdrop.open .modal { transform:translateY(0) scale(1); }
-
-    .modal__header {
-      height: 200px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 6rem;
-      position: relative;
-      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-      overflow: hidden;
-    }
-    .modal__header img {
-      width:100%; height:100%; object-fit:cover;
-      position:absolute; inset:0;
-    }
-    .modal__close {
-      position: absolute;
-      top: 1rem; right: 1rem;
-      width: 36px; height: 36px;
-      border-radius: 50%;
-      background: rgba(0,0,0,.35);
-      color: white;
-      border: none;
-      font-size: 1rem;
-      display: flex; align-items:center; justify-content:center;
-      cursor: pointer;
-      transition: background var(--dur-fast);
-      z-index: 2;
-    }
-    .modal__close:hover { background:rgba(0,0,0,.6); }
-
-    .modal__body { padding: 2rem; }
-    .modal__cat  { font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--red); margin-bottom:.3rem; }
-    .modal__name { font-family:var(--font-display); font-size:1.8rem; font-weight:900; color:var(--gray-800); margin-bottom:.5rem; }
-    .modal__desc { font-size:.95rem; color:var(--gray-600); line-height:1.75; margin-bottom:1.5rem; }
-
-    .modal__info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    .modal__info-item {
-      background: var(--gray-50);
-      border-radius: var(--radius-md);
-      padding: .85rem 1rem;
-    }
-    .modal__info-item label { font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-400); display:block; margin-bottom:.25rem; }
-    .modal__info-item span  { font-size:.9rem; font-weight:600; color:var(--gray-800); }
-
-    /* Nutrition table */
-    .modal__section-title {
-      font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
-      color:var(--gray-600); margin:1.5rem 0 .75rem;
-      padding-bottom:.5rem; border-bottom:1px solid var(--gray-100);
-    }
-    .nutrition-table { width:100%; border-collapse:collapse; font-size:.85rem; }
-    .nutrition-table th { text-align:left; font-weight:700; color:var(--gray-700); padding:.5rem .75rem; background:var(--gray-50); }
-    .nutrition-table td { padding:.45rem .75rem; border-bottom:1px solid var(--gray-100); color:var(--gray-700); }
-    .nutrition-table tr:last-child td { border-bottom:none; }
-
-    /* Ingredients tags */
-    .ingredients-list { display:flex; flex-wrap:wrap; gap:.5rem; }
-    .ing-tag { padding:.3rem .75rem; border-radius:var(--radius-full); font-size:.78rem; font-weight:600; background:var(--gray-100); color:var(--gray-700); }
-    .ing-tag.allergen { background:#FFF8E1; color:#8D6508; border:1px solid #FFD740; }
-
-    /* Allergen disclaimer */
-    .allergen-note {
-      font-size:.78rem; color:var(--gray-500); margin-top:1rem; line-height:1.6;
-      padding:.75rem 1rem; background:var(--gray-50); border-radius:var(--radius-md);
-    }
-
-    /* Modal footer */
-    .modal__footer {
-      padding: 1.25rem 2rem;
-      border-top: 1px solid var(--gray-100);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    .modal__price { font-family:var(--font-display); font-size:1.6rem; font-weight:900; color:var(--red); }
-
-    @media(max-width:600px){
-      .cardapio-toolbar { flex-direction:column; align-items:stretch; }
-      .search-bar { max-width:100%; }
-      .modal__info-grid { grid-template-columns:1fr; }
-      .modal__footer { flex-direction:column; }
-      .modal__footer .btn { width:100%; justify-content:center; }
-    }
-  </style>
-  <!-- ═══ FAVICON ═══ -->
-  <link rel="icon"             type="image/x-icon"    href="../images/favicon.ico">
-  <link rel="icon"             type="image/png" sizes="32x32"  href="../images/favicon-32.png">
-  <link rel="icon"             type="image/png" sizes="16x16"  href="../images/favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180"                 href="../images/favicon-180.png">
-  <meta name="theme-color" content="#C8102E">
-  <link rel="stylesheet" href="../css/commerce.css">
-<link rel="stylesheet" href="../css/editorial.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace('sem-js','js')</script>
+<title>Cardápio de sorvetes, gelattos e açaí | CreamCherry</title>
+<meta name="description" content="Veja os 16 sabores da CreamCherry: sorvetes tradicionais e especiais, gelattos e açaí. Busque por nome, linha ou humor.">
+<link rel="canonical" href="https://www.creamcherry.com.br/pages/cardapio.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="CreamCherry Sobremesas">
+<meta property="og:title" content="Cardápio de sorvetes, gelattos e açaí | CreamCherry">
+<meta property="og:description" content="Veja os 16 sabores da CreamCherry: sorvetes tradicionais e especiais, gelattos e açaí. Busque por nome, linha ou humor.">
+<meta property="og:url" content="https://www.creamcherry.com.br/pages/cardapio.html">
+<meta property="og:image" content="https://www.creamcherry.com.br/images/og-creamcherry-2026.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logotipo CreamCherry ao lado de uma taça com bolas de sorvete e cerejas (imagem ilustrativa)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#C8102E">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="../images/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-180.png">
+<link rel="preload" href="../fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css?v=b56be9f9">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://www.creamcherry.com.br/#organizacao","name":"CreamCherry Sobremesas","url":"https://www.creamcherry.com.br/","logo":"https://www.creamcherry.com.br/images/marca/creamcherry-vermelho-640.png","email":"comercial@creamcherry.com.br","telephone":"+5511989582586","address":{"@type":"PostalAddress","streetAddress":"Rua Abel Marciano de Oliveira, 85","addressLocality":"São Paulo","addressRegion":"SP","postalCode":"02175-030","addressCountry":"BR"},"sameAs":[]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.creamcherry.com.br/"},{"@type":"ListItem","position":2,"name":"Cardápio","item":"https://www.creamcherry.com.br/pages/cardapio.html"}]},{"@context":"https://schema.org","@type":"ItemList","name":"Cardápio CreamCherry","itemListElement":[{"@type":"ListItem","position":1,"name":"Baunilha Clássica","url":"https://www.creamcherry.com.br/pages/sabores/baunilha.html"},{"@type":"ListItem","position":2,"name":"Chocolate","url":"https://www.creamcherry.com.br/pages/sabores/chocolate.html"},{"@type":"ListItem","position":3,"name":"Morango Fresco","url":"https://www.creamcherry.com.br/pages/sabores/morango.html"},{"@type":"ListItem","position":4,"name":"Crocante de Amendoim","url":"https://www.creamcherry.com.br/pages/sabores/amendoim-crocante.html"},{"@type":"ListItem","position":5,"name":"Limão","url":"https://www.creamcherry.com.br/pages/sabores/limao.html"},{"@type":"ListItem","position":6,"name":"Cherry Cheesecake","url":"https://www.creamcherry.com.br/pages/sabores/cherry-cheesecake.html"},{"@type":"ListItem","position":7,"name":"Pistache","url":"https://www.creamcherry.com.br/pages/sabores/pistache.html"},{"@type":"ListItem","position":8,"name":"Nutella Trufado","url":"https://www.creamcherry.com.br/pages/sabores/nutella-trufado.html"},{"@type":"ListItem","position":9,"name":"Tiramisù","url":"https://www.creamcherry.com.br/pages/sabores/tiramisu.html"},{"@type":"ListItem","position":10,"name":"Coco & Maracujá","url":"https://www.creamcherry.com.br/pages/sabores/coco-maracuja.html"},{"@type":"ListItem","position":11,"name":"Açaí Power","url":"https://www.creamcherry.com.br/pages/sabores/acai-power.html"},{"@type":"ListItem","position":12,"name":"Matcha & Limão","url":"https://www.creamcherry.com.br/pages/sabores/matcha-limao.html"},{"@type":"ListItem","position":13,"name":"Gelatto Cereja","url":"https://www.creamcherry.com.br/pages/sabores/gelatto-cereja.html"},{"@type":"ListItem","position":14,"name":"Gelatto Pistacchio","url":"https://www.creamcherry.com.br/pages/sabores/gelatto-pistacchio.html"},{"@type":"ListItem","position":15,"name":"Gelatto Cioccolato Nero","url":"https://www.creamcherry.com.br/pages/sabores/gelatto-cioccolato-nero.html"},{"@type":"ListItem","position":16,"name":"Gelatto Fiordilatte","url":"https://www.creamcherry.com.br/pages/sabores/gelatto-fiordilatte.html"}]}]</script>
 </head>
-<body>
-
-  <div class="site-header-wrap">
-  <div class="announcement-bar">
-    <div class="announcement-track">
-      <span>🍒 Frete grátis acima de R$80 &nbsp;·&nbsp; +80 sabores artesanais &nbsp;·&nbsp; Gelattos feitos todo dia &nbsp;·&nbsp; 🍒 Frete grátis acima de R$80 &nbsp;·&nbsp; +80 sabores artesanais &nbsp;·&nbsp; Gelattos feitos todo dia</span>
+<body class="pg-cardapio">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<aside class="aviso-topo" aria-label="Informações da CreamCherry">
+  <p class="aviso-topo__ponta">Sorvetes, gelattos e açaí</p>
+  <p><a href="../pages/onde-pedir.html">Peça na Keeta, no 99Food ou no WhatsApp</a></p>
+  <p class="aviso-topo__ponta">São Paulo · <a href="tel:+5511989582586">(11) 98958-2586</a></p>
+</aside>
+<header class="cabecalho" data-cabecalho>
+  <div class="cabecalho__interno">
+    <a class="marca" href="../index.html"><img src="../images/marca/creamcherry-vermelho.svg" width="480" height="111" alt="CreamCherry, página inicial"></a>
+    <nav class="nav" aria-label="Principal"><ul><li class="nav__com-sub" data-sub><a href="../pages/cardapio.html" aria-current="page">Cardápio</a><button type="button" class="nav__abre-sub" aria-expanded="false" aria-controls="sub-cardapio"><span class="so-leitor">Mostrar as linhas do cardápio</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button><ul class="nav__sub" id="sub-cardapio"><li><a href="../pages/cardapio.html">Todos os sabores</a></li><li><a href="../pages/cardapio.html?linha=tradicionais">Tradicionais</a></li><li><a href="../pages/cardapio.html?linha=especiais">Especiais</a></li><li><a href="../pages/cardapio.html?linha=gelattos">Gelattos</a></li><li><a href="../pages/cardapio.html?cat=acai">Açaí</a></li><li><a href="../pages/cardapio.html?cat=complementos">Complementos</a></li></ul></li><li><a href="../pages/onde-pedir.html">Onde pedir</a></li><li><a href="../pages/sobre.html">Sobre</a></li><li><a href="../pages/atacado.html">Atacado</a></li><li><a href="../pages/franquias.html">Franquias</a></li><li><a href="../pages/suporte.html">Ajuda</a></li></ul></nav>
+    <div class="cabecalho__acoes">
+      <button type="button" class="cabecalho__busca" data-abre-busca aria-haspopup="dialog" aria-expanded="false" aria-controls="busca-global"><span class="so-leitor">Buscar no site</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <a class="btn btn--cereja cabecalho__pedir" href="../pages/onde-pedir.html">Pedir agora<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <button type="button" class="abre-menu" data-abre-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="so-leitor">Abrir menu</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
   </div>
-
-  <header class="header" id="header">
-    <div class="header__inner">
-      <a href="../index.html" class="header__logo">
-        <img src="../images/logos/logo-branco-transparent.png"  alt="CreamCherry" class="logo-white">
-        <img src="../images/logos/logo-original-transparent.png" alt="CreamCherry" class="logo-color">
-      </a>
-      <nav class="header__nav">
-        <a href="../index.html"    class="nav__link">Home</a>
-        <a href="sobre.html"       class="nav__link">Sobre nós</a>
-        <a href="cardapio.html"    class="nav__link active">Cardápio</a>
-        <a href="atacado.html"     class="nav__link">Atacado</a>
-        <a href="franquias.html"   class="nav__link">Franquias</a>
-        <a href="suporte.html"     class="nav__link">Suporte</a>
-      </nav>
-      <div class="header__actions">
-        <a href="https://oia.99app.com/dlp9/VkoEdY" target="_blank" class="btn btn--red" rel="noopener noreferrer"><i class="fa-solid fa-motorcycle"></i> Pedir Agora</a>
-      </div>
-      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</header>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu__topo">
+    <img src="../images/marca/creamcherry-branco.svg" width="480" height="111" alt="CreamCherry" loading="lazy">
+    <button type="button" class="menu__fecha" data-fecha-menu><span class="so-leitor">Fechar menu</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="menu__rolagem">
+    <nav aria-label="Menu principal"><ul><li><a href="../index.html">Início<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/cardapio.html" aria-current="page">Cardápio<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/onde-pedir.html">Onde pedir<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/sobre.html">Sobre<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/atacado.html">Atacado<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/franquias.html">Franquias<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/suporte.html">Ajuda<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li></ul></nav>
+    <div class="botoes"><a class="btn btn--cereja btn--bloco" href="../pages/onde-pedir.html">Pedir agora</a><a class="btn btn--linha btn--bloco" style="--b-fg:var(--creme);--b-borda:var(--creme)" href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="so-leitor"> (abre em nova aba)</span></a></div>
+    <p class="menu__contato">Rua Abel Marciano de Oliveira, 85<br>Parque Novo Mundo, São Paulo<br>(11) 98958-2586</p>
+  </div>
+</dialog>
+<dialog class="busca-global" id="busca-global" aria-labelledby="busca-global-titulo" data-raiz="../" data-indice="../js/busca-indice.json?v=b56be9f9">
+  <div class="busca-global__caixa">
+    <div class="busca-global__topo"><h2 id="busca-global-titulo">Buscar no site</h2><button type="button" class="busca-global__fecha" data-fecha-busca><span class="so-leitor">Fechar busca</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="busca-global__campo"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="text" inputmode="search" id="busca-global-campo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="busca-global-lista" aria-label="O que você procura?" placeholder="Sabor, entrega, atacado…" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    <p class="so-leitor" role="status" aria-live="polite" data-busca-status></p>
+    <div class="busca-global__corpo" data-busca-corpo>
+      <p class="busca-global__aviso" data-busca-aviso hidden></p>
+      <div id="busca-global-lista" role="listbox" aria-label="Resultados da busca" hidden></div>
+      <div class="busca-global__inicio" data-busca-inicio><p>Digite para procurar sabores, linhas, canais de pedido, perguntas e informações da CreamCherry.</p><ul role="list" aria-label="Atalhos"><li><a class="chip" href="../pages/cardapio.html">Cardápio</a></li><li><a class="chip" href="../pages/onde-pedir.html">Onde pedir</a></li><li><a class="chip" href="../pages/atacado.html">Atacado</a></li><li><a class="chip" href="../pages/franquias.html">Franquias</a></li><li><a class="chip" href="../pages/suporte.html">Central de ajuda</a></li></ul></div>
+      <div class="busca-global__vazio" data-busca-vazio hidden><p><strong data-busca-vazio-titulo>Nada encontrado</strong></p><p data-busca-vazio-texto>Confira a grafia ou tente uma palavra mais geral.</p><ul role="list" aria-label="Onde procurar"><li><a class="chip" href="../pages/cardapio.html">Ver o cardápio</a></li><li><a class="chip" href="../pages/suporte.html">Central de ajuda</a></li></ul></div>
     </div>
-    
-  </header>
-  </div><!-- /site-header-wrap -->
+    <p class="busca-global__dicas" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> fechar</span></p>
+  </div>
+</dialog>
+<main id="conteudo" tabindex="-1">
 
-  <!-- Mobile menu — OUTSIDE header to avoid stacking context trap -->
-  <div class="mobile-menu" id="mobileMenu">
-      <button class="mobile-menu__close" id="mobileClose"><i class="fa-solid fa-xmark"></i></button>
-      <div class="mobile-menu__logo"><img src="../images/logos/logo-original-transparent.png" alt="CreamCherry" style="height:44px;width:auto;"></div>
-      <nav class="mobile-menu__nav">
-        <a href="../index.html"><i class="fa-solid fa-house"></i> Home</a>
-        <a href="sobre.html"><i class="fa-solid fa-circle-info"></i> Sobre nós</a>
-        <a href="cardapio.html"><i class="fa-solid fa-ice-cream"></i> Cardápio</a>
-        <a href="atacado.html"><i class="fa-solid fa-box-open"></i> Atacado</a>
-        <a href="franquias.html"><i class="fa-solid fa-handshake"></i> Franquias</a>
-        <a href="suporte.html"><i class="fa-solid fa-headset"></i> Suporte</a>
-      </nav>
-      <a href="https://wa.me/5511989582586" target="_blank" class="btn btn--red btn--lg" style="margin-top:2rem;width:100%;justify-content:center;" rel="noopener noreferrer">Pedir Agora</a>
-      <div class="mobile-menu__social">
-        <a href="#"><i class="fa-brands fa-instagram"></i></a>
-        <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-        <a href="#"><i class="fa-brands fa-facebook"></i></a>
-      </div>
+<section class="cardapio-topo s-cereja" aria-labelledby="cardapio-titulo">
+  <div class="wrap cardapio-topo__grade">
+    <div><span class="rotulo">Cardápio</span><h1 id="cardapio-titulo" class="t-display">Qual vai<br>ser hoje?</h1><p class="lead">16 sabores entre sorvetes, gelattos e açaí. Filtre por linha, procure pelo nome ou escolha pelo humor.</p></div>
+    <div class="cardapio-topo__bolas" aria-hidden="true"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-chocolate-200.avif 200w, ../images/produtos/bolas/bola-chocolate-400.avif 400w, ../images/produtos/bolas/bola-chocolate-600.avif 600w, ../images/produtos/bolas/bola-chocolate-800.avif 800w, ../images/produtos/bolas/bola-chocolate-1254.avif 1254w" sizes="(min-width:62rem) 18rem, 30vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-chocolate-200.webp 200w, ../images/produtos/bolas/bola-chocolate-400.webp 400w, ../images/produtos/bolas/bola-chocolate-600.webp 600w, ../images/produtos/bolas/bola-chocolate-800.webp 800w, ../images/produtos/bolas/bola-chocolate-1254.webp 1254w" sizes="(min-width:62rem) 18rem, 30vw"><img src="../images/produtos/bolas/bola-chocolate-400.webp" width="400" height="400" alt="" fetchpriority="high" decoding="async"></picture><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-morango-200.avif 200w, ../images/produtos/bolas/bola-morango-400.avif 400w, ../images/produtos/bolas/bola-morango-600.avif 600w, ../images/produtos/bolas/bola-morango-800.avif 800w, ../images/produtos/bolas/bola-morango-1254.avif 1254w" sizes="(min-width:62rem) 18rem, 30vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-morango-200.webp 200w, ../images/produtos/bolas/bola-morango-400.webp 400w, ../images/produtos/bolas/bola-morango-600.webp 600w, ../images/produtos/bolas/bola-morango-800.webp 800w, ../images/produtos/bolas/bola-morango-1254.webp 1254w" sizes="(min-width:62rem) 18rem, 30vw"><img src="../images/produtos/bolas/bola-morango-400.webp" width="400" height="400" alt="" fetchpriority="high" decoding="async"></picture><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-pistache-200.avif 200w, ../images/produtos/bolas/bola-pistache-400.avif 400w, ../images/produtos/bolas/bola-pistache-600.avif 600w, ../images/produtos/bolas/bola-pistache-800.avif 800w, ../images/produtos/bolas/bola-pistache-1254.avif 1254w" sizes="(min-width:62rem) 18rem, 30vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-pistache-200.webp 200w, ../images/produtos/bolas/bola-pistache-400.webp 400w, ../images/produtos/bolas/bola-pistache-600.webp 600w, ../images/produtos/bolas/bola-pistache-800.webp 800w, ../images/produtos/bolas/bola-pistache-1254.webp 1254w" sizes="(min-width:62rem) 18rem, 30vw"><img src="../images/produtos/bolas/bola-pistache-400.webp" width="400" height="400" alt="" fetchpriority="high" decoding="async"></picture></div>
+  </div>
+</section>
+
+<section class="filtros" aria-label="Busca e filtros" data-filtros>
+  <div class="wrap">
+    <form class="busca" id="buscar" role="search" action="cardapio.html" method="get">
+      <label for="busca" class="so-leitor">Buscar sabor</label>
+      <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" id="busca" name="q" class="controle" placeholder="Buscar sabor, ex.: pistache" autocomplete="off" enterkeyhint="search">
+    </form>
+    <div class="filtros__grupos">
+      <div class="trilho" data-trilho><div class="trilho__faixa" role="group" aria-label="Categoria"><button type="button" class="chip" data-grupo="categoria" data-valor="todos" aria-pressed="true">Todos <small>16</small></button><button type="button" class="chip" data-grupo="categoria" data-valor="sorvetes" aria-pressed="false">Sorvetes <small>15</small></button><button type="button" class="chip" data-grupo="categoria" data-valor="acai" aria-pressed="false">Açaí <small>1</small></button><button type="button" class="chip" data-grupo="categoria" data-valor="complementos" aria-pressed="false">Complementos</button></div></div>
+      <div class="trilho" data-trilho><div class="trilho__faixa" role="group" aria-label="Linha"><button type="button" class="chip" data-grupo="linha" data-valor="todos" aria-pressed="true">Todas as linhas</button><button type="button" class="chip" data-grupo="linha" data-valor="tradicionais" aria-pressed="false">Tradicionais <small>5</small></button><button type="button" class="chip" data-grupo="linha" data-valor="especiais" aria-pressed="false">Especiais <small>7</small></button><button type="button" class="chip" data-grupo="linha" data-valor="gelattos" aria-pressed="false">Gelattos <small>4</small></button></div></div>
     </div>
+    <p class="filtros__dica" aria-hidden="true">Deslize para ver mais filtros</p>
+  </div>
+</section>
 
-  <main>
-    <section class="page-hero">
-      <div class="container page-hero__content">
-        <span class="eyebrow" style="color:rgba(255,255,255,0.75)">Nosso Cardápio</span>
-        <h1>Sabores que <em>apaixonam</em></h1>
-        <p>+80 sabores artesanais. Clique em "Ver detalhes" para ver ingredientes, tabela nutricional e muito mais.</p>
-      </div>
-      <div class="page-hero__wave">
-        <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,30 C480,60 960,0 1440,30 L1440,60 L0,60 Z" fill="#f9f9f9"/></svg>
-      </div>
-    </section>
-    <div class="container editorial-strip" aria-label="Inspirações de sorvetes e açaí"><figure class="editorial-photo reveal"><img src="../images/editorial/sorvetes-e-casquinhas.jpg" alt="Sorvetes de diferentes cores ao lado de casquinhas e colheres" width="1000" height="1500" loading="lazy" decoding="async"><figcaption>Imagem ilustrativa</figcaption></figure><figure class="editorial-photo reveal"><img src="../images/editorial/acai-com-frutas.jpg" alt="Tigela de açaí com frutas e acompanhamentos" width="1000" height="1333" loading="lazy" decoding="async"><figcaption>Imagem ilustrativa</figcaption></figure></div>
-
-
-    <section class="cardapio-page">
-      <div class="container">
-        <div class="cardapio-toolbar">
-          <div class="search-bar">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="searchInput" aria-label="Buscar produto ou sabor" placeholder="Buscar sabor... ex: chocolate, morango" oninput="applyFilters()">
-          </div>
-          <div class="cat-tabs" id="catTabs" role="group" aria-label="Categorias"></div>
-        </div>
-
-        <div class="catalog-filters"><div id="subTabs" class="cat-tabs" role="group" aria-label="Apresentações"></div><label class="catalog-line">Linha <select id="lineFilter"><option value="todos">Todas as linhas</option><option value="tradicionais">Tradicionais</option><option value="especiais">Especiais</option><option value="veganos">Veganos</option><option value="gelattos">Gelattos</option></select></label></div><div id="presentationTabs" class="cat-tabs" role="group" aria-label="Volumes"></div>
-        <p class="results-info" id="resultsInfo" aria-live="polite"></p>
-        <div class="prod-grid" id="prodGrid"></div><noscript>Ative o JavaScript para navegar pelo catálogo ou consulte nosso atendimento pelo WhatsApp.</noscript><div class="delivery-options" data-delivery></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Product Detail Modal -->
-  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true" inert onclick="closeModal(event)">
-    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalName">
-      <div class="modal__header" id="modalHeader">
-        <button class="modal__close" aria-label="Fechar detalhes" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="modal__body">
-        <div class="modal__cat"  id="modalCat"></div>
-        <div class="modal__name" id="modalName"></div>
-        <div class="modal__desc" id="modalDesc"></div>
-        <div class="modal__info-grid" id="modalInfoGrid"></div>
-        <div class="modal__section-title">Ingredientes principais</div>
-        <div class="ingredients-list" id="modalIngredients"></div>
-        <p class="allergen-note" id="modalAllergenNote"></p>
-        <div class="modal__section-title">Informação Nutricional <span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:.82rem;color:var(--gray-400)">(porção 100g)</span></div>
-        <table class="nutrition-table" id="modalNutrition">
-          <thead><tr><th>Nutriente</th><th>Qtd.</th><th>%VD</th></tr></thead>
-          <tbody id="modalNutritionBody"></tbody>
-        </table>
-      </div>
-      <div class="modal__footer" style="gap:1rem;flex-wrap:wrap;">
-        <a href="https://oia.99app.com/dlp9/VkoEdY" target="_blank" class="btn btn--red btn--lg" style="flex:1;justify-content:center;min-width:200px" rel="noopener noreferrer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="white" style="flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-          Pedir pelo 99Food
-        </a>
-        <a href="https://wa.me/5511989582586?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20" id="modalWhatsapp" target="_blank" class="btn btn--outline" style="flex:1;justify-content:center;min-width:160px" rel="noopener noreferrer">
-          <i class="fa-brands fa-whatsapp"></i> WhatsApp
-        </a>
-      </div>
+<section class="secao secao--justa" aria-labelledby="resultados-titulo">
+  <div class="wrap">
+    <h2 id="resultados-titulo" class="so-leitor">Sabores</h2>
+    <div class="resultado-barra">
+      <p role="status" aria-live="polite" data-contagem><strong>16</strong> sabores. Consulte a disponibilidade antes de pedir.</p>
+      <div class="resultado-barra__ativos"><span data-perfil-ativo hidden></span><button type="button" class="chip" data-limpar hidden>Limpar filtros</button></div>
+    </div>
+    <noscript><p class="aviso">Os filtros precisam de JavaScript. Todos os sabores aparecem abaixo.</p></noscript>
+    <ul class="grade-produtos" role="list" data-grade><li class="produto" data-slug="baunilha" data-categoria="sorvetes" data-linha="tradicionais" data-perfis="classicos" style="--fundo:#F6EBC9">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-baunilha-200.avif 200w, ../images/produtos/bolas/bola-baunilha-400.avif 400w, ../images/produtos/bolas/bola-baunilha-600.avif 600w, ../images/produtos/bolas/bola-baunilha-800.avif 800w, ../images/produtos/bolas/bola-baunilha-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-baunilha-200.webp 200w, ../images/produtos/bolas/bola-baunilha-400.webp 400w, ../images/produtos/bolas/bola-baunilha-600.webp 600w, ../images/produtos/bolas/bola-baunilha-800.webp 800w, ../images/produtos/bolas/bola-baunilha-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-baunilha-400.webp" width="400" height="400" alt="" fetchpriority="high" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Tradicional</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/baunilha.html">Baunilha Clássica</a></h3><p class="produto__resumo">O ponto de partida de qualquer taça: suave, cremosa e boa companhia para quase tudo.</p></div>
+  </li><li class="produto" data-slug="chocolate" data-categoria="sorvetes" data-linha="tradicionais" data-perfis="intensos classicos" style="--fundo:#E8D3CB">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-chocolate-200.avif 200w, ../images/produtos/bolas/bola-chocolate-400.avif 400w, ../images/produtos/bolas/bola-chocolate-600.avif 600w, ../images/produtos/bolas/bola-chocolate-800.avif 800w, ../images/produtos/bolas/bola-chocolate-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-chocolate-200.webp 200w, ../images/produtos/bolas/bola-chocolate-400.webp 400w, ../images/produtos/bolas/bola-chocolate-600.webp 600w, ../images/produtos/bolas/bola-chocolate-800.webp 800w, ../images/produtos/bolas/bola-chocolate-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-chocolate-400.webp" width="400" height="400" alt="" fetchpriority="high" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Tradicional</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/chocolate.html">Chocolate</a></h3><p class="produto__resumo">Chocolate de presença, para quem gosta de sabor que fica na memória.</p></div>
+  </li><li class="produto" data-slug="morango" data-categoria="sorvetes" data-linha="tradicionais" data-perfis="frutados classicos" style="--fundo:#FAD0D4">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-morango-200.avif 200w, ../images/produtos/bolas/bola-morango-400.avif 400w, ../images/produtos/bolas/bola-morango-600.avif 600w, ../images/produtos/bolas/bola-morango-800.avif 800w, ../images/produtos/bolas/bola-morango-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-morango-200.webp 200w, ../images/produtos/bolas/bola-morango-400.webp 400w, ../images/produtos/bolas/bola-morango-600.webp 600w, ../images/produtos/bolas/bola-morango-800.webp 800w, ../images/produtos/bolas/bola-morango-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-morango-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Tradicional</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/morango.html">Morango Fresco</a></h3><p class="produto__resumo">Rosa, perfumado e com aquela lembrança de infância que nunca sai de moda.</p></div>
+  </li><li class="produto" data-slug="amendoim-crocante" data-categoria="sorvetes" data-linha="tradicionais" data-perfis="tostados" style="--fundo:#EFD9B8">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-amendoim-crocante-200.avif 200w, ../images/produtos/bolas/bola-amendoim-crocante-400.avif 400w, ../images/produtos/bolas/bola-amendoim-crocante-600.avif 600w, ../images/produtos/bolas/bola-amendoim-crocante-800.avif 800w, ../images/produtos/bolas/bola-amendoim-crocante-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-amendoim-crocante-200.webp 200w, ../images/produtos/bolas/bola-amendoim-crocante-400.webp 400w, ../images/produtos/bolas/bola-amendoim-crocante-600.webp 600w, ../images/produtos/bolas/bola-amendoim-crocante-800.webp 800w, ../images/produtos/bolas/bola-amendoim-crocante-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-amendoim-crocante-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Tradicional</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/amendoim-crocante.html">Crocante de Amendoim</a></h3><p class="produto__resumo">O gosto tostado do amendoim, com a graça de uma textura que chama atenção.</p></div>
+  </li><li class="produto" data-slug="limao" data-categoria="sorvetes" data-linha="tradicionais" data-perfis="refrescantes frutados" style="--fundo:#FBF2B8">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-limao-200.avif 200w, ../images/produtos/bolas/bola-limao-400.avif 400w, ../images/produtos/bolas/bola-limao-600.avif 600w, ../images/produtos/bolas/bola-limao-800.avif 800w, ../images/produtos/bolas/bola-limao-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-limao-200.webp 200w, ../images/produtos/bolas/bola-limao-400.webp 400w, ../images/produtos/bolas/bola-limao-600.webp 600w, ../images/produtos/bolas/bola-limao-800.webp 800w, ../images/produtos/bolas/bola-limao-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-limao-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Tradicional</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/limao.html">Limão</a></h3><p class="produto__resumo">Cítrico e vivo, é o respiro entre um sabor doce e outro.</p></div>
+  </li><li class="produto" data-slug="cherry-cheesecake" data-categoria="sorvetes" data-linha="especiais" data-perfis="frutados" style="--fundo:#FFD9DE">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-cherry-cheesecake-200.avif 200w, ../images/produtos/bolas/bola-cherry-cheesecake-400.avif 400w, ../images/produtos/bolas/bola-cherry-cheesecake-600.avif 600w, ../images/produtos/bolas/bola-cherry-cheesecake-800.avif 800w, ../images/produtos/bolas/bola-cherry-cheesecake-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-cherry-cheesecake-200.webp 200w, ../images/produtos/bolas/bola-cherry-cheesecake-400.webp 400w, ../images/produtos/bolas/bola-cherry-cheesecake-600.webp 600w, ../images/produtos/bolas/bola-cherry-cheesecake-800.webp 800w, ../images/produtos/bolas/bola-cherry-cheesecake-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-cherry-cheesecake-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Especial</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/cherry-cheesecake.html">Cherry Cheesecake</a></h3><p class="produto__resumo">A cereja da casa em um encontro inspirado no cheesecake.</p></div>
+  </li><li class="produto" data-slug="pistache" data-categoria="sorvetes" data-linha="especiais" data-perfis="tostados" style="--fundo:#E0EBCB">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-pistache-200.avif 200w, ../images/produtos/bolas/bola-pistache-400.avif 400w, ../images/produtos/bolas/bola-pistache-600.avif 600w, ../images/produtos/bolas/bola-pistache-800.avif 800w, ../images/produtos/bolas/bola-pistache-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-pistache-200.webp 200w, ../images/produtos/bolas/bola-pistache-400.webp 400w, ../images/produtos/bolas/bola-pistache-600.webp 600w, ../images/produtos/bolas/bola-pistache-800.webp 800w, ../images/produtos/bolas/bola-pistache-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-pistache-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Especial</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/pistache.html">Pistache</a></h3><p class="produto__resumo">Verde discreto e sabor marcante, para quem escolhe com calma.</p></div>
+  </li><li class="produto" data-slug="nutella-trufado" data-categoria="sorvetes" data-linha="especiais" data-perfis="intensos" style="--fundo:#E4D0C6">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-nutella-trufado-200.avif 200w, ../images/produtos/bolas/bola-nutella-trufado-400.avif 400w, ../images/produtos/bolas/bola-nutella-trufado-600.avif 600w, ../images/produtos/bolas/bola-nutella-trufado-800.avif 800w, ../images/produtos/bolas/bola-nutella-trufado-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-nutella-trufado-200.webp 200w, ../images/produtos/bolas/bola-nutella-trufado-400.webp 400w, ../images/produtos/bolas/bola-nutella-trufado-600.webp 600w, ../images/produtos/bolas/bola-nutella-trufado-800.webp 800w, ../images/produtos/bolas/bola-nutella-trufado-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-nutella-trufado-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Especial</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/nutella-trufado.html">Nutella Trufado</a></h3><p class="produto__resumo">Para os dias em que a vontade é de algo bem indulgente.</p></div>
+  </li><li class="produto" data-slug="tiramisu" data-categoria="sorvetes" data-linha="especiais" data-perfis="intensos classicos" style="--fundo:#EFE0CD">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-tiramisu-200.avif 200w, ../images/produtos/bolas/bola-tiramisu-400.avif 400w, ../images/produtos/bolas/bola-tiramisu-600.avif 600w, ../images/produtos/bolas/bola-tiramisu-800.avif 800w, ../images/produtos/bolas/bola-tiramisu-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-tiramisu-200.webp 200w, ../images/produtos/bolas/bola-tiramisu-400.webp 400w, ../images/produtos/bolas/bola-tiramisu-600.webp 600w, ../images/produtos/bolas/bola-tiramisu-800.webp 800w, ../images/produtos/bolas/bola-tiramisu-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-tiramisu-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Especial</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/tiramisu.html">Tiramisù</a></h3><p class="produto__resumo">Inspirado na sobremesa italiana, com café e cacau na lembrança.</p></div>
+  </li><li class="produto" data-slug="coco-maracuja" data-categoria="sorvetes" data-linha="especiais" data-perfis="frutados refrescantes" style="--fundo:#FBF1D0">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-coco-maracuja-200.avif 200w, ../images/produtos/bolas/bola-coco-maracuja-400.avif 400w, ../images/produtos/bolas/bola-coco-maracuja-600.avif 600w, ../images/produtos/bolas/bola-coco-maracuja-800.avif 800w, ../images/produtos/bolas/bola-coco-maracuja-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-coco-maracuja-200.webp 200w, ../images/produtos/bolas/bola-coco-maracuja-400.webp 400w, ../images/produtos/bolas/bola-coco-maracuja-600.webp 600w, ../images/produtos/bolas/bola-coco-maracuja-800.webp 800w, ../images/produtos/bolas/bola-coco-maracuja-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-coco-maracuja-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Especial</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/coco-maracuja.html">Coco &amp; Maracujá</a></h3><p class="produto__resumo">Tropical, com a doçura do coco e o azedinho do maracujá.</p></div>
+  </li><li class="produto" data-slug="acai-power" data-categoria="acai" data-linha="especiais" data-perfis="frutados" style="--fundo:#E5CDE0">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-acai-power-200.avif 200w, ../images/produtos/bolas/bola-acai-power-400.avif 400w, ../images/produtos/bolas/bola-acai-power-600.avif 600w, ../images/produtos/bolas/bola-acai-power-800.avif 800w, ../images/produtos/bolas/bola-acai-power-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-acai-power-200.webp 200w, ../images/produtos/bolas/bola-acai-power-400.webp 400w, ../images/produtos/bolas/bola-acai-power-600.webp 600w, ../images/produtos/bolas/bola-acai-power-800.webp 800w, ../images/produtos/bolas/bola-acai-power-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-acai-power-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Açaí · Especial</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/acai-power.html">Açaí Power</a></h3><p class="produto__resumo">O roxo profundo do açaí, gelado e cheio de personalidade.</p></div>
+  </li><li class="produto" data-slug="matcha-limao" data-categoria="sorvetes" data-linha="especiais" data-perfis="refrescantes" style="--fundo:#E3EBC8">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-matcha-limao-200.avif 200w, ../images/produtos/bolas/bola-matcha-limao-400.avif 400w, ../images/produtos/bolas/bola-matcha-limao-600.avif 600w, ../images/produtos/bolas/bola-matcha-limao-800.avif 800w, ../images/produtos/bolas/bola-matcha-limao-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-matcha-limao-200.webp 200w, ../images/produtos/bolas/bola-matcha-limao-400.webp 400w, ../images/produtos/bolas/bola-matcha-limao-600.webp 600w, ../images/produtos/bolas/bola-matcha-limao-800.webp 800w, ../images/produtos/bolas/bola-matcha-limao-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-matcha-limao-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Especial</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/matcha-limao.html">Matcha &amp; Limão</a></h3><p class="produto__resumo">O toque herbal do matcha com o frescor do limão.</p></div>
+  </li><li class="produto" data-slug="gelatto-cereja" data-categoria="sorvetes" data-linha="gelattos" data-perfis="frutados" style="--fundo:#F6CDD3">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-gelatto-cereja-200.avif 200w, ../images/produtos/bolas/bola-gelatto-cereja-400.avif 400w, ../images/produtos/bolas/bola-gelatto-cereja-600.avif 600w, ../images/produtos/bolas/bola-gelatto-cereja-800.avif 800w, ../images/produtos/bolas/bola-gelatto-cereja-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-gelatto-cereja-200.webp 200w, ../images/produtos/bolas/bola-gelatto-cereja-400.webp 400w, ../images/produtos/bolas/bola-gelatto-cereja-600.webp 600w, ../images/produtos/bolas/bola-gelatto-cereja-800.webp 800w, ../images/produtos/bolas/bola-gelatto-cereja-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-gelatto-cereja-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Gelatto</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/gelatto-cereja.html">Gelatto Cereja</a></h3><p class="produto__resumo">A cereja em primeiro plano, na linha Gelatto.</p></div>
+  </li><li class="produto" data-slug="gelatto-pistacchio" data-categoria="sorvetes" data-linha="gelattos" data-perfis="tostados" style="--fundo:#DFE8C6">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-gelatto-pistacchio-200.avif 200w, ../images/produtos/bolas/bola-gelatto-pistacchio-400.avif 400w, ../images/produtos/bolas/bola-gelatto-pistacchio-600.avif 600w, ../images/produtos/bolas/bola-gelatto-pistacchio-800.avif 800w, ../images/produtos/bolas/bola-gelatto-pistacchio-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-gelatto-pistacchio-200.webp 200w, ../images/produtos/bolas/bola-gelatto-pistacchio-400.webp 400w, ../images/produtos/bolas/bola-gelatto-pistacchio-600.webp 600w, ../images/produtos/bolas/bola-gelatto-pistacchio-800.webp 800w, ../images/produtos/bolas/bola-gelatto-pistacchio-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-gelatto-pistacchio-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Gelatto</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/gelatto-pistacchio.html">Gelatto Pistacchio</a></h3><p class="produto__resumo">Pistache na linha Gelatto, para provar com atenção.</p></div>
+  </li><li class="produto" data-slug="gelatto-cioccolato-nero" data-categoria="sorvetes" data-linha="gelattos" data-perfis="intensos" style="--fundo:#DCC5BC">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-gelatto-cioccolato-nero-200.avif 200w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-400.avif 400w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-600.avif 600w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-800.avif 800w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-gelatto-cioccolato-nero-200.webp 200w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-400.webp 400w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-600.webp 600w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-800.webp 800w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-gelatto-cioccolato-nero-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Gelatto</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/gelatto-cioccolato-nero.html">Gelatto Cioccolato Nero</a></h3><p class="produto__resumo">Chocolate escuro para quem prefere o amargo ao doce.</p></div>
+  </li><li class="produto" data-slug="gelatto-fiordilatte" data-categoria="sorvetes" data-linha="gelattos" data-perfis="classicos" style="--fundo:#F3EBDD">
+    <div class="produto__bandeja"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-gelatto-fiordilatte-200.avif 200w, ../images/produtos/bolas/bola-gelatto-fiordilatte-400.avif 400w, ../images/produtos/bolas/bola-gelatto-fiordilatte-600.avif 600w, ../images/produtos/bolas/bola-gelatto-fiordilatte-800.avif 800w, ../images/produtos/bolas/bola-gelatto-fiordilatte-1254.avif 1254w" sizes="(min-width:48rem) 18rem, 46vw"><source type="image/webp" srcset="../images/produtos/bolas/bola-gelatto-fiordilatte-200.webp 200w, ../images/produtos/bolas/bola-gelatto-fiordilatte-400.webp 400w, ../images/produtos/bolas/bola-gelatto-fiordilatte-600.webp 600w, ../images/produtos/bolas/bola-gelatto-fiordilatte-800.webp 800w, ../images/produtos/bolas/bola-gelatto-fiordilatte-1254.webp 1254w" sizes="(min-width:48rem) 18rem, 46vw"><img src="../images/produtos/bolas/bola-gelatto-fiordilatte-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></div>
+    <p class="produto__linha">Sorvete · Gelatto</p>
+    <div><h3 class="produto__nome"><a href="../pages/sabores/gelatto-fiordilatte.html">Gelatto Fiordilatte</a></h3><p class="produto__resumo">Branco e delicado: o sabor do creme em sua forma mais simples.</p></div>
+  </li></ul>
+    <div class="vazio" data-vazio hidden>
+      <h3 class="t-h3" data-vazio-titulo>Nenhum sabor com esses filtros</h3>
+      <p data-vazio-texto>Tente outro nome ou limpe os filtros para ver tudo.</p>
+      <div class="botoes"><button type="button" class="btn btn--tinta" data-limpar-vazio>Ver todos os sabores</button><a class="btn btn--linha" data-vazio-whats href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Queria%20saber%20sobre%20outras%20op%C3%A7%C3%B5es%20do%20card%C3%A1pio." target="_blank" rel="noopener noreferrer">Perguntar no WhatsApp<span class="so-leitor"> (abre em nova aba)</span></a></div>
     </div>
   </div>
+</section>
 
-  <footer class="footer">
-    <div class="footer__top">
-      <div class="footer__brand">
-        <div class="footer__logo"><img src="../images/logos/logo-branco-transparent.png" alt="CreamCherry" style="height:46px;width:auto;"></div>
-        <p>Sorvetes e gelattos artesanais feitos com ingredientes selecionados. Desde 2018 adoçando momentos especiais.</p>
-        <div class="footer__social">
-          <a href="#"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-          <a href="#"><i class="fa-brands fa-facebook"></i></a>
-          <a href="#"><i class="fa-brands fa-youtube"></i></a>
-          <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
-        </div>
-      </div>
-      <div class="footer__col">
-        <h4>Institucional</h4>
-        <ul>
-          <li><a href="sobre.html">Sobre nós</a></li>
-          <li><a href="sobre.html#historia">Nossa história</a></li>
-          <li><a href="sobre.html#sustentabilidade">Sustentabilidade</a></li>
-          <li><a href="#">Trabalhe conosco</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <h4>Produtos</h4>
-        <ul>
-          <li><a href="cardapio.html?cat=tradicionais">Tradicionais</a></li>
-          <li><a href="cardapio.html?cat=gelattos">Gelattos</a></li>
-          <li><a href="cardapio.html?cat=veganos">Veganos</a></li>
-          <li><a href="cardapio.html?cat=especiais">Especiais</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <h4>Atendimento</h4>
-        <ul>
-          <li><a href="suporte.html">Central de Ajuda</a></li>
-          <li><a href="suporte.html">Fale Conosco</a></li>
-          <li><a href="atacado.html">Encomendas Atacado</a></li>
-          <li><a href="#">Política de Entrega</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <h4>Seja um Parceiro</h4>
-        <ul>
-          <li><a href="franquias.html">Franquias</a></li>
-          <li><a href="#">Fornecedores</a></li>
-        </ul>
-        <div class="footer__apps">
-          <h4>Peça pelo app</h4>
-          <a href="#" class="app-badge"><i class="fa-brands fa-apple"></i> App Store</a>
-          <a href="#" class="app-badge"><i class="fa-brands fa-google-play"></i> Google Play</a>
-        </div>
-      </div>
+<section class="secao s-papel" aria-labelledby="humor-titulo">
+  <div class="wrap humor">
+    <div class="humor__intro"><span class="rotulo">Guia de escolha</span><h2 id="humor-titulo" class="t-h2">Escolha pelo <span class="realce">humor</span>.</h2><p class="suave">Não sabe o nome do sabor? Comece pelo que você quer sentir.</p></div>
+    <ul class="humor__lista" role="list">
+      <li><a href="cardapio.html?perfil=classicos" data-perfil="classicos">
+        <span class="humor__bola"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-baunilha-200.avif 200w, ../images/produtos/bolas/bola-baunilha-400.avif 400w, ../images/produtos/bolas/bola-baunilha-600.avif 600w, ../images/produtos/bolas/bola-baunilha-800.avif 800w, ../images/produtos/bolas/bola-baunilha-1254.avif 1254w" sizes="7rem"><source type="image/webp" srcset="../images/produtos/bolas/bola-baunilha-200.webp 200w, ../images/produtos/bolas/bola-baunilha-400.webp 400w, ../images/produtos/bolas/bola-baunilha-600.webp 600w, ../images/produtos/bolas/bola-baunilha-800.webp 800w, ../images/produtos/bolas/bola-baunilha-1254.webp 1254w" sizes="7rem"><img src="../images/produtos/bolas/bola-baunilha-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></span>
+        <span><strong>Clássicos</strong><span>Para começar pelo simples.</span></span>
+        <small>5 sabores</small><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a href="cardapio.html?perfil=intensos" data-perfil="intensos">
+        <span class="humor__bola"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-gelatto-cioccolato-nero-200.avif 200w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-400.avif 400w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-600.avif 600w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-800.avif 800w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-1254.avif 1254w" sizes="7rem"><source type="image/webp" srcset="../images/produtos/bolas/bola-gelatto-cioccolato-nero-200.webp 200w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-400.webp 400w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-600.webp 600w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-800.webp 800w, ../images/produtos/bolas/bola-gelatto-cioccolato-nero-1254.webp 1254w" sizes="7rem"><img src="../images/produtos/bolas/bola-gelatto-cioccolato-nero-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></span>
+        <span><strong>Intensos</strong><span>Chocolate, café e companhia.</span></span>
+        <small>4 sabores</small><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a href="cardapio.html?perfil=frutados" data-perfil="frutados">
+        <span class="humor__bola"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-gelatto-cereja-200.avif 200w, ../images/produtos/bolas/bola-gelatto-cereja-400.avif 400w, ../images/produtos/bolas/bola-gelatto-cereja-600.avif 600w, ../images/produtos/bolas/bola-gelatto-cereja-800.avif 800w, ../images/produtos/bolas/bola-gelatto-cereja-1254.avif 1254w" sizes="7rem"><source type="image/webp" srcset="../images/produtos/bolas/bola-gelatto-cereja-200.webp 200w, ../images/produtos/bolas/bola-gelatto-cereja-400.webp 400w, ../images/produtos/bolas/bola-gelatto-cereja-600.webp 600w, ../images/produtos/bolas/bola-gelatto-cereja-800.webp 800w, ../images/produtos/bolas/bola-gelatto-cereja-1254.webp 1254w" sizes="7rem"><img src="../images/produtos/bolas/bola-gelatto-cereja-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></span>
+        <span><strong>Frutados</strong><span>Cor viva e gosto de fruta.</span></span>
+        <small>6 sabores</small><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a href="cardapio.html?perfil=refrescantes" data-perfil="refrescantes">
+        <span class="humor__bola"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-limao-200.avif 200w, ../images/produtos/bolas/bola-limao-400.avif 400w, ../images/produtos/bolas/bola-limao-600.avif 600w, ../images/produtos/bolas/bola-limao-800.avif 800w, ../images/produtos/bolas/bola-limao-1254.avif 1254w" sizes="7rem"><source type="image/webp" srcset="../images/produtos/bolas/bola-limao-200.webp 200w, ../images/produtos/bolas/bola-limao-400.webp 400w, ../images/produtos/bolas/bola-limao-600.webp 600w, ../images/produtos/bolas/bola-limao-800.webp 800w, ../images/produtos/bolas/bola-limao-1254.webp 1254w" sizes="7rem"><img src="../images/produtos/bolas/bola-limao-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></span>
+        <span><strong>Refrescantes</strong><span>Leveza para dias quentes.</span></span>
+        <small>3 sabores</small><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a href="cardapio.html?perfil=tostados" data-perfil="tostados">
+        <span class="humor__bola"><picture><source type="image/avif" srcset="../images/produtos/bolas/bola-pistache-200.avif 200w, ../images/produtos/bolas/bola-pistache-400.avif 400w, ../images/produtos/bolas/bola-pistache-600.avif 600w, ../images/produtos/bolas/bola-pistache-800.avif 800w, ../images/produtos/bolas/bola-pistache-1254.avif 1254w" sizes="7rem"><source type="image/webp" srcset="../images/produtos/bolas/bola-pistache-200.webp 200w, ../images/produtos/bolas/bola-pistache-400.webp 400w, ../images/produtos/bolas/bola-pistache-600.webp 600w, ../images/produtos/bolas/bola-pistache-800.webp 800w, ../images/produtos/bolas/bola-pistache-1254.webp 1254w" sizes="7rem"><img src="../images/produtos/bolas/bola-pistache-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></picture></span>
+        <span><strong>Amendoim e pistache</strong><span>Sabores tostados e marcantes.</span></span>
+        <small>3 sabores</small><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="antes-titulo">
+  <div class="wrap duas-colunas">
+    <div><h2 id="antes-titulo" class="t-h2-alt">Antes de pedir</h2><p class="lead">O cardápio do site é informativo. Disponibilidade, valores e prazos aparecem no canal de pedido.</p></div>
+    <div class="pilha">
+      <p class="aviso aviso--alerta"><strong>Alergia ou restrição alimentar?</strong>Confirme ingredientes, alergênicos e possibilidade de contato cruzado com a equipe antes de consumir.</p>
+      <div class="botoes"><a class="btn btn--cereja" href="../pages/onde-pedir.html">Ver canais de pedido</a><a class="btn btn--linha" href="../pages/atacado.html">Pedido em quantidade</a></div>
     </div>
-    <div class="footer__mid">
-      <div class="footer__payment">
-        <span>Pagamento:</span>
-        <div class="payment-icons">
-          <!-- Visa -->
-          <div class="payment-badge" title="Visa">
-            <svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg">
-              <text x="0" y="13" font-family="Arial" font-weight="900" font-size="14" fill="#1A1F71">VISA</text>
-            </svg>
-          </div>
-          <!-- Mastercard -->
-          <div class="payment-badge" title="Mastercard" style="gap:3px;display:flex;align-items:center;padding:3px 5px">
-            <svg viewBox="0 0 38 24" width="38" height="24" xmlns="http://www.w3.org/2000/svg">
-              <rect width="38" height="24" rx="4" fill="white"/>
-              <circle cx="14" cy="12" r="8" fill="#EB001B"/>
-              <circle cx="24" cy="12" r="8" fill="#F79E1B"/>
-              <path d="M19 6.27a8 8 0 0 1 0 11.46A8 8 0 0 1 19 6.27z" fill="#FF5F00"/>
-            </svg>
-          </div>
-          <!-- Pix -->
-          <div class="payment-badge payment-badge--pix" title="Pix">
-            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-              <path d="M32 8l10.6 10.6-10.6 10.6L21.4 18.6z" fill="white"/>
-              <path d="M32 34.8l10.6 10.6L32 56l-10.6-10.6z" fill="white"/>
-              <path d="M8 32l10.6-10.6 10.6 10.6-10.6 10.6z" fill="white"/>
-              <path d="M34.8 32l10.6-10.6L56 32l-10.6 10.6z" fill="white"/>
-            </svg>
-          </div>
-          <!-- Elo -->
-          <div class="payment-badge" title="Elo" style="background:#FFD000">
-            <svg viewBox="0 0 48 20" xmlns="http://www.w3.org/2000/svg">
-              <text x="2" y="15" font-family="Arial" font-weight="900" font-size="13" fill="#00A0E0">elo</text>
-            </svg>
-          </div>
-          <!-- AmEx -->
-          <div class="payment-badge" title="American Express" style="background:#007BC1">
-            <svg viewBox="0 0 52 16" xmlns="http://www.w3.org/2000/svg">
-              <text x="0" y="13" font-family="Arial" font-weight="700" font-size="9.5" fill="white" letter-spacing="0.5">AMEX</text>
-            </svg>
-          </div>
-          <!-- VR -->
-          <div class="payment-badge payment-badge--vr" title="VR Benefícios">
-            <svg viewBox="0 0 36 20" xmlns="http://www.w3.org/2000/svg">
-              <rect width="36" height="20" rx="3" fill="#EF7D00"/>
-              <text x="4" y="14" font-family="Arial" font-weight="900" font-size="11" fill="white">VR</text>
-            </svg>
-          </div>
-          <!-- Alelo -->
-          <div class="payment-badge payment-badge--alelo" title="Alelo">
-            <svg viewBox="0 0 48 20" xmlns="http://www.w3.org/2000/svg">
-              <rect width="48" height="20" rx="3" fill="#EC1C24"/>
-              <text x="4" y="14" font-family="Arial" font-weight="700" font-size="10" fill="white">alelo</text>
-            </svg>
-          </div>
-          <!-- Dinheiro -->
-          <div class="payment-badge payment-badge--dinheiro" title="Dinheiro">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="1" y="5" width="22" height="14" rx="2" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <circle cx="12" cy="12" r="3" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <line x1="1" y1="9" x2="5" y2="9" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <line x1="19" y1="9" x2="23" y2="9" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <line x1="1" y1="15" x2="5" y2="15" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <line x1="19" y1="15" x2="23" y2="15" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-            </svg>
-          </div>
+  </div>
+</section>
+</main>
+<footer class="rodape" data-rodape>
+  <div class="wrap">
+    <div class="rodape__chamada">
+      <p>Já escolheu o seu sabor?</p>
+      <div class="botoes"><a class="btn btn--rosa" href="../pages/cardapio.html">Ver o cardápio<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="btn btn--linha" href="../pages/onde-pedir.html">Ver onde pedir</a></div>
+    </div>
+    <div class="rodape__grade">
+      <div class="rodape__marca"><img src="../images/marca/creamcherry-branco.svg" width="480" height="111" alt="CreamCherry" loading="lazy"><p>Sorvetes, açaí e sobremesas geladas em São Paulo.</p></div>
+      <nav aria-labelledby="r-explorar"><h2 id="r-explorar">Explorar</h2><ul><li><a href="../pages/cardapio.html">Cardápio</a></li><li><a href="../pages/onde-pedir.html">Onde pedir</a></li><li><a href="../pages/sobre.html">Sobre a CreamCherry</a></li></ul></nav>
+      <nav aria-labelledby="r-empresas"><h2 id="r-empresas">Empresas</h2><ul><li><a href="../pages/atacado.html">Atacado e encomendas</a></li><li><a href="../pages/franquias.html">Franquias e parcerias</a></li></ul></nav>
+      <nav aria-labelledby="r-ajuda"><h2 id="r-ajuda">Atendimento</h2><ul><li><a href="../pages/suporte.html">Central de ajuda</a></li><li><a href="../pages/suporte.html#contato">Fale conosco</a></li><li><a href="../pages/privacidade.html">Privacidade</a></li></ul></nav>
+      <div class="rodape__contato"><h2>Contato</h2><address>Rua Abel Marciano de Oliveira, 85<br>Parque Novo Mundo, São Paulo · SP<br><a href="tel:+5511989582586">(11) 98958-2586</a><br><a href="mailto:comercial@creamcherry.com.br">comercial@creamcherry.com.br</a></address>
         </div>
-      </div>
-      <div class="footer__delivery-brands">
-        <span>Peça via:</span>
-        <a href="https://oia.99app.com/dlp9/VkoEdY" target="_blank" class="del-brand" style="text-decoration:none" rel="noopener noreferrer">99Food</a>
-        <a href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" class="del-brand" style="text-decoration:none" rel="noopener noreferrer">WhatsApp</a>
-      </div>
     </div>
-
-    <div class="footer__bottom">
-      <p>© 2025 CreamCherry Sobremesas LTDA. Todos os direitos reservados.</p>
-      <div class="footer__legal"><a href="#">Termos</a><a href="#">Privacidade</a></div>
-    </div>
-  </footer>
-
-  <a href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Gostaria%20de%20fazer%20um%20pedido." class="whatsapp-float" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a>
-  <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastMsg"></span></div>
-
-  <script src="../js/config.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/forms.js"></script>
-  <script src="../js/catalog-data.js"></script>
-  <script src="../js/catalog.js"></script>
-  <script src="../js/commerce.js"></script>
-
-  <!-- VLibras Acessibilidade -->
-  <div vw class="enabled"><div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
-  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-  <script>new window.VLibras.Widget("https://vlibras.gov.br/app");</script>
+    <div class="rodape__base"><p class="rodape__legal"><span>© 2026 CreamCherry · CNPJ 65.090.121/0001-17</span><span>Imagens meramente ilustrativas.</span></p><button type="button" class="libras" data-libras><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5 5 0 0 1-4-2l-2.6-3.6a1.6 1.6 0 0 1 2.5-2L8 15"/></svg><span data-libras-texto>Ativar tradução em Libras</span></button></div>
+  </div>
+</footer>
+<a class="whats" data-whats href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.7z"/><path d="M9 9.2c0 3 2.8 5.8 5.8 5.8l1-1.6-2.1-1-1 1c-1.1-.4-2.1-1.4-2.5-2.5l1-1-1-2.1L9 9.2z" fill="currentColor" stroke="none"/></svg><span class="so-leitor">Falar com a CreamCherry no WhatsApp (abre em nova aba)</span></a>
+<script src="../js/config.js?v=b56be9f9" defer></script>
+<script src="../js/site.js?v=b56be9f9" defer></script>
+<script src="../js/busca.js?v=b56be9f9" defer></script>
+<script src="../js/catalog-data.js?v=b56be9f9" defer></script>
+<script src="../js/cardapio.js?v=b56be9f9" defer></script>
 </body>
 </html>

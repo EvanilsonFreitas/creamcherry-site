@@ -1,0 +1,15 @@
+{
+  "name": "creamcherry-site",
+  "private": true,
+  "description": "Site institucional e catálogo da CreamCherry Sobremesas (estático, GitHub Pages).",
+  "scripts": {
+    "build": "node tools/site/build.cjs",
+    "serve": "node tools/serve.cjs",
+    "validate": "node scripts/validate.cjs",
+    "check": "node tools/site/build.cjs && node scripts/validate.cjs",
+    "qa:e2e": "node tools/qa/e2e.cjs",
+    "qa:a11y": "node tools/qa/a11y.cjs",
+    "qa:lighthouse": "node tools/qa/lighthouse.cjs",
+    "qa:visual": "node tools/qa/visual.cjs"
+  }
+}

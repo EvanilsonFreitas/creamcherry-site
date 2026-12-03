@@ -1,467 +1,166 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<!-- Gerado por tools/site/build.cjs a partir de _src/. Não edite este arquivo. -->
+<html lang="pt-BR" class="sem-js">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Franquias | Cream Cherry</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=Caveat:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/reset.css">
-  <link rel="stylesheet" href="../css/header.css">
-  <link rel="stylesheet" href="../css/sections.css">
-  <link rel="stylesheet" href="../css/footer.css">
-  <link rel="stylesheet" href="../css/animations.css">
-  <style>
-    .page-hero {
-      background: var(--red);
-      margin-top: 0;
-      padding-top: calc(var(--header-h) + 36px + 3.5rem);
-      padding-bottom: 7rem;
-      padding-left: 0;
-      padding-right: 0;
-      position: relative;
-      overflow: hidden;
-      text-align: center;
-    }
-    .page-hero::before { content:''; position:absolute; inset:0; background-image:radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px); background-size:28px 28px; }
-    .page-hero__content { position:relative; z-index:2; }
-    .page-hero h1 { font-family:var(--font-display); font-size:clamp(2.8rem,6vw,4.5rem); font-weight:900; color:white; margin:.5rem 0; }
-    .page-hero h1 em { font-style:italic; color:#FFD0D8; }
-    .page-hero p { color:rgba(255,255,255,0.8); font-size:1.05rem; }
-    .page-hero__wave { position:absolute; bottom:-1px; left:0; right:0; line-height:0; }
-    .page-hero__wave svg { width:100%; height:60px; display:block; }
-
-    .franquias-page { padding: var(--space-xl) 0 var(--space-2xl); }
-
-    .benefits-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-      margin-bottom: var(--space-xl);
-    }
-
-    .benefit-card {
-      background: var(--white);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      border: 1.5px solid var(--gray-100);
-      text-align: center;
-      transition: all var(--dur-base) var(--ease-out);
-    }
-
-    .benefit-card:hover {
-      transform: translateY(-6px);
-      box-shadow: var(--shadow-md);
-      border-color: rgba(200,16,46,0.2);
-    }
-
-    .benefit-icon { font-size: 2.5rem; margin-bottom: 1rem; }
-    .benefit-card h4 { font-family:var(--font-display); font-size:1.1rem; font-weight:900; color:var(--gray-800); margin-bottom:.5rem; }
-    .benefit-card p  { font-size:.88rem; color:var(--gray-600); line-height:1.6; }
-
-    .franquias-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      align-items: start;
-    }
-
-    .modelo-info h3 { font-family:var(--font-display); font-size:1.8rem; font-weight:900; color:var(--gray-800); margin-bottom:1rem; }
-    .modelo-info h3 em { color:var(--red); font-style:italic; }
-
-    .modelo-items { display:flex; flex-direction:column; gap:1rem; margin-top:1.5rem; }
-    .modelo-item {
-      display:flex; align-items:center; gap:1rem;
-      padding:1rem 1.2rem;
-      background:var(--gray-50);
-      border-radius:var(--radius-md);
-      border-left:4px solid var(--red);
-    }
-    .modelo-item strong { font-weight:700; color:var(--gray-800); }
-    .modelo-item span   { font-size:.85rem; color:var(--gray-600); }
-
-    .franquia-form {
-      background: var(--white);
-      border-radius: var(--radius-xl);
-      padding: 2.5rem;
-      border: 1.5px solid var(--gray-100);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .franquia-form h3 { font-family:var(--font-display); font-size:1.5rem; font-weight:900; margin-bottom:1.5rem; color:var(--gray-800); }
-    .form-group { margin-bottom:1.2rem; }
-    .form-group label { display:block; font-size:.85rem; font-weight:600; color:var(--gray-600); margin-bottom:.4rem; }
-    .form-group input, .form-group select, .form-group textarea {
-      width:100%; padding:.8rem 1rem; border:1.5px solid var(--gray-200);
-      border-radius:var(--radius-md); font-size:.9rem; color:var(--gray-800);
-      outline:none; transition:border-color var(--dur-fast); background:var(--gray-50);
-    }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-      border-color:var(--red); background:white;
-    }
-    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-
-    @media (max-width:900px) {
-      .benefits-grid { grid-template-columns:1fr 1fr; }
-      .franquias-split { grid-template-columns:1fr; }
-    }
-    @media (max-width:540px) {
-      .benefits-grid { grid-template-columns:1fr; }
-    }
-  </style>
-  <!-- ═══ FAVICON ═══ -->
-  <link rel="icon"             type="image/x-icon"    href="../images/favicon.ico">
-  <link rel="icon"             type="image/png" sizes="32x32"  href="../images/favicon-32.png">
-  <link rel="icon"             type="image/png" sizes="16x16"  href="../images/favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180"                 href="../images/favicon-180.png">
-  <meta name="theme-color" content="#C8102E">
-<link rel="stylesheet" href="../css/commerce.css">
-<link rel="stylesheet" href="../css/editorial.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.replace('sem-js','js')</script>
+<title>Franquias e parcerias | CreamCherry Sobremesas</title>
+<meta name="description" content="Tem interesse em franquia ou parceria com a CreamCherry? Conheça o canal, veja como a conversa avança e registre o seu interesse.">
+<link rel="canonical" href="https://www.creamcherry.com.br/pages/franquias.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="CreamCherry Sobremesas">
+<meta property="og:title" content="Franquias e parcerias | CreamCherry Sobremesas">
+<meta property="og:description" content="Tem interesse em franquia ou parceria com a CreamCherry? Conheça o canal, veja como a conversa avança e registre o seu interesse.">
+<meta property="og:url" content="https://www.creamcherry.com.br/pages/franquias.html">
+<meta property="og:image" content="https://www.creamcherry.com.br/images/og-creamcherry-2026.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logotipo CreamCherry ao lado de uma taça com bolas de sorvete e cerejas (imagem ilustrativa)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#C8102E">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="../images/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-180.png">
+<link rel="preload" href="../fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css?v=b56be9f9">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://www.creamcherry.com.br/#organizacao","name":"CreamCherry Sobremesas","url":"https://www.creamcherry.com.br/","logo":"https://www.creamcherry.com.br/images/marca/creamcherry-vermelho-640.png","email":"comercial@creamcherry.com.br","telephone":"+5511989582586","address":{"@type":"PostalAddress","streetAddress":"Rua Abel Marciano de Oliveira, 85","addressLocality":"São Paulo","addressRegion":"SP","postalCode":"02175-030","addressCountry":"BR"},"sameAs":[]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.creamcherry.com.br/"},{"@type":"ListItem","position":2,"name":"Franquias e parcerias","item":"https://www.creamcherry.com.br/pages/franquias.html"}]}]</script>
 </head>
-<body>
-
-  <div class="site-header-wrap">
-  <div class="announcement-bar">
-    <div class="announcement-track">
-      <span>🍒 Seja um franqueado Cream Cherry &nbsp;·&nbsp; 🚀 Modelo rentável e acessível &nbsp;·&nbsp; 💼 Suporte completo &nbsp;·&nbsp; 🍒 Seja um franqueado Cream Cherry &nbsp;·&nbsp; 🚀 Modelo rentável e acessível &nbsp;·&nbsp; 💼 Suporte completo</span>
+<body class="pg-franquias">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<aside class="aviso-topo" aria-label="Informações da CreamCherry">
+  <p class="aviso-topo__ponta">Sorvetes, gelattos e açaí</p>
+  <p><a href="../pages/onde-pedir.html">Peça na Keeta, no 99Food ou no WhatsApp</a></p>
+  <p class="aviso-topo__ponta">São Paulo · <a href="tel:+5511989582586">(11) 98958-2586</a></p>
+</aside>
+<header class="cabecalho" data-cabecalho>
+  <div class="cabecalho__interno">
+    <a class="marca" href="../index.html"><img src="../images/marca/creamcherry-vermelho.svg" width="480" height="111" alt="CreamCherry, página inicial"></a>
+    <nav class="nav" aria-label="Principal"><ul><li class="nav__com-sub" data-sub><a href="../pages/cardapio.html">Cardápio</a><button type="button" class="nav__abre-sub" aria-expanded="false" aria-controls="sub-cardapio"><span class="so-leitor">Mostrar as linhas do cardápio</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button><ul class="nav__sub" id="sub-cardapio"><li><a href="../pages/cardapio.html">Todos os sabores</a></li><li><a href="../pages/cardapio.html?linha=tradicionais">Tradicionais</a></li><li><a href="../pages/cardapio.html?linha=especiais">Especiais</a></li><li><a href="../pages/cardapio.html?linha=gelattos">Gelattos</a></li><li><a href="../pages/cardapio.html?cat=acai">Açaí</a></li><li><a href="../pages/cardapio.html?cat=complementos">Complementos</a></li></ul></li><li><a href="../pages/onde-pedir.html">Onde pedir</a></li><li><a href="../pages/sobre.html">Sobre</a></li><li><a href="../pages/atacado.html">Atacado</a></li><li><a href="../pages/franquias.html" aria-current="page">Franquias</a></li><li><a href="../pages/suporte.html">Ajuda</a></li></ul></nav>
+    <div class="cabecalho__acoes">
+      <button type="button" class="cabecalho__busca" data-abre-busca aria-haspopup="dialog" aria-expanded="false" aria-controls="busca-global"><span class="so-leitor">Buscar no site</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <a class="btn btn--cereja cabecalho__pedir" href="../pages/onde-pedir.html">Pedir agora<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <button type="button" class="abre-menu" data-abre-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="so-leitor">Abrir menu</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
   </div>
-
-  <header class="header" id="header">
-    <div class="header__inner">
-            <a href="../index.html" class="header__logo">
-        <img src="../images/logos/logo-branco-transparent.png"  alt="CreamCherry" class="logo-white">
-        <img src="../images/logos/logo-original-transparent.png" alt="CreamCherry" class="logo-color">
-      </a>
-            <nav class="header__nav">
-        <a href="../index.html"    class="nav__link">Home</a>
-        <a href="sobre.html"       class="nav__link">Sobre nós</a>
-        <a href="cardapio.html"    class="nav__link">Cardápio</a>
-        <a href="atacado.html"     class="nav__link">Atacado</a>
-        <a href="franquias.html"   class="nav__link active">Franquias</a>
-        <a href="suporte.html"     class="nav__link ">Suporte</a>
-      </nav>
-      <div class="header__actions">
-        <a href="#form-franquia" class="btn btn--red">Quero ser parceiro</a>
-      </div>
-      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</header>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu__topo">
+    <img src="../images/marca/creamcherry-branco.svg" width="480" height="111" alt="CreamCherry" loading="lazy">
+    <button type="button" class="menu__fecha" data-fecha-menu><span class="so-leitor">Fechar menu</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="menu__rolagem">
+    <nav aria-label="Menu principal"><ul><li><a href="../index.html">Início<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/cardapio.html">Cardápio<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/onde-pedir.html">Onde pedir<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/sobre.html">Sobre<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/atacado.html">Atacado<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/franquias.html" aria-current="page">Franquias<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li><li><a href="../pages/suporte.html">Ajuda<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li></ul></nav>
+    <div class="botoes"><a class="btn btn--cereja btn--bloco" href="../pages/onde-pedir.html">Pedir agora</a><a class="btn btn--linha btn--bloco" style="--b-fg:var(--creme);--b-borda:var(--creme)" href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="so-leitor"> (abre em nova aba)</span></a></div>
+    <p class="menu__contato">Rua Abel Marciano de Oliveira, 85<br>Parque Novo Mundo, São Paulo<br>(11) 98958-2586</p>
+  </div>
+</dialog>
+<dialog class="busca-global" id="busca-global" aria-labelledby="busca-global-titulo" data-raiz="../" data-indice="../js/busca-indice.json?v=b56be9f9">
+  <div class="busca-global__caixa">
+    <div class="busca-global__topo"><h2 id="busca-global-titulo">Buscar no site</h2><button type="button" class="busca-global__fecha" data-fecha-busca><span class="so-leitor">Fechar busca</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="busca-global__campo"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="text" inputmode="search" id="busca-global-campo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="busca-global-lista" aria-label="O que você procura?" placeholder="Sabor, entrega, atacado…" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    <p class="so-leitor" role="status" aria-live="polite" data-busca-status></p>
+    <div class="busca-global__corpo" data-busca-corpo>
+      <p class="busca-global__aviso" data-busca-aviso hidden></p>
+      <div id="busca-global-lista" role="listbox" aria-label="Resultados da busca" hidden></div>
+      <div class="busca-global__inicio" data-busca-inicio><p>Digite para procurar sabores, linhas, canais de pedido, perguntas e informações da CreamCherry.</p><ul role="list" aria-label="Atalhos"><li><a class="chip" href="../pages/cardapio.html">Cardápio</a></li><li><a class="chip" href="../pages/onde-pedir.html">Onde pedir</a></li><li><a class="chip" href="../pages/atacado.html">Atacado</a></li><li><a class="chip" href="../pages/franquias.html">Franquias</a></li><li><a class="chip" href="../pages/suporte.html">Central de ajuda</a></li></ul></div>
+      <div class="busca-global__vazio" data-busca-vazio hidden><p><strong data-busca-vazio-titulo>Nada encontrado</strong></p><p data-busca-vazio-texto>Confira a grafia ou tente uma palavra mais geral.</p><ul role="list" aria-label="Onde procurar"><li><a class="chip" href="../pages/cardapio.html">Ver o cardápio</a></li><li><a class="chip" href="../pages/suporte.html">Central de ajuda</a></li></ul></div>
     </div>
-    
-  </header>
-  </div><!-- /site-header-wrap -->
+    <p class="busca-global__dicas" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> fechar</span></p>
+  </div>
+</dialog>
+<main id="conteudo" tabindex="-1">
+<nav class="trilha wrap" aria-label="Você está em"><ol><li><a href="../index.html">Início</a></li><li><span aria-current="page">Franquias e parcerias</span></li></ol></nav>
+<section class="parcerias-abre s-tinta" aria-labelledby="parcerias-titulo">
+  <div class="parcerias-abre__texto">
+    <span class="rotulo">Franquias e parcerias</span>
+    <h1 id="parcerias-titulo" class="t-h1">Quer levar a CreamCherry para perto de você?</h1>
+    <p class="lead">Este é o canal para quem tem interesse em franquia ou em outra forma de parceria com a marca. Conte quem você é, onde pretende atuar e qual é a sua ideia.</p>
+    <div class="botoes"><a class="btn btn--creme" href="#interesse">Registrar interesse</a><a class="btn btn--linha" href="../pages/sobre.html">Conhecer a marca</a></div>
+  </div>
+  <figure class="parcerias-abre__foto"><picture><source type="image/avif" srcset="../images/hero/hero-casquinha-duo-600.avif 600w, ../images/hero/hero-casquinha-duo-1000.avif 1000w, ../images/hero/hero-casquinha-duo-1600.avif 1600w" sizes="(min-width:62rem) 42vw, 100vw"><source type="image/webp" srcset="../images/hero/hero-casquinha-duo-600.webp 600w, ../images/hero/hero-casquinha-duo-1000.webp 1000w, ../images/hero/hero-casquinha-duo-1600.webp 1600w" sizes="(min-width:62rem) 42vw, 100vw"><img src="../images/hero/hero-casquinha-duo-600.webp" width="600" height="900" alt="Mão segurando uma casquinha com duas bolas de sorvete" fetchpriority="high" decoding="async"></picture></figure>
+</section>
 
-  <!-- Mobile menu — OUTSIDE header to avoid stacking context trap -->
-  <div class="mobile-menu" id="mobileMenu">
-      <button class="mobile-menu__close" id="mobileClose"><i class="fa-solid fa-xmark"></i></button>
-            <div class="mobile-menu__logo"><img src="../images/logos/logo-original-transparent.png" alt="CreamCherry" style="height:44px;width:auto;"></div>
-            <nav class="mobile-menu__nav">
-        <a href="../index.html"><i class="fa-solid fa-house"></i> Home</a>
-        <a href="sobre.html"><i class="fa-solid fa-circle-info"></i> Sobre nós</a>
-        <a href="cardapio.html"><i class="fa-solid fa-ice-cream"></i> Cardápio</a>
-        <a href="atacado.html"><i class="fa-solid fa-box-open"></i> Atacado</a>
-        <a href="franquias.html"><i class="fa-solid fa-handshake"></i> Franquias</a>
-        <a href="suporte.html"><i class="fa-solid fa-headset"></i> Suporte</a>
-      </nav>
-      <a href="#form-franquia" class="btn btn--red btn--lg" style="margin-top:2rem;width:100%;justify-content:center;">Quero ser parceiro</a>
-      <div class="mobile-menu__social">
-        <a href="#"><i class="fa-brands fa-instagram"></i></a>
-        <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-      </div>
+<section class="secao" aria-labelledby="marca-parceria">
+  <div class="wrap duas-colunas">
+    <div><span class="rotulo">A marca</span><h2 id="marca-parceria" class="t-h2">O que você levaria junto.</h2></div>
+    <dl class="atributos">
+      <div><dt>Uma identidade reconhecível</dt><dd>O selo das cerejas, o vermelho da casa e uma linguagem visual consistente em todos os pontos de contato.</dd></div>
+      <div><dt>Um cardápio variado</dt><dd>Sorvetes tradicionais e especiais, gelattos e açaí, organizados para facilitar a escolha. <a href="../pages/cardapio.html">Ver o cardápio</a>.</dd></div>
+      <div><dt>Canais de venda já conhecidos pelo público</dt><dd>O pedido pode ser feito por aplicativos de entrega ou por conversa direta. <a href="../pages/onde-pedir.html">Ver canais</a>.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="secao s-papel" aria-labelledby="reflexoes-titulo">
+  <div class="wrap">
+    <div class="cabeca"><span class="rotulo">Perfil de parceiro</span><h2 id="reflexoes-titulo" class="t-h2-alt">Quatro perguntas para pensar antes da conversa</h2><p class="suave">Não são requisitos. São pontos que costumam deixar a primeira conversa mais produtiva.</p></div>
+    <ul class="reflexoes" role="list"><li class="revelar"><strong>Onde</strong><p>Em que cidade ou bairro você imagina a CreamCherry? O que faz esse lugar fazer sentido?</p></li><li class="revelar"><strong>Como</strong><p>Você pensa em um ponto próprio, em um espaço dentro de um negócio que já existe ou em outra ideia?</p></li><li class="revelar"><strong>Quem</strong><p>Quem estará à frente no dia a dia? Qual é a experiência dessa pessoa com atendimento e alimentos?</p></li><li class="revelar"><strong>Quando</strong><p>Em que momento você gostaria de começar essa conversa a sério?</p></li></ul>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="caminho-titulo">
+  <div class="wrap">
+    <div class="cabeca"><span class="rotulo">Como a conversa avança</span><h2 id="caminho-titulo" class="t-h2">Sem pressa e sem atalho.</h2></div>
+    <ol class="passos" role="list">
+      <li><h3>Você registra o interesse</h3><p>Pelo formulário abaixo, com cidade e a sua ideia.</p></li>
+      <li><h3>A equipe faz contato</h3><p>Para entender o seu contexto e tirar as primeiras dúvidas.</p></li>
+      <li><h3>Conversa sobre o formato</h3><p>Possibilidades e condições são apresentadas diretamente, caso haja alinhamento.</p></li>
+      <li><h3>Decisão dos dois lados</h3><p>Nada é definido sem acordo formal entre as partes.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="secao s-tinta" id="interesse" aria-labelledby="interesse-titulo">
+  <div class="wrap formulario-comercial">
+    <div class="formulario-comercial__intro"><span class="rotulo">Formulário de interesse</span><h2 id="interesse-titulo" class="t-h2">Vamos conversar.</h2><p class="lead">Quanto mais contexto, melhor a primeira resposta.</p><p class="pequeno">Todos os campos são obrigatórios.</p></div>
+    <div class="cartao-form">
+      <noscript><p class="aviso aviso--alerta">O envio pelo site precisa de JavaScript. <a href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Tenho%20interesse%20em%20parceria.">Fale com a equipe pelo WhatsApp</a>.</p></noscript>
+      <form class="form" data-form="franquia" novalidate>
+        <div class="form__linha"><div class="campo"><label for="fName">Nome completo</label><input type="text" id="fName" name="fName" required autocomplete="name" maxlength="100"><p class="campo__erro" id="fName-erro">Informe seu nome.</p></div><div class="campo"><label for="fEmail">E-mail</label><input type="email" id="fEmail" name="fEmail" required autocomplete="email" maxlength="120" data-valida="email"><p class="campo__erro" id="fEmail-erro">Informe um e-mail válido.</p></div></div>
+        <div class="form__linha"><div class="campo"><label for="fPhone">Telefone / WhatsApp</label><input type="tel" id="fPhone" name="fPhone" required autocomplete="tel-national" inputmode="tel" maxlength="16" data-valida="telefone" data-mascara="telefone"><p class="campo__erro" id="fPhone-erro">Informe o telefone com DDD.</p></div><div class="campo"><label for="fCity">Cidade e estado de interesse</label><input type="text" id="fCity" name="fCity" required maxlength="100"><p class="campo__erro" id="fCity-erro">Informe a cidade e o estado.</p></div></div>
+        <div class="campo"><label for="fMessage">Sua ideia e um pouco sobre você</label><textarea id="fMessage" name="fMessage" required maxlength="1500" rows="5"></textarea><p class="campo__erro" id="fMessage-erro">Escreva uma mensagem.</p></div>
+        <div class="armadilha" aria-hidden="true"><label for="franquia-site">Não preencha este campo</label><input type="text" id="franquia-site" data-isca tabindex="-1" autocomplete="off"></div>
+        <div class="form-status" data-status role="status" aria-live="polite"></div>
+        <button type="submit" class="btn btn--cereja btn--bloco">Enviar interesse</button>
+        <p class="pequeno suave">Usamos os dados deste formulário apenas para conversar sobre a sua proposta. Veja a <a href="../pages/privacidade.html">página de privacidade</a>.</p>
+      </form>
     </div>
+  </div>
+</section>
 
-  <main>
-    <section class="page-hero">
-      <div class="container page-hero__content">
-        <span class="eyebrow" style="color:rgba(255,255,255,0.7)">Franquias</span>
-        <h1>Seja um <em>parceiro</em> Cream Cherry</h1>
-        <p>Junte-se a uma marca premium em expansão. Modelo lucrativo, suporte completo.</p>
-      </div>
-      <div class="page-hero__wave">
-        <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,30 C480,60 960,0 1440,30 L1440,60 L0,60 Z" fill="#ffffff"/></svg>
-      </div>
-    </section>
-    <div class="container editorial-strip" aria-label="Inspirações de sorvetes e açaí"><figure class="editorial-photo reveal"><img src="../images/editorial/casquinhas-coloridas.jpg" alt="Mãos segurando casquinhas com sorvetes coloridos" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Imagem ilustrativa</figcaption></figure><figure class="editorial-photo reveal"><img src="../images/editorial/acai-com-frutas.jpg" alt="Tigela de açaí com frutas e acompanhamentos" width="1000" height="1333" loading="lazy" decoding="async"><figcaption>Imagem ilustrativa</figcaption></figure></div>
-
-
-    <section class="franquias-page">
-      <div class="container">
-
-        <div class="section-header reveal" style="margin-bottom:3rem">
-          <span class="eyebrow">Por que escolher a Cream Cherry?</span>
-          <h2 class="section-title">Uma <em>oportunidade</em> que você não pode deixar passar</h2>
-        </div>
-
-        <div class="benefits-grid">
-          <div class="benefit-card reveal reveal-delay-1">
-            <div class="benefit-icon"><i class="fa-solid fa-trophy"></i></div>
-            <h4>Marca Premium</h4>
-            <p>Associe-se a uma marca premiada e reconhecida como referência em sorvetes artesanais.</p>
-          </div>
-          <div class="benefit-card reveal reveal-delay-2">
-            <div class="benefit-icon"><i class="fa-solid fa-box-open"></i></div>
-            <h4>Fornecimento Garantido</h4>
-            <p>Receba todos os insumos com qualidade padronizada diretamente de nossa central.</p>
-          </div>
-          <div class="benefit-card reveal reveal-delay-3">
-            <div class="benefit-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-            <h4>Treinamento Completo</h4>
-            <p>Capacitação presencial e online para você e sua equipe. Sempre atualizado.</p>
-          </div>
-          <div class="benefit-card reveal reveal-delay-1">
-            <div class="benefit-icon"><i class="fa-solid fa-bullhorn"></i></div>
-            <h4>Suporte de Marketing</h4>
-            <p>Materiais prontos, campanhas regionais e presença digital garantida pela matriz.</p>
-          </div>
-          <div class="benefit-card reveal reveal-delay-2">
-            <div class="benefit-icon"><i class="fa-solid fa-chart-line"></i></div>
-            <h4>Alta Rentabilidade</h4>
-            <p>Ticket médio elevado, margem de lucro atrativa e payback previsto em 18 a 24 meses.</p>
-          </div>
-          <div class="benefit-card reveal reveal-delay-3">
-            <div class="benefit-icon"><i class="fa-solid fa-handshake"></i></div>
-            <h4>Suporte Contínuo</h4>
-            <p>Consultoria de campo, suporte operacional e financeiro durante todo o contrato.</p>
-          </div>
-        </div>
-
-        <div class="franquias-split">
-          <div class="modelo-info reveal-left"><figure class="editorial-photo story-photo"><img src="../images/editorial/sorvetes-e-casquinhas.jpg" alt="Sorvetes de diferentes cores ao lado de casquinhas e colheres" width="1000" height="1500" loading="lazy" decoding="async"><figcaption>Imagem ilustrativa</figcaption></figure>
-            <span class="eyebrow">Modelo de Negócio</span>
-            <h3>Tudo que você <em>precisa</em> para começar</h3>
-            <p style="color:var(--gray-600);line-height:1.75;margin-bottom:1.5rem">
-              A Cream Cherry oferece um modelo de franquia acessível com tudo estruturado para o seu sucesso. Você não precisa de experiência anterior, nós te ensinamos tudo.
-            </p>
-            <div class="modelo-items">
-              <div class="modelo-item">
-                <div>
-                  <strong>Investimento inicial</strong>
-                  <span>A partir de R$ 45.000 (inclui equipamentos e estoque inicial)</span>
-                </div>
-              </div>
-              <div class="modelo-item">
-                <div>
-                  <strong>Royalties</strong>
-                  <span>5% do faturamento mensal + 2% fundo de marketing</span>
-                </div>
-              </div>
-              <div class="modelo-item">
-                <div>
-                  <strong>Payback estimado</strong>
-                  <span>18 a 24 meses para retorno do investimento</span>
-                </div>
-              </div>
-              <div class="modelo-item">
-                <div>
-                  <strong>Área mínima</strong>
-                  <span>30m² para loja física ou modelo delivery</span>
-                </div>
-              </div>
-              <div class="modelo-item">
-                <div>
-                  <strong>Contrato</strong>
-                  <span>5 anos com direito de renovação</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="form-franquia" class="franquia-form reveal-right">
-            <h3>Quero ser um parceiro</h3>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Nome completo</label>
-                <input type="text" id="fName" placeholder="Seu nome">
-              </div>
-              <div class="form-group">
-                <label>E-mail</label>
-                <input type="email" id="fEmail" placeholder="seu@email.com">
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Telefone / WhatsApp</label>
-                <input type="tel" id="fPhone" placeholder="(11) 9 9999-9999">
-              </div>
-              <div class="form-group">
-                <label>Cidade / Estado</label>
-                <input type="text" id="fCity" placeholder="São Paulo, SP">
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Capital disponível para investimento</label>
-              <select id="fCapital">
-                <option value="">Selecione uma faixa</option>
-                <option>Até R$ 50.000</option>
-                <option>R$ 50.000 a R$ 100.000</option>
-                <option>R$ 100.000 a R$ 200.000</option>
-                <option>Acima de R$ 200.000</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Conte um pouco sobre você e sua motivação</label>
-              <textarea id="fMessage" placeholder="Ex: Tenho interesse em abrir uma unidade em São Paulo..."></textarea>
-            </div>
-            <button class="btn btn--red btn--lg" onclick="submitFranquia()" style="width:100%;justify-content:center">
-              <i class="fa-solid fa-handshake"></i> Enviar proposta
-            </button>
-            <p style="text-align:center;font-size:.78rem;color:var(--gray-400);margin-top:1rem">Nossa equipe retornará em até 48 horas úteis.</p>
-          </div>
-        </div>
-
-      </div>
-    </section>
-  </main>
-
-    <footer class="footer">
-    <div class="footer__top">
-      <div class="footer__brand">
-        <div class="footer__logo"><img src="../images/logos/logo-branco-transparent.png" alt="CreamCherry" style="height:46px;width:auto;"></div>
-        <p>Sorvetes e gelattos artesanais feitos com ingredientes selecionados e muito amor. Desde 2018 adoçando os momentos especiais de milhares de famílias brasileiras.</p>
-        <div class="footer__social">
-          <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-          <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
-          <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-          <a href="#" aria-label="Twitter/X"><i class="fa-brands fa-x-twitter"></i></a>
-        </div>
-      </div>
-      <div class="footer__col">
-        <h4>Institucional</h4>
-        <ul>
-          <li><a href="sobre.html">Sobre nós</a></li>
-          <li><a href="sobre.html#historia">Nossa história</a></li>
-          <li><a href="sobre.html#sustentabilidade">Sustentabilidade</a></li>
-          <li><a href="#">Trabalhe conosco</a></li>
-          <li><a href="#">Imprensa</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <h4>Produtos</h4>
-        <ul>
-          <li><a href="cardapio.html?cat=tradicionais">Sorvetes Tradicionais</a></li>
-          <li><a href="cardapio.html?cat=gelattos">Gelattos Artesanais</a></li>
-          <li><a href="cardapio.html?cat=veganos">Linha Vegana</a></li>
-          <li><a href="cardapio.html?cat=especiais">Especiais</a></li>
-          <li><a href="cardapio.html">Cardápio Completo</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <h4>Atendimento</h4>
-        <ul>
-          <li><a href="suporte.html">Central de Ajuda</a></li>
-          <li><a href="suporte.html">Fale Conosco</a></li>
-          <li><a href="#">Política de Entrega</a></li>
-          <li><a href="#">Trocas e Devoluções</a></li>
-          <li><a href="atacado.html">Encomendas Atacado</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <h4>Seja um Parceiro</h4>
-        <ul>
-          <li><a href="franquias.html">Franquias CreamCherry</a></li>
-          <li><a href="#">Fornecedores</a></li>
-          <li><a href="#">Programa de Afiliados</a></li>
-        </ul>
-        <div class="footer__apps">
-          <h4>Peça pelo app</h4>
-          <a href="#" class="app-badge"><i class="fa-brands fa-apple"></i> App Store</a>
-          <a href="#" class="app-badge"><i class="fa-brands fa-google-play"></i> Google Play</a>
-        </div>
-      </div>
+<section class="secao" aria-labelledby="faq-parcerias">
+  <div class="wrap comercial-grade">
+    <div class="comercial-grade__titulo"><span class="rotulo">Perguntas frequentes</span><h2 id="faq-parcerias" class="t-h2-alt">Sobre parcerias</h2></div>
+    <div class="faq"><details><summary>O que acontece quando envio o formulário?</summary><div class="faq__resposta"><p>O seu interesse fica registrado e a equipe entra em contato para conversar. O envio não gera compromisso para nenhum dos lados.</p></div></details><details><summary>Há valores de investimento ou taxas publicados?</summary><div class="faq__resposta"><p>Não. Condições de qualquer parceria não são publicadas no site; elas são tratadas diretamente com a equipe, quando for o caso.</p></div></details><details><summary>Que tipos de parceria posso propor?</summary><div class="faq__resposta"><p>Conte a sua ideia: unidade em um bairro ou cidade, ponto de venda em um negócio que você já tem, ações em eventos ou outra proposta. A equipe avalia o que é possível.</p></div></details><details><summary>Preciso ter experiência com alimentação?</summary><div class="faq__resposta"><p>Conte a sua experiência, qualquer que seja. Essa informação ajuda a equipe a entender o seu momento.</p></div></details><details><summary>Quero apenas comprar em quantidade. Uso esta página?</summary><div class="faq__resposta"><p>Para compras, use a página de <a href="../pages/atacado.html">Atacado e encomendas</a>.</p></div></details></div>
+  </div>
+</section>
+</main>
+<footer class="rodape" data-rodape>
+  <div class="wrap">
+    <div class="rodape__chamada">
+      <p>Já escolheu o seu sabor?</p>
+      <div class="botoes"><a class="btn btn--rosa" href="../pages/cardapio.html">Ver o cardápio<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="btn btn--linha" href="../pages/onde-pedir.html">Ver onde pedir</a></div>
     </div>
-    <div class="footer__mid">
-      <div class="footer__payment">
-        <span>Pagamento:</span>
-        <div class="payment-icons">
-          <!-- Visa -->
-          <div class="payment-badge" title="Visa">
-            <svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg">
-              <text x="0" y="13" font-family="Arial" font-weight="900" font-size="14" fill="#1A1F71">VISA</text>
-            </svg>
-          </div>
-          <!-- Mastercard -->
-          <div class="payment-badge" title="Mastercard" style="gap:3px;display:flex;align-items:center;padding:3px 5px">
-            <svg viewBox="0 0 38 24" width="38" height="24" xmlns="http://www.w3.org/2000/svg">
-              <rect width="38" height="24" rx="4" fill="white"/>
-              <circle cx="14" cy="12" r="8" fill="#EB001B"/>
-              <circle cx="24" cy="12" r="8" fill="#F79E1B"/>
-              <path d="M19 6.27a8 8 0 0 1 0 11.46A8 8 0 0 1 19 6.27z" fill="#FF5F00"/>
-            </svg>
-          </div>
-          <!-- Pix -->
-          <div class="payment-badge payment-badge--pix" title="Pix">
-            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-              <path d="M32 8l10.6 10.6-10.6 10.6L21.4 18.6z" fill="white"/>
-              <path d="M32 34.8l10.6 10.6L32 56l-10.6-10.6z" fill="white"/>
-              <path d="M8 32l10.6-10.6 10.6 10.6-10.6 10.6z" fill="white"/>
-              <path d="M34.8 32l10.6-10.6L56 32l-10.6 10.6z" fill="white"/>
-            </svg>
-          </div>
-          <!-- Elo -->
-          <div class="payment-badge" title="Elo" style="background:#FFD000">
-            <svg viewBox="0 0 48 20" xmlns="http://www.w3.org/2000/svg">
-              <text x="2" y="15" font-family="Arial" font-weight="900" font-size="13" fill="#00A0E0">elo</text>
-            </svg>
-          </div>
-          <!-- AmEx -->
-          <div class="payment-badge" title="American Express" style="background:#007BC1">
-            <svg viewBox="0 0 52 16" xmlns="http://www.w3.org/2000/svg">
-              <text x="0" y="13" font-family="Arial" font-weight="700" font-size="9.5" fill="white" letter-spacing="0.5">AMEX</text>
-            </svg>
-          </div>
-          <!-- VR -->
-          <div class="payment-badge payment-badge--vr" title="VR Benefícios">
-            <svg viewBox="0 0 36 20" xmlns="http://www.w3.org/2000/svg">
-              <rect width="36" height="20" rx="3" fill="#EF7D00"/>
-              <text x="4" y="14" font-family="Arial" font-weight="900" font-size="11" fill="white">VR</text>
-            </svg>
-          </div>
-          <!-- Alelo -->
-          <div class="payment-badge payment-badge--alelo" title="Alelo">
-            <svg viewBox="0 0 48 20" xmlns="http://www.w3.org/2000/svg">
-              <rect width="48" height="20" rx="3" fill="#EC1C24"/>
-              <text x="4" y="14" font-family="Arial" font-weight="700" font-size="10" fill="white">alelo</text>
-            </svg>
-          </div>
-          <!-- Dinheiro -->
-          <div class="payment-badge payment-badge--dinheiro" title="Dinheiro">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="1" y="5" width="22" height="14" rx="2" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <circle cx="12" cy="12" r="3" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <line x1="1" y1="9" x2="5" y2="9" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <line x1="19" y1="9" x2="23" y2="9" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <line x1="1" y1="15" x2="5" y2="15" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-              <line x1="19" y1="15" x2="23" y2="15" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/>
-            </svg>
-          </div>
+    <div class="rodape__grade">
+      <div class="rodape__marca"><img src="../images/marca/creamcherry-branco.svg" width="480" height="111" alt="CreamCherry" loading="lazy"><p>Sorvetes, açaí e sobremesas geladas em São Paulo.</p></div>
+      <nav aria-labelledby="r-explorar"><h2 id="r-explorar">Explorar</h2><ul><li><a href="../pages/cardapio.html">Cardápio</a></li><li><a href="../pages/onde-pedir.html">Onde pedir</a></li><li><a href="../pages/sobre.html">Sobre a CreamCherry</a></li></ul></nav>
+      <nav aria-labelledby="r-empresas"><h2 id="r-empresas">Empresas</h2><ul><li><a href="../pages/atacado.html">Atacado e encomendas</a></li><li><a href="../pages/franquias.html">Franquias e parcerias</a></li></ul></nav>
+      <nav aria-labelledby="r-ajuda"><h2 id="r-ajuda">Atendimento</h2><ul><li><a href="../pages/suporte.html">Central de ajuda</a></li><li><a href="../pages/suporte.html#contato">Fale conosco</a></li><li><a href="../pages/privacidade.html">Privacidade</a></li></ul></nav>
+      <div class="rodape__contato"><h2>Contato</h2><address>Rua Abel Marciano de Oliveira, 85<br>Parque Novo Mundo, São Paulo · SP<br><a href="tel:+5511989582586">(11) 98958-2586</a><br><a href="mailto:comercial@creamcherry.com.br">comercial@creamcherry.com.br</a></address>
         </div>
-      </div>
-      <div class="footer__delivery-brands">
-        <span>Peça via:</span>
-        <a href="https://oia.99app.com/dlp9/VkoEdY" target="_blank" class="del-brand" style="text-decoration:none" rel="noopener noreferrer">99Food</a>
-        <a href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" class="del-brand" style="text-decoration:none" rel="noopener noreferrer">WhatsApp</a>
-      </div>
     </div>
-
-    <div class="footer__bottom">
-      <p>© 2025 CreamCherry Sobremesas LTDA. CNPJ: 00.000.000/0001-00. Todos os direitos reservados.</p>
-      <div class="footer__legal">
-        <a href="#">Termos de Uso</a><a href="#">Privacidade</a><a href="#">Cookies</a>
-      </div>
-    </div>
-  </footer>
-
-  <a href="https://wa.me/5511989582586" class="whatsapp-float" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a>
-  <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastMsg"></span></div>
-
-  <script src="../js/config.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/forms.js"></script>
-  <!-- VLibras Acessibilidade -->
-  <div vw class="enabled"><div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
-  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-  <script>new window.VLibras.Widget("https://vlibras.gov.br/app");</script>
+    <div class="rodape__base"><p class="rodape__legal"><span>© 2026 CreamCherry · CNPJ 65.090.121/0001-17</span><span>Imagens meramente ilustrativas.</span></p><button type="button" class="libras" data-libras><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a5 5 0 0 1-4-2l-2.6-3.6a1.6 1.6 0 0 1 2.5-2L8 15"/></svg><span data-libras-texto>Ativar tradução em Libras</span></button></div>
+  </div>
+</footer>
+<a class="whats" data-whats href="https://wa.me/5511989582586?text=Ol%C3%A1%2C%20CreamCherry!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.7z"/><path d="M9 9.2c0 3 2.8 5.8 5.8 5.8l1-1.6-2.1-1-1 1c-1.1-.4-2.1-1.4-2.5-2.5l1-1-1-2.1L9 9.2z" fill="currentColor" stroke="none"/></svg><span class="so-leitor">Falar com a CreamCherry no WhatsApp (abre em nova aba)</span></a>
+<script src="../js/config.js?v=b56be9f9" defer></script>
+<script src="../js/site.js?v=b56be9f9" defer></script>
+<script src="../js/busca.js?v=b56be9f9" defer></script>
+<script src="../js/forms.js?v=b56be9f9" defer></script>
 </body>
 </html>

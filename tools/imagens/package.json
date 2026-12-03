@@ -1,0 +1,9 @@
+{
+  "name": "creamcherry-tools-imagens",
+  "private": true,
+  "description": "Ferramenta de desenvolvimento para processar e otimizar imagens. Não faz parte do site publicado.",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

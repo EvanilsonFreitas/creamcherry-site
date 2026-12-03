@@ -1,0 +1,16 @@
+# GitHub Pages publica a raiz da branch main com Jekyll.
+# Este arquivo existe para que documentação interna, ferramentas e originais
+# NÃO sejam publicados. Pastas iniciadas por "_" (como _src/) e por "."
+# já são ignoradas pelo Jekyll.
+exclude:
+  - docs/
+  - tools/
+  - scripts/
+  - assets-source/
+  - node_modules/
+  - package.json
+  - package-lock.json
+  - README.md
+  - CHANGELOG.md
+  - "*.md"
+  - "**/*.md"

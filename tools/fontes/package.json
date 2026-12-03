@@ -1,0 +1,10 @@
+{
+  "name": "creamcherry-tools-fontes",
+  "private": true,
+  "description": "Origem das fontes auto-hospedadas (OFL). Nao faz parte do site publicado.",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource/caprasimo": "^5.3.0"
+  }
+}

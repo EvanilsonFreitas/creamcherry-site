@@ -1,0 +1,96 @@
+/* CreamCherry Design System — 01 · Tokens
+   Fonte: _src/css/*.css → css/site.css (npm run build). Não edite css/site.css. */
+@font-face { font-family: 'Caprasimo'; src: url('../fonts/caprasimo-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Caprasimo'; src: url('../fonts/caprasimo-latin-ext-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Bricolage'; src: url('../fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Bricolage'; src: url('../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Chamada da hero da Home. */
+@font-face { font-family: 'Londrina'; src: url('../fonts/londrina-solid-latin-900-normal.woff2') format('woff2'); font-weight: 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Métricas de reserva para reduzir deslocamento enquanto a fonte carrega */
+@font-face { font-family: 'Caprasimo Reserva'; src: local('Georgia Bold'), local('Georgia'); size-adjust: 112%; ascent-override: 88%; descent-override: 24%; }
+@font-face { font-family: 'Bricolage Reserva'; src: local('Segoe UI'), local('Arial'); size-adjust: 101%; ascent-override: 93%; descent-override: 27%; }
+
+:root {
+  /* Cores de marca */
+  --cereja: #C8102E;
+  --cereja-forte: #A30D26;
+  --cereja-profunda: #8F0B22;
+  --tinta: #2A1215;
+  --tinta-suave: #4A2F31;
+  --texto-suave: #664548;
+  --creme: #FFF8F0;
+  --papel: #F4E7D6;
+  --papel-forte: #EBDAC4;
+  --calda: #FFD9DE;
+  --linha: #E1CFBA;
+  --branco-quente: #FFFDFB;
+  /* Painéis */
+  --rosa: #FFC4CC;
+  --baunilha-painel: #F4DF9E;
+  --chocolate-painel: #3F1E15;
+  --gelatto-painel: #C3DBB4;
+  --acai-painel: #4A1D42;
+  /* Cores de sabor (apoio; uma por bloco) */
+  --sabor-baunilha: #F1DFB4;
+  --sabor-chocolate: #4A2A22;
+  --sabor-morango: #EE7B87;
+  --sabor-pistache: #BFE3D5;
+  --sabor-acai: #6B2E5F;
+  /* Semânticas */
+  --ok-texto: #234F1C;
+  --ok-fundo: #E3F0DA;
+  --aviso-texto: #6E4700;
+  --aviso-fundo: #FFEFC7;
+  --erro-texto: #8F0B1F;
+  --erro-fundo: #FFE3E6;
+  --foco: #2A1215;
+
+  /* Tipografia */
+  --fonte-destaque: 'Caprasimo', 'Caprasimo Reserva', Georgia, serif;
+  --fonte-campanha: 'Londrina', 'Arial Narrow', Impact, sans-serif;
+  --fonte-texto: 'Bricolage', 'Bricolage Reserva', 'Segoe UI', Arial, sans-serif;
+  --t-display: clamp(2.5rem, 1.4rem + 4.4vw, 4.75rem);
+  --t-h1: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+  --t-h2: clamp(1.875rem, 1.35rem + 2.2vw, 3.25rem);
+  --t-h2-alt: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  --t-h3: clamp(1.25rem, 1.12rem + .55vw, 1.625rem);
+  --t-h4: 1.125rem;
+  --t-lead: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem);
+  --t-texto: 1.0625rem;
+  --t-pequeno: .9375rem;
+  --t-legenda: .8125rem;
+  --t-rotulo: .75rem;
+
+  /* Espaços */
+  --e1: .25rem; --e2: .5rem; --e3: .75rem; --e4: 1rem; --e5: 1.5rem; --e6: 2rem; --e7: 3rem; --e8: 4rem; --e9: 6rem;
+  --secao: clamp(3.5rem, 2rem + 6vw, 7.5rem);
+  --margem: clamp(1.25rem, .5rem + 3.2vw, 4.5rem);
+  --largura: 82rem;
+  --largura-texto: 40rem;
+
+  /* Forma e movimento */
+  --raio-p: .5rem;
+  --raio-m: .875rem;
+  --raio-g: 1.5rem;
+  --raio-pilula: 999px;
+  --sombra-flutuante: 0 .75rem 2rem rgba(42, 18, 21, .16);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-r: 160ms;
+  --dur: 260ms;
+  --dur-l: 600ms;
+  --altura-header: 5.25rem;
+
+  /* Linguagem de painel: contorno, sombra sólida e respiro até a borda da tela */
+  --borda: 2.5px solid var(--tinta);
+  --raio-painel: clamp(1.125rem, .7rem + 1.2vw, 1.625rem);
+  --solida: 0 .3rem 0 var(--tinta);
+  --solida-g: .55rem .55rem 0 var(--tinta);
+  --beira: clamp(.5rem, .2rem + .8vw, .875rem);
+  --vao: clamp(.75rem, .4rem + .9vw, 1.125rem);
+  --largura-painel: 96rem;
+}

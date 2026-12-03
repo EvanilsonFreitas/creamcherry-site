@@ -5,3 +5,23 @@ backend/__pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Ferramentas locais de desenvolvimento
+tools/**/node_modules/
+
+# Originais das fotografias (grandes; ficam locais)
+assets-source/fotografia/**/*.png
+assets-source/fotografia/**/*.jpg
+docs/gate01/referencias-fotograficas/
+
+# Anotações privadas: o repositório é público
+docs/privado/
+
+# Configurações locais do assistente e saídas de QA
+.claude/
+tools/qa/saida/
+
+# Documentos internos e originais ficam fora do repositório público
+docs/
+assets-source/
+CHANGELOG.md

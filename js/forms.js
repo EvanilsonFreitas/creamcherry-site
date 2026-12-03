@@ -1,288 +1,225 @@
-/* ========================================
-   CREAM CHERRY — Formulários
-   Backend: Flask no Render
-   ======================================== */
+/* CreamCherry — motor de formulários.
+   Contrato preservado com a API Flask (ver docs/integracoes.md). Regras:
+   - sucesso só quando a API confirma (HTTP 200/201 com JSON sem sinal de erro);
+   - um envio por vez; tempo limite; aviso durante o "despertar" do servidor;
+   - cada envio leva uma Idempotency-Key, mantida nas novas tentativas: repetir não duplica;
+   - em falha, os dados continuam no formulário e há alternativa por WhatsApp;
+   - nenhum dado pessoal vai para URLs. */
+(() => {
+  'use strict';
+  const CFG = window.CREAM_CONFIG;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const valor = (form, id) => (form.querySelector('#' + id)?.value || '').trim();
 
-/* ════════════════════════════════════════
-   MODAL DE SUCESSO
-════════════════════════════════════════ */
-function showSuccessModal(title, message) {
-  // Remove modal anterior se existir
-  const existing = document.getElementById('successModal');
-  if (existing) existing.remove();
+  const MODELOS = {
+    contato: {
+      endpoint: '/api/contato', assunto: 'mensagem de contato',
+      montar: f => ({ name: valor(f, 'formName'), email: valor(f, 'formEmail'), subject: valor(f, 'formSubject'), message: valor(f, 'formMessage') }),
+      sucesso: ['Mensagem enviada', 'O servidor confirmou o recebimento. A equipe responde pelos dados informados.'],
+    },
+    franquia: {
+      endpoint: '/api/franquia', assunto: 'interesse em franquia ou parceria',
+      // fCapital: campo exigido pelo contrato anterior; o site não pergunta mais faixas de investimento.
+      montar: f => ({ fName: valor(f, 'fName'), fEmail: valor(f, 'fEmail'), fPhone: valor(f, 'fPhone'), fCity: valor(f, 'fCity'), fCapital: 'Não informado', fMessage: valor(f, 'fMessage') }),
+      sucesso: ['Interesse registrado', 'O servidor confirmou o recebimento. A equipe entra em contato para conversar.'],
+    },
+    atacado: {
+      endpoint: '/api/atacado', assunto: 'solicitação de atacado',
+      montar: f => window.CREAM_ATACADO.montar(f),
+      sucesso: ['Solicitação enviada', 'O servidor confirmou o recebimento. O pedido só vale depois da confirmação da equipe.'],
+      depois: f => window.CREAM_ATACADO.reiniciar(f),
+    },
+    newsletter: {
+      endpoint: '/api/newsletter', assunto: 'cadastro de novidades',
+      montar: f => ({ email: valor(f, 'newsletterEmail') }),
+      sucesso: ['Cadastro confirmado', 'O servidor confirmou o seu e-mail na lista de novidades.'],
+    },
+  };
 
-  const modal = document.createElement('div');
-  modal.id = 'successModal';
-  modal.innerHTML = `
-    <div class="smodal-backdrop" onclick="closeSuccessModal()"></div>
-    <div class="smodal-box">
-      <div class="smodal-icon">
-        <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="26" cy="26" r="25" stroke="#2D8A4E" stroke-width="2"/>
-          <circle cx="26" cy="26" r="25" fill="#F0FAF3" class="smodal-circle-fill"/>
-          <path d="M14 26 L22 34 L38 18" stroke="#2D8A4E" stroke-width="3" 
-                stroke-linecap="round" stroke-linejoin="round" class="smodal-check"/>
-        </svg>
-      </div>
-      <h3 class="smodal-title">${title}</h3>
-      <p class="smodal-msg">${message}</p>
-      <button class="smodal-btn" onclick="closeSuccessModal()">
-        <i class="fa-solid fa-check"></i> Entendido!
-      </button>
-    </div>
-  `;
+  /* ── Validação ── */
+  const VALIDADORES = {
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+    telefone: v => { const d = v.replace(/\D/g, ''); return d.length >= 10 && d.length <= 11; },
+    cep: v => v.replace(/\D/g, '').length === 8,
+  };
+  const MASCARAS = {
+    telefone: v => { const d = v.replace(/\D/g, '').slice(0, 11); if (d.length <= 2) return d; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; const m = d.length <= 10 ? 6 : 7; return `(${d.slice(0, 2)}) ${d.slice(2, m)}-${d.slice(m)}`; },
+    cep: v => { const d = v.replace(/\D/g, '').slice(0, 8); return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d; },
+  };
 
-  // CSS inline para não depender de arquivo externo
-  const style = document.createElement('style');
-  style.textContent = `
-    #successModal {
-      position: fixed; inset: 0; z-index: 99999;
-      display: flex; align-items: center; justify-content: center;
-      padding: 1rem;
-      animation: smodal-in 0.35s cubic-bezier(0.22,1,0.36,1);
-    }
-    @keyframes smodal-in {
-      from { opacity: 0; }
-      to   { opacity: 1; }
-    }
-    .smodal-backdrop {
-      position: absolute; inset: 0;
-      background: rgba(0,0,0,0.55);
-      backdrop-filter: blur(4px);
-    }
-    .smodal-box {
-      position: relative; z-index: 1;
-      background: white;
-      border-radius: 20px;
-      padding: 2.5rem 2rem;
-      max-width: 420px; width: 100%;
-      text-align: center;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.2);
-      animation: smodal-box-in 0.4s cubic-bezier(0.22,1,0.36,1);
-    }
-    @keyframes smodal-box-in {
-      from { opacity: 0; transform: translateY(32px) scale(0.95); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .smodal-icon {
-      width: 80px; height: 80px;
-      margin: 0 auto 1.5rem;
-      position: relative;
-    }
-    .smodal-icon svg { width: 100%; height: 100%; }
-    .smodal-circle-fill {
-      animation: smodal-fill 0.4s ease 0.2s both;
-    }
-    @keyframes smodal-fill {
-      from { fill: white; }
-      to   { fill: #F0FAF3; }
-    }
-    .smodal-check {
-      stroke-dasharray: 40;
-      stroke-dashoffset: 40;
-      animation: smodal-check 0.5s ease 0.35s forwards;
-    }
-    @keyframes smodal-check {
-      to { stroke-dashoffset: 0; }
-    }
-    .smodal-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.5rem; font-weight: 900;
-      color: #2E2420; margin-bottom: 0.75rem;
-    }
-    .smodal-msg {
-      font-size: 0.95rem; color: #666;
-      line-height: 1.7; margin-bottom: 1.75rem;
-    }
-    .smodal-btn {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      background: #C8102E; color: white;
-      padding: 0.85rem 2rem;
-      border-radius: 999px;
-      font-size: 0.95rem; font-weight: 700;
-      border: none; cursor: pointer;
-      transition: background 0.2s, transform 0.2s;
-      font-family: inherit;
-    }
-    .smodal-btn:hover { background: #9E0B23; transform: translateY(-2px); }
-    @media (max-width: 480px) {
-      .smodal-box { padding: 2rem 1.5rem; }
-      .smodal-title { font-size: 1.3rem; }
-    }
-  `;
+  const campoValido = el => {
+    if (el.type === 'checkbox') return !el.required || el.checked;
+    const v = el.value.trim();
+    if (el.dataset.externo === 'invalido') return false;
+    if (!v) return !el.required;
+    const regra = el.dataset.valida;
+    return regra ? VALIDADORES[regra](v) : true;
+  };
 
-  document.head.appendChild(style);
-  document.body.appendChild(modal);
-  document.body.style.overflow = 'hidden';
-}
+  const marcar = (el, ok) => {
+    const caixa = el.closest('.campo');
+    if (!caixa) return;
+    const erro = caixa.querySelector('.campo__erro');
+    const descritos = new Set((el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean));
+    if (ok) { caixa.removeAttribute('data-invalido'); el.removeAttribute('aria-invalid'); if (erro) descritos.delete(erro.id); }
+    else { caixa.setAttribute('data-invalido', ''); el.setAttribute('aria-invalid', 'true'); if (erro) descritos.add(erro.id); }
+    if (descritos.size) el.setAttribute('aria-describedby', [...descritos].join(' ')); else el.removeAttribute('aria-describedby');
+  };
 
-function closeSuccessModal() {
-  const modal = document.getElementById('successModal');
-  if (!modal) return;
-  modal.style.animation = 'smodal-in 0.25s cubic-bezier(0.22,1,0.36,1) reverse';
-  setTimeout(() => {
-    modal.remove();
-    document.body.style.overflow = '';
-  }, 240);
-}
+  const controles = form => $$('input, select, textarea', form).filter(el => !el.hasAttribute('data-isca') && el.id && !el.closest('[data-itens]'));
 
-/* ════════════════════════════════════════
-   BOTÃO DE LOADING
-════════════════════════════════════════ */
-function setBtnLoading(btn, loading) {
-  if (!btn) return;
-  if (loading) {
-    btn._originalText = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Enviando...';
-    btn.disabled = true;
-    btn.style.opacity = '0.8';
-  } else {
-    btn.innerHTML = btn._originalText || 'Enviar';
-    btn.disabled = false;
-    btn.style.opacity = '';
-  }
-}
+  const validar = form => {
+    let primeiro = null;
+    for (const el of controles(form)) { const ok = campoValido(el); marcar(el, ok); if (!ok && !primeiro) primeiro = el; }
+    if (form.dataset.form === 'atacado') { const alvo = window.CREAM_ATACADO.validarItens(form); if (alvo && !primeiro) primeiro = alvo; }
+    return primeiro;
+  };
 
-/* ════════════════════════════════════════
-   MOTOR DE ENVIO — Flask Backend
-════════════════════════════════════════ */
-async function sendToAPI(endpoint, payload) {
-  const url = `${window.CREAM_API}${endpoint}`;
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+  /* ── Estados de envio ── */
+  const status = (form, tipo, titulo, texto, acoes) => {
+    const area = $('[data-status]', form);
+    area.replaceChildren();
+    if (!tipo) return;
+    const box = document.createElement('div');
+    box.className = `aviso aviso--${tipo}`;
+    const t = document.createElement('strong'); t.textContent = titulo;
+    box.append(t, document.createTextNode(texto));
+    if (acoes) box.append(acoes);
+    area.append(box);
+  };
+
+  const alternativas = modelo => {
+    const caixa = document.createElement('div');
+    caixa.className = 'botoes';
+    const w = document.createElement('a');
+    w.className = 'btn btn--tinta btn--compacto';
+    w.target = '_blank'; w.rel = 'noopener noreferrer';
+    w.href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(`Olá, CreamCherry! Tentei enviar pelo site (${modelo.assunto}) e não consegui.`)}`;
+    w.textContent = 'Falar pelo WhatsApp';
+    const m = document.createElement('a');
+    m.className = 'btn btn--linha btn--compacto';
+    m.href = `mailto:${CFG.email}`;
+    m.textContent = 'Enviar e-mail';
+    caixa.append(w, m);
+    return caixa;
+  };
+
+  const confirmar = ([titulo, texto], origem) => {
+    const d = document.createElement('dialog');
+    d.className = 'dialogo';
+    d.setAttribute('aria-labelledby', 'dialogo-titulo');
+    d.innerHTML = '<div class="dialogo__corpo"><span class="dialogo__selo" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h2 class="t-h3" id="dialogo-titulo"></h2><p></p><button type="button" class="btn btn--tinta">Fechar</button></div>';
+    $('h2', d).textContent = titulo;
+    $('p', d).textContent = texto;
+    $('button', d).addEventListener('click', () => d.close());
+    d.addEventListener('close', () => { d.remove(); origem?.focus({ preventScroll: true }); });
+    document.body.append(d);
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  };
+
+  // Identificador aleatório do envio. Não contém dado pessoal.
+  const novaChave = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+
+  const enviarParaAPI = async (endpoint, dados, chave) => {
+    const controle = new AbortController();
+    const limite = setTimeout(() => controle.abort(), CFG.apiTimeoutMs);
+    try {
+      const resposta = await fetch(CFG.api + endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'Idempotency-Key': chave }, body: JSON.stringify(dados), signal: controle.signal });
+      let corpo = null;
+      try { corpo = await resposta.json(); } catch { /* resposta sem JSON não confirma o envio */ }
+      const confirmado = (resposta.status === 200 || resposta.status === 201) && corpo !== null && typeof corpo === 'object' && corpo.success !== false && !corpo.error && !corpo.erro;
+      if (confirmado) return { ok: true, protocolo: typeof corpo.protocol === 'string' && /^CC-[0-9A-F]{6,20}$/.test(corpo.protocol) ? corpo.protocol : '' };
+      // Recusa de um campo: a mensagem da API explica o que ajustar (exibida como texto, nunca como HTML).
+      if (resposta.status === 400 && typeof corpo?.error === 'string' && corpo.error.length <= 200) return { ok: false, motivo: 'validacao', detalhe: corpo.error };
+      const motivos = { 409: 'andamento', 429: 'limite' };
+      return { ok: false, motivo: motivos[resposta.status] || 'servidor', codigo: resposta.status };
+    } catch (erro) {
+      return { ok: false, motivo: erro.name === 'AbortError' ? 'tempo' : 'rede' };
+    } finally {
+      clearTimeout(limite);
+    }
+  };
+
+  const FALHAS = {
+    tempo: ['Sem confirmação a tempo', 'O servidor não respondeu. O envio pode ou não ter chegado: antes de repetir, confirme com a equipe. Seus dados continuam no formulário.'],
+    rede: ['Não foi possível conectar', 'Verifique a sua internet e tente de novo. Seus dados continuam no formulário.'],
+    servidor: ['O envio não foi confirmado', 'O servidor não confirmou o recebimento. Seus dados continuam no formulário.'],
+    limite: ['Muitas tentativas', 'Aguarde alguns minutos antes de tentar de novo. Seus dados continuam no formulário.'],
+    andamento: ['Envio em processamento', 'Este envio ainda está sendo processado. Aguarde um instante antes de tentar de novo. Seus dados continuam no formulário.'],
+    validacao: ['Revise os dados', 'Seus dados continuam no formulário.'],
+    offline: ['Você está sem conexão', 'Reconecte-se à internet e tente de novo. Seus dados continuam no formulário.'],
+  };
+
+  /* Desperta o servidor quando a pessoa começa a preencher (plano gratuito "dorme"). */
+  let desperto = false;
+  const despertar = () => {
+    if (desperto || !navigator.onLine) return;
+    desperto = true;
+    fetch(CFG.api + '/', { mode: 'no-cors', cache: 'no-store' }).catch(() => { desperto = false; });
+  };
+
+  $$('form[data-form]').forEach(form => {
+    const modelo = MODELOS[form.dataset.form];
+    const botao = $('button[type="submit"]', form);
+    form.addEventListener('focusin', despertar, { once: true });
+
+    form.addEventListener('input', e => {
+      const el = e.target;
+      if (el.dataset.mascara) {
+        const noFim = el.selectionStart === el.value.length;
+        const novo = MASCARAS[el.dataset.mascara](el.value);
+        if (novo !== el.value) { el.value = novo; if (!noFim) el.setSelectionRange(novo.length, novo.length); }
+      }
+      if (el.closest('.campo')?.hasAttribute('data-invalido')) marcar(el, campoValido(el));
     });
-    const json = await res.json();
-    return json.success === true || res.status === 201 || res.status === 200;
-  } catch (err) {
-    console.error('Erro ao enviar:', err);
-    return false;
-  }
-}
+    form.addEventListener('change', e => { if (e.target.closest('.campo')?.hasAttribute('data-invalido')) marcar(e.target, campoValido(e.target)); });
 
-/* ════════════════════════════════════════
-   FORMULÁRIO — CONTATO / SUPORTE
-════════════════════════════════════════ */
-async function submitForm(btnEl) {
-  const name    = document.getElementById('formName')?.value.trim();
-  const email   = document.getElementById('formEmail')?.value.trim();
-  const subject = document.getElementById('formSubject')?.value;
-  const message = document.getElementById('formMessage')?.value.trim();
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (form.dataset.enviando) return;
+      status(form, null);
+      const invalido = validar(form);
+      if (invalido) {
+        status(form, 'erro', 'Revise os campos destacados', 'Alguns dados precisam de atenção.');
+        invalido.focus();
+        return;
+      }
+      if ($('[data-isca]', form)?.value) { status(form, 'erro', ...FALHAS.servidor, alternativas(modelo)); return; }
+      if (!navigator.onLine) { status(form, 'erro', ...FALHAS.offline, alternativas(modelo)); return; }
 
-  if (!name || !email || !subject || !message) {
-    showToast('⚠️ Preencha todos os campos!');
-    return;
-  }
+      form.dataset.enviando = '1';
+      form.setAttribute('aria-busy', 'true');
+      const rotuloOriginal = botao.innerHTML;
+      botao.disabled = true;
+      botao.innerHTML = '<span class="carregando" aria-hidden="true"></span> Enviando…';
+      const lento = setTimeout(() => status(form, 'alerta', 'Ainda enviando', 'O servidor pode levar até um minuto para responder na primeira tentativa. Não feche a página.'), CFG.avisoLentoMs);
 
-  const btn = btnEl || document.querySelector('[onclick*="submitForm"]');
-  setBtnLoading(btn, true);
+      const dados = modelo.montar(form);
+      form.dataset.chave ||= novaChave();
+      const resultado = await enviarParaAPI(modelo.endpoint, dados, form.dataset.chave);
 
-  const ok = await sendToAPI('/api/contato', { name, email, subject, message });
+      clearTimeout(lento);
+      delete form.dataset.enviando;
+      form.removeAttribute('aria-busy');
+      botao.disabled = false;
+      botao.innerHTML = rotuloOriginal;
 
-  setBtnLoading(btn, false);
-
-  if (ok) {
-    // Limpa os campos
-    ['formName','formEmail','formSubject','formMessage'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
+      if (resultado.ok) {
+        delete form.dataset.chave; // o próximo envio é uma nova solicitação
+        form.reset();
+        controles(form).forEach(el => { delete el.dataset.externo; marcar(el, true); });
+        modelo.depois?.(form);
+        const mensagem = [modelo.sucesso[0], resultado.protocolo ? `${modelo.sucesso[1]} Protocolo: ${resultado.protocolo}.` : modelo.sucesso[1]];
+        status(form, 'ok', ...mensagem);
+        confirmar(mensagem, botao);
+      } else {
+        const [titulo, texto] = FALHAS[resultado.motivo];
+        status(form, 'erro', titulo, resultado.detalhe ? `${resultado.detalhe} ${texto}` : texto, alternativas(modelo));
+        botao.focus({ preventScroll: true });
+      }
     });
-    showSuccessModal(
-      'Mensagem enviada!',
-      'Recebemos seu contato com sucesso. Nossa equipe responderá em breve. Você também receberá uma confirmação por e-mail.'
-    );
-  } else {
-    showToast('❌ Erro ao enviar. Tente pelo WhatsApp: (11) 98958-2586');
-  }
-}
+  });
 
-/* ════════════════════════════════════════
-   FORMULÁRIO — FRANQUIAS
-════════════════════════════════════════ */
-async function submitFranquia(btnEl) {
-  const fields = ['fName','fEmail','fPhone','fCity','fCapital','fMessage'];
-  const data = {};
-  for (const f of fields) {
-    const val = document.getElementById(f)?.value.trim();
-    if (!val) { showToast('⚠️ Preencha todos os campos!'); return; }
-    data[f] = val;
-  }
-
-  const btn = btnEl || document.querySelector('[onclick*="submitFranquia"]');
-  setBtnLoading(btn, true);
-
-  const ok = await sendToAPI('/api/franquia', data);
-
-  setBtnLoading(btn, false);
-
-  if (ok) {
-    fields.forEach(f => { const el = document.getElementById(f); if (el) el.value = ''; });
-    showSuccessModal(
-      'Proposta recebida!',
-      'Recebemos seu interesse em franquia com sucesso. Nossa equipe comercial analisará seu perfil e entrará em contato em até 48 horas úteis. Você também receberá uma confirmação por e-mail.'
-    );
-  } else {
-    showToast('❌ Erro ao enviar. Tente pelo WhatsApp: (11) 98958-2586');
-  }
-}
-
-/* ════════════════════════════════════════
-   FORMULÁRIO — ATACADO
-════════════════════════════════════════ */
-async function enviarAtacado(payload) {
-  // Garante que produtos são strings legíveis no e-mail
-  if (payload.produtos && Array.isArray(payload.produtos)) {
-    payload.produtos = payload.produtos.map(p => ({
-      produto:    typeof p === 'object' ? (p.produto || p.name || JSON.stringify(p)) : String(p),
-      quantidade: typeof p === 'object' ? (p.quantidade || p.qty || 0) : 0,
-    }));
-  }
-
-  const btn = document.querySelector('[onclick*="submitAtacado"]') ||
-              document.querySelector('button[type="submit"]');
-  setBtnLoading(btn, true);
-
-  const ok = await sendToAPI('/api/atacado', payload);
-
-  setBtnLoading(btn, false);
-
-  if (ok) {
-    showSuccessModal(
-      'Solicitação enviada!',
-      'Recebemos seu pedido no atacado com sucesso. Nossa equipe retornará em até 24 horas úteis com orçamento e confirmação. Você também receberá uma confirmação por e-mail.'
-    );
-    // Reset form
-    setTimeout(() => {
-      document.getElementById('formContent')?.style && (document.getElementById('formContent').style.display = '');
-      document.getElementById('successMsg')?.style && (document.getElementById('successMsg').style.display = 'none');
-    }, 300);
-  } else {
-    showToast('❌ Erro ao enviar. Tente pelo WhatsApp: (11) 98958-2586');
-  }
-
-  return ok;
-}
-
-/* ════════════════════════════════════════
-   NEWSLETTER
-════════════════════════════════════════ */
-async function subscribeNewsletter() {
-  const input = document.getElementById('newsletterEmail');
-  if (!input) return;
-  const email = input.value.trim();
-  if (!email || !email.includes('@')) { showToast('Digite um e-mail válido.'); return; }
-
-  const ok = await sendToAPI('/api/newsletter', { email });
-
-  if (ok) {
-    input.value = '';
-    showSuccessModal(
-      'Inscrito com sucesso!',
-      'Você receberá em primeira mão novos sabores, promoções exclusivas e novidades da CreamCherry. Bem-vindo(a)!'
-    );
-  } else {
-    showToast('❌ Erro ao se inscrever. Tente novamente.');
-  }
-}
+  window.CREAM_FORMS = { marcar };
+})();

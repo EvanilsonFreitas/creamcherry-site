@@ -1,0 +1,77 @@
+/* 02 · Base: reset, tipografia, grade e utilitários */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--altura-header) + 1rem); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--creme); color: var(--tinta); font: 400 var(--t-texto)/1.65 var(--fonte-texto); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+/* Em páginas curtas, o conteúdo cresce e o rodapé chega ao fim da tela. */
+body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
+img, picture, video, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .08em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.08; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol { margin: 0; padding: 0; }
+:where(ul, ol)[role="list"] { list-style: none; }
+hr { border: 0; border-top: 1px solid var(--linha); margin: var(--e7) 0; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: .25rem; }
+.s-cereja :focus-visible, .s-tinta :focus-visible, .ocasiao--atacado:focus-visible, .rodape :focus-visible, .menu :focus-visible { outline-color: var(--creme); }
+
+.pular { position: absolute; left: var(--margem); top: -4rem; z-index: 100; background: var(--tinta); color: var(--creme); padding: .75rem 1.25rem; border-radius: var(--raio-pilula); font-weight: 700; }
+.pular:focus { top: .75rem; }
+.so-leitor { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Grade e seções */
+.wrap { width: 100%; max-width: calc(var(--largura) + 2 * var(--margem)); margin-inline: auto; padding-inline: var(--margem); }
+.secao { padding-block: var(--secao); }
+.secao--justa { padding-block: calc(var(--secao) * .6); }
+.secao--sem-topo { padding-top: 0; }
+.s-creme { background: var(--creme); }
+.s-papel { background: var(--papel); }
+.s-calda { background: var(--calda); }
+.s-cereja { background: var(--cereja); color: var(--creme); }
+.s-tinta { background: var(--tinta); color: var(--creme); }
+
+/* Tipografia: a Caprasimo fica no título principal de cada página e no nome do sabor em destaque.
+   Os demais títulos usam a Bricolage em peso 800. O destaque vem de tamanho, cor e quebra de linha. */
+.t-display, .t-h1 { font-family: var(--fonte-destaque); font-weight: 400; }
+.t-display { font-size: var(--t-display); line-height: 1.02; }
+.t-h1 { font-size: var(--t-h1); line-height: 1.05; letter-spacing: -.01em; }
+.t-titulo { font-size: clamp(2.25rem, 1.3rem + 3.8vw, 4.5rem); font-weight: 800; letter-spacing: -.042em; line-height: 1; }
+.t-h2 { font-size: var(--t-h2); font-weight: 800; letter-spacing: -.035em; line-height: 1.06; }
+.t-h2-alt { font-size: var(--t-h2-alt); font-weight: 800; letter-spacing: -.028em; line-height: 1.12; }
+.t-h3 { font-size: var(--t-h3); font-weight: 800; letter-spacing: -.016em; line-height: 1.2; }
+.t-h4 { font-size: var(--t-h4); font-weight: 800; line-height: 1.3; }
+.realce { color: var(--cereja); }
+.s-cereja .realce, .s-tinta .realce { color: var(--rosa); }
+.lead { font-size: var(--t-lead); line-height: 1.6; color: var(--tinta-suave); max-width: var(--largura-texto); }
+.s-cereja .lead { color: var(--creme); }
+.s-tinta .lead { color: #EBDACB; }
+.suave { color: var(--texto-suave); }
+.s-tinta .suave { color: #D9C3B6; }
+.s-cereja .suave { color: #FFE4E6; }
+.pequeno { font-size: var(--t-pequeno); }
+.rotulo { display: inline-block; font-size: var(--t-pequeno); font-weight: 800; letter-spacing: -.005em; color: var(--cereja-forte); }
+.s-cereja .rotulo { color: var(--calda); }
+.s-tinta .rotulo { color: var(--calda); }
+.s-papel .rotulo { color: var(--cereja-forte); }
+
+/* Painéis: a unidade de composição do site */
+.painel { position: relative; overflow: hidden; border: var(--borda); border-radius: var(--raio-painel); }
+.quadro-solido { position: relative; overflow: hidden; border: var(--borda); border-radius: var(--raio-painel); box-shadow: var(--solida-g); }
+.largo { width: min(100% - 2 * var(--beira), var(--largura-painel)); margin-inline: auto; }
+
+/* Revelação suave ao rolar: só quando há JavaScript e sem preferência por movimento reduzido */
+@media (prefers-reduced-motion: no-preference) {
+  .js .revelar { opacity: 0; transform: translateY(1rem); transition: opacity var(--dur-l) var(--ease), transform var(--dur-l) var(--ease); }
+  .js .revelar.visivel { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+@media print { .aviso-topo, .cabecalho, .rodape, .whats, .menu, .busca-global { display: none !important; } }

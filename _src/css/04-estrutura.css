@@ -1,0 +1,155 @@
+/* 04 · Estrutura compartilhada: barra de informações, cabeçalho, menu, rodapé e atalho de WhatsApp */
+
+/* Barra de informações (rola com a página; o cabeçalho fica fixo) */
+.aviso-topo { width: 100%; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; gap: var(--e5); padding-inline: calc(max(var(--beira), (100% - var(--largura-painel)) / 2) + clamp(.75rem, 2vw, 1.75rem)); background: var(--tinta); color: var(--creme); font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: center; line-height: 1.35; }
+.aviso-topo a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.aviso-topo a:hover { color: var(--rosa); }
+.aviso-topo :focus-visible { outline-color: var(--creme); outline-offset: -3px; }
+.aviso-topo__ponta { display: none; align-items: center; gap: .35em; white-space: nowrap; }
+@media (min-width: 62rem) { .aviso-topo { justify-content: space-between; } .aviso-topo__ponta { display: flex; } }
+
+/* Cabeçalho */
+.cabecalho { position: sticky; top: 0; z-index: 40; background: var(--creme); border-bottom: 2px solid transparent; transition: border-color var(--dur); }
+.cabecalho.rolou { border-color: var(--tinta); }
+.cabecalho__interno { width: min(100% - 2 * var(--beira), var(--largura-painel)); margin-inline: auto; display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.75rem); min-height: var(--altura-header); padding-inline: clamp(.25rem, 2vw, 1.75rem); transition: min-height var(--dur) var(--ease); }
+.cabecalho.rolou .cabecalho__interno { min-height: 4.25rem; }
+.marca { display: inline-flex; align-items: center; min-height: 2.75rem; flex: 0 1 auto; min-width: 0; }
+/* Logotipo: nunca abaixo de 180 px. Os cabos das cerejas são o traço mais fino do desenho; a
+   legibilidade é garantida pelo tamanho, sem engrossar nem alterar o logotipo (docs/marca.md). */
+.marca img { width: clamp(11.25rem, 100vw - 9.75rem, 14.5rem); max-width: 100%; height: auto; } /* max-width: só age com a fonte do navegador ampliada */
+@media (min-width: 74rem) { .marca img { width: clamp(13rem, 3.75rem + 12.5vw, 15rem); } }
+.nav { display: none; }
+.nav > ul { display: flex; align-items: center; gap: clamp(0rem, -1.4rem + 1.9vw, .5rem); list-style: none; }
+.nav > ul > li > a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .25rem .75rem; border-radius: var(--raio-pilula); font-size: var(--t-pequeno); font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color var(--dur-r); }
+.nav > ul > li > a:hover { background: var(--papel); }
+.nav > ul > li > a[aria-current] { background: var(--rosa); }
+
+/* Submenu do cardápio */
+.nav__com-sub { position: relative; display: flex; align-items: center; }
+.nav__com-sub > a { padding-right: .25rem !important; }
+.nav__abre-sub { display: grid; place-items: center; width: 2.25rem; height: 2.75rem; margin-left: -.125rem; padding: 0; border: 0; border-radius: var(--raio-m); background: none; }
+.nav__abre-sub svg { width: 1.1rem; height: 1.1rem; transition: transform var(--dur) var(--ease); }
+.nav__abre-sub[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav__sub { position: absolute; top: calc(100% + .5rem); left: 0; z-index: 50; min-width: 15rem; padding: .5rem; list-style: none; background: var(--branco-quente); border: var(--borda); border-radius: 1.125rem; box-shadow: var(--solida); visibility: hidden; opacity: 0; transform: translateY(-.35rem); transition: opacity var(--dur-r), transform var(--dur-r) var(--ease), visibility var(--dur-r); }
+.nav__sub::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: .75rem; }
+.nav__com-sub.aberto .nav__sub { visibility: visible; opacity: 1; transform: none; }
+.nav__sub a { display: flex; align-items: center; min-height: 2.75rem; padding: .25rem .875rem; border-radius: .75rem; font-size: var(--t-pequeno); font-weight: 700; text-decoration: none; }
+.nav__sub a:hover { background: var(--rosa); }
+.sem-js .nav__abre-sub, .sem-js .nav__sub { display: none; }
+
+.cabecalho__acoes { display: flex; align-items: center; flex: none; gap: var(--e3); margin-left: auto; }
+/* Telas muito estreitas: vãos menores, para o logotipo manter a largura mínima. */
+@media (max-width: 22.499rem) { .cabecalho__interno { gap: .5rem; padding-inline: .125rem; } .cabecalho__acoes { gap: .375rem; } }
+.cabecalho__busca { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: var(--raio-m); background: none; color: inherit; cursor: pointer; }
+.sem-js .cabecalho__busca { display: none; } /* a busca global depende de JavaScript */
+.cabecalho__busca:hover { background: var(--papel); }
+.cabecalho__busca svg { width: 1.5rem; height: 1.5rem; stroke-width: 2.4; }
+.cabecalho__pedir { display: none; white-space: nowrap; }
+.abre-menu { display: grid; place-items: center; width: 3rem; height: 3rem; border: var(--borda); border-radius: var(--raio-m); background: var(--tinta); color: var(--creme); }
+.abre-menu svg { width: 1.4rem; height: 1.4rem; }
+.sem-js .abre-menu { display: none; }
+.sem-js .nav { display: block; order: 3; width: 100%; overflow-x: auto; }
+.sem-js .cabecalho__interno { flex-wrap: wrap; }
+@media (min-width: 36rem) { .cabecalho__pedir.btn { display: inline-flex; } }
+@media (min-width: 74rem) { .nav { display: block; } .abre-menu { display: none; } }
+
+/* Menu móvel (elemento dialog: foco preso, Esc e retorno de foco nativos) */
+.menu { border: 0; margin: 0 0 0 auto; padding: 0; width: min(26rem, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; background: var(--tinta); color: var(--creme); }
+.menu::backdrop { background: rgba(42, 18, 21, .55); }
+.menu[open] { display: flex; flex-direction: column; }
+@media (prefers-reduced-motion: no-preference) { .menu[open] { animation: menu-entra var(--dur) var(--ease); } }
+@keyframes menu-entra { from { transform: translateX(2rem); opacity: 0; } }
+.menu__topo { display: flex; align-items: center; justify-content: space-between; padding: .875rem 1.25rem; }
+.menu__topo img { width: min(14rem, 100% - 4.25rem); height: auto; }
+.menu__fecha { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: var(--raio-m); background: var(--creme); color: var(--tinta); }
+.menu__fecha svg { width: 1.2rem; height: 1.2rem; }
+.menu__rolagem { overflow-y: auto; padding: .5rem 1.25rem 2rem; display: flex; flex-direction: column; gap: var(--e6); flex: 1; }
+.menu nav ul { list-style: none; border-bottom: 1px solid rgba(255, 248, 240, .22); }
+.menu nav a { display: flex; align-items: center; justify-content: space-between; min-height: 3.75rem; border-top: 1px solid rgba(255, 248, 240, .22); font-size: 1.625rem; font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
+.menu nav a[aria-current] { color: var(--rosa); }
+.menu nav a svg { width: 1.25rem; height: 1.25rem; }
+.menu__contato { margin-top: auto; font-size: var(--t-pequeno); color: #EBDACB; }
+.com-menu-aberto { overflow: hidden; }
+
+/* Busca global: painel no padrão do site sobre o conteúdo escurecido. O toque ou clique no fundo fecha. */
+.com-busca-aberta { overflow: hidden; }
+.busca-global { width: min(44rem, 100% - 2 * var(--beira)); max-width: none; max-height: none; margin: max(var(--beira), 7vh) auto auto; padding: 0 .55rem .55rem 0; border: 0; background: transparent; color: var(--tinta); overflow: visible; }
+.busca-global::backdrop { background: rgba(42, 18, 21, .66); }
+.busca-global__caixa { display: flex; flex-direction: column; max-height: min(46rem, calc(100vh - 14vh - 1rem)); max-height: min(46rem, calc(100dvh - 14vh - 1rem)); border: var(--borda); border-radius: var(--raio-painel); background: var(--creme); box-shadow: var(--solida-g); overflow: hidden; }
+.busca-global__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e4); padding: var(--e4) var(--e4) 0 var(--e5); }
+.busca-global__topo h2 { font-size: var(--t-h4); font-weight: 800; }
+.busca-global__fecha { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--raio-m); background: var(--tinta); color: var(--creme); cursor: pointer; }
+.busca-global__fecha svg { width: 1.15rem; height: 1.15rem; }
+.busca-global__campo { display: flex; align-items: center; gap: var(--e3); flex: none; margin: var(--e3) var(--e5) var(--e4); padding-inline: var(--e4); border: var(--borda); border-radius: var(--raio-pilula); background: var(--branco-quente); }
+.busca-global__campo:focus-within { outline: 3px solid var(--cereja); outline-offset: 2px; }
+.busca-global__campo > svg { flex: none; width: 1.35rem; height: 1.35rem; stroke-width: 2.4; }
+.busca-global__campo input { flex: 1; min-width: 0; min-height: 3.25rem; padding: 0; border: 0; background: none; color: inherit; font: 600 1.0625rem/1.4 var(--fonte-texto); outline: 0; }
+.busca-global__campo input::placeholder { color: var(--texto-suave); font-weight: 400; opacity: 1; }
+.busca-global__corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--e4) var(--e4); scroll-padding-block: 2.5rem .5rem; }
+.busca-global__inicio, .busca-global__vazio { display: grid; gap: var(--e3); padding: var(--e2) var(--e2) var(--e3); }
+.busca-global__inicio[hidden], .busca-global__vazio[hidden] { display: none; }
+.busca-global__inicio ul, .busca-global__vazio ul { display: flex; flex-wrap: wrap; gap: var(--e2); list-style: none; }
+.busca-global__inicio .chip, .busca-global__vazio .chip { text-decoration: none; }
+.busca-global__vazio strong { font-size: var(--t-h4); overflow-wrap: anywhere; }
+.busca-global__aviso { margin: 0 var(--e2) var(--e3); font-size: var(--t-pequeno); font-weight: 600; overflow-wrap: anywhere; }
+.busca-global__grupo + .busca-global__grupo { margin-top: var(--e3); }
+.busca-global__grupo-titulo { padding: var(--e2) var(--e2) var(--e1); color: var(--cereja-forte); font-size: var(--t-pequeno); font-weight: 800; }
+.busca-global__item { display: flex; align-items: center; gap: var(--e3); min-height: 3.25rem; padding: var(--e2) var(--e3); border: 2px solid transparent; border-radius: var(--raio-m); text-decoration: none; }
+.busca-global__item[aria-selected="true"] { border-color: var(--tinta); background: var(--branco-quente); }
+.busca-global__textos { display: grid; flex: 1; min-width: 0; }
+.busca-global__titulo { font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.busca-global__titulo mark { border-radius: .2em; background: var(--rosa); color: inherit; }
+.busca-global__desc { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--texto-suave); font-size: var(--t-pequeno); line-height: 1.45; }
+.busca-global__item > .icone { flex: none; width: 1.15rem; height: 1.15rem; }
+.busca-global__dicas { display: none; flex: none; flex-wrap: wrap; gap: var(--e2) var(--e5); padding: var(--e3) var(--e5); border-top: 1px solid var(--linha); color: var(--texto-suave); font-size: var(--t-legenda); }
+.busca-global__dicas span { display: inline-flex; align-items: center; gap: .35em; }
+.busca-global__dicas kbd { min-width: 1.6em; padding: 0 .35em; border: 1px solid var(--linha); border-radius: .3em; background: var(--branco-quente); font: 700 .9em/1.6 var(--fonte-texto); text-align: center; }
+@media (min-width: 48rem) and (hover: hover) { .busca-global__dicas { display: flex; } }
+/* No celular o painel começa no topo (o teclado ocupa a parte de baixo) e deixa uma faixa do fundo livre. */
+@media (max-width: 35.999rem) { .busca-global { margin-top: var(--beira); } .busca-global__caixa { max-height: calc(100vh - 5rem); max-height: calc(100dvh - 5rem); } .busca-global__topo { padding-left: var(--e4); } .busca-global__campo { margin-inline: var(--e3); padding-inline: var(--e3); } .busca-global__corpo { padding-inline: var(--e2); } }
+/* Telas baixas (zoom de 400%, celular deitado): o painel inteiro rola, para os resultados não ficarem espremidos. */
+@media (max-height: 30rem) { .busca-global { margin-top: .375rem; padding: 0 .25rem .25rem 0; } .busca-global__caixa { max-height: calc(100vh - 1.25rem); max-height: calc(100dvh - 1.25rem); overflow-y: auto; box-shadow: .25rem .25rem 0 var(--tinta); } .busca-global__topo { padding: .375rem .5rem 0 .875rem; } .busca-global__campo { margin: .375rem .625rem .5rem; } .busca-global__campo input { min-height: 2.75rem; } .busca-global__corpo { flex: none; overflow: visible; } .busca-global__dicas { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .busca-global[open] .busca-global__caixa { animation: busca-entra var(--dur) var(--ease); } }
+@keyframes busca-entra { from { transform: translateY(-.75rem); } }
+
+/* Rodapé em painel, com a chamada para o cardápio */
+/* Rodapé em largura total, encostado nas bordas e no fim da página. O conteúdo segue centralizado,
+   com a mesma largura máxima do cabeçalho e dos painéis. */
+.rodape { width: 100%; background: var(--tinta); color: var(--creme); padding-block: clamp(2.5rem, 6vw, 5rem) var(--e5); }
+.rodape .wrap { width: min(100% - 2 * var(--beira), var(--largura-painel)); max-width: none; margin-inline: auto; padding-inline: clamp(1.25rem, 3.6vw, 3.5rem); }
+.rodape__chamada { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e5) var(--e7); padding-bottom: clamp(2rem, 4vw, 3.5rem); margin-bottom: clamp(2rem, 4vw, 3rem); border-bottom: 2px solid rgba(255, 248, 240, .22); }
+.rodape__chamada p { font-size: clamp(2.75rem, 1.2rem + 6.2vw, 6.25rem); font-weight: 800; letter-spacing: -.045em; line-height: .96; color: var(--rosa); text-wrap: balance; }
+.rodape__grade { display: grid; gap: var(--e7) var(--e6); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rodape__marca { grid-column: 1 / -1; display: grid; gap: var(--e4); align-content: start; }
+.rodape__marca img { width: min(16rem, 100%); height: auto; }
+.rodape__marca p { color: #EBDACB; max-width: 22rem; font-size: var(--t-pequeno); }
+.rodape h2 { font-size: var(--t-pequeno); font-weight: 800; color: var(--rosa); margin-bottom: var(--e2); }
+.rodape ul { list-style: none; }
+.rodape li a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: var(--t-pequeno); text-decoration: none; }
+.rodape li a:hover { color: var(--rosa); }
+.rodape address { font-style: normal; font-size: var(--t-pequeno); line-height: 1.75; color: #EBDACB; overflow-wrap: anywhere; }
+.rodape address a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--creme); }
+.rodape__contato { grid-column: 1 / -1; }
+@media (min-width: 62rem) {
+  .rodape__grade { grid-template-columns: 1.5fr repeat(3, 1fr) 1.35fr; }
+  .rodape__marca, .rodape__contato { grid-column: auto; }
+}
+.rodape__base { margin-top: var(--e7); padding-top: var(--e5); border-top: 1px solid rgba(255, 248, 240, .2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e3) var(--e6); align-items: center; font-size: var(--t-legenda); color: #D9C3B6; }
+.rodape__legal { display: flex; flex-wrap: wrap; gap: .25rem var(--e4); }
+.libras { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1rem; border: 1.5px solid rgba(255, 248, 240, .5); border-radius: var(--raio-pilula); background: transparent; color: var(--creme); font-size: var(--t-legenda); font-weight: 700; }
+.libras:hover { border-color: var(--creme); }
+.sem-js .libras { display: none; }
+
+/* Atalho de WhatsApp: aparece depois da primeira dobra e some sobre o rodapé e formulários */
+.whats { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: var(--borda); border-radius: 1.125rem; background: #0E6B38; color: #fff; box-shadow: var(--solida); transition: opacity var(--dur), transform var(--dur) var(--ease), visibility var(--dur); }
+.whats svg { width: 1.75rem; height: 1.75rem; }
+.js .whats { opacity: 0; visibility: hidden; transform: translateY(.75rem); }
+.js .whats.visivel { opacity: 1; visibility: visible; transform: none; }
+
+/* Trilha de navegação */
+.trilha { padding-block: var(--e3) 0; font-size: var(--t-legenda); color: var(--texto-suave); }
+.trilha ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; }
+.trilha li { display: inline-flex; align-items: center; gap: .5rem; }
+.trilha li + li::before { content: "/"; opacity: .6; }
+.trilha a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.trilha [aria-current] { font-weight: 700; color: var(--tinta); }

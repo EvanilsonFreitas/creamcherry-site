@@ -1,0 +1,1002 @@
+[
+ {
+  "origem": "bolas/bola-acai-power.png",
+  "arquivo": "images/produtos/bolas/bola-acai-power-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 15,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-acai-power.png",
+  "arquivo": "images/produtos/bolas/bola-acai-power-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 45,
+  "avifKB": 21
+ },
+ {
+  "origem": "bolas/bola-acai-power.png",
+  "arquivo": "images/produtos/bolas/bola-acai-power-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 93,
+  "avifKB": 45
+ },
+ {
+  "origem": "bolas/bola-acai-power.png",
+  "arquivo": "images/produtos/bolas/bola-acai-power-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 155,
+  "avifKB": 76
+ },
+ {
+  "origem": "bolas/bola-acai-power.png",
+  "arquivo": "images/produtos/bolas/bola-acai-power-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 313,
+  "avifKB": 153
+ },
+ {
+  "origem": "bolas/bola-amendoim-crocante.png",
+  "arquivo": "images/produtos/bolas/bola-amendoim-crocante-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 14,
+  "avifKB": 8
+ },
+ {
+  "origem": "bolas/bola-amendoim-crocante.png",
+  "arquivo": "images/produtos/bolas/bola-amendoim-crocante-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 45,
+  "avifKB": 22
+ },
+ {
+  "origem": "bolas/bola-amendoim-crocante.png",
+  "arquivo": "images/produtos/bolas/bola-amendoim-crocante-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 91,
+  "avifKB": 44
+ },
+ {
+  "origem": "bolas/bola-amendoim-crocante.png",
+  "arquivo": "images/produtos/bolas/bola-amendoim-crocante-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 152,
+  "avifKB": 72
+ },
+ {
+  "origem": "bolas/bola-amendoim-crocante.png",
+  "arquivo": "images/produtos/bolas/bola-amendoim-crocante-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 318,
+  "avifKB": 147
+ },
+ {
+  "origem": "bolas/bola-baunilha.png",
+  "arquivo": "images/produtos/bolas/bola-baunilha-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 12,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-baunilha.png",
+  "arquivo": "images/produtos/bolas/bola-baunilha-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 33,
+  "avifKB": 19
+ },
+ {
+  "origem": "bolas/bola-baunilha.png",
+  "arquivo": "images/produtos/bolas/bola-baunilha-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 62,
+  "avifKB": 36
+ },
+ {
+  "origem": "bolas/bola-baunilha.png",
+  "arquivo": "images/produtos/bolas/bola-baunilha-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 96,
+  "avifKB": 56
+ },
+ {
+  "origem": "bolas/bola-baunilha.png",
+  "arquivo": "images/produtos/bolas/bola-baunilha-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 192,
+  "avifKB": 110
+ },
+ {
+  "origem": "bolas/bola-cherry-cheesecake.png",
+  "arquivo": "images/produtos/bolas/bola-cherry-cheesecake-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 14,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-cherry-cheesecake.png",
+  "arquivo": "images/produtos/bolas/bola-cherry-cheesecake-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 43,
+  "avifKB": 21
+ },
+ {
+  "origem": "bolas/bola-cherry-cheesecake.png",
+  "arquivo": "images/produtos/bolas/bola-cherry-cheesecake-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 87,
+  "avifKB": 42
+ },
+ {
+  "origem": "bolas/bola-cherry-cheesecake.png",
+  "arquivo": "images/produtos/bolas/bola-cherry-cheesecake-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 146,
+  "avifKB": 70
+ },
+ {
+  "origem": "bolas/bola-cherry-cheesecake.png",
+  "arquivo": "images/produtos/bolas/bola-cherry-cheesecake-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 301,
+  "avifKB": 139
+ },
+ {
+  "origem": "bolas/bola-chocolate-belga.png",
+  "arquivo": "images/produtos/bolas/bola-chocolate-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 14,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-chocolate-belga.png",
+  "arquivo": "images/produtos/bolas/bola-chocolate-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 45,
+  "avifKB": 23
+ },
+ {
+  "origem": "bolas/bola-chocolate-belga.png",
+  "arquivo": "images/produtos/bolas/bola-chocolate-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 91,
+  "avifKB": 47
+ },
+ {
+  "origem": "bolas/bola-chocolate-belga.png",
+  "arquivo": "images/produtos/bolas/bola-chocolate-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 152,
+  "avifKB": 79
+ },
+ {
+  "origem": "bolas/bola-chocolate-belga.png",
+  "arquivo": "images/produtos/bolas/bola-chocolate-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 314,
+  "avifKB": 159
+ },
+ {
+  "origem": "bolas/bola-coco-maracuja.png",
+  "arquivo": "images/produtos/bolas/bola-coco-maracuja-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 13,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-coco-maracuja.png",
+  "arquivo": "images/produtos/bolas/bola-coco-maracuja-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 40,
+  "avifKB": 20
+ },
+ {
+  "origem": "bolas/bola-coco-maracuja.png",
+  "arquivo": "images/produtos/bolas/bola-coco-maracuja-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 80,
+  "avifKB": 40
+ },
+ {
+  "origem": "bolas/bola-coco-maracuja.png",
+  "arquivo": "images/produtos/bolas/bola-coco-maracuja-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 132,
+  "avifKB": 64
+ },
+ {
+  "origem": "bolas/bola-coco-maracuja.png",
+  "arquivo": "images/produtos/bolas/bola-coco-maracuja-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 279,
+  "avifKB": 127
+ },
+ {
+  "origem": "bolas/bola-gelatto-cereja.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cereja-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 15,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-gelatto-cereja.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cereja-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 47,
+  "avifKB": 21
+ },
+ {
+  "origem": "bolas/bola-gelatto-cereja.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cereja-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 94,
+  "avifKB": 40
+ },
+ {
+  "origem": "bolas/bola-gelatto-cereja.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cereja-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 153,
+  "avifKB": 67
+ },
+ {
+  "origem": "bolas/bola-gelatto-cereja.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cereja-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 315,
+  "avifKB": 136
+ },
+ {
+  "origem": "bolas/bola-gelatto-cioccolato-nero.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cioccolato-nero-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 14,
+  "avifKB": 6
+ },
+ {
+  "origem": "bolas/bola-gelatto-cioccolato-nero.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cioccolato-nero-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 42,
+  "avifKB": 20
+ },
+ {
+  "origem": "bolas/bola-gelatto-cioccolato-nero.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cioccolato-nero-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 86,
+  "avifKB": 43
+ },
+ {
+  "origem": "bolas/bola-gelatto-cioccolato-nero.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cioccolato-nero-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 143,
+  "avifKB": 74
+ },
+ {
+  "origem": "bolas/bola-gelatto-cioccolato-nero.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-cioccolato-nero-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 299,
+  "avifKB": 153
+ },
+ {
+  "origem": "bolas/bola-gelatto-fiordilatte.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-fiordilatte-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 11,
+  "avifKB": 6
+ },
+ {
+  "origem": "bolas/bola-gelatto-fiordilatte.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-fiordilatte-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 28,
+  "avifKB": 15
+ },
+ {
+  "origem": "bolas/bola-gelatto-fiordilatte.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-fiordilatte-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 50,
+  "avifKB": 27
+ },
+ {
+  "origem": "bolas/bola-gelatto-fiordilatte.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-fiordilatte-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 77,
+  "avifKB": 41
+ },
+ {
+  "origem": "bolas/bola-gelatto-fiordilatte.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-fiordilatte-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 149,
+  "avifKB": 79
+ },
+ {
+  "origem": "bolas/bola-gelatto-pistacchio.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-pistacchio-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 12,
+  "avifKB": 6
+ },
+ {
+  "origem": "bolas/bola-gelatto-pistacchio.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-pistacchio-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 36,
+  "avifKB": 16
+ },
+ {
+  "origem": "bolas/bola-gelatto-pistacchio.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-pistacchio-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 70,
+  "avifKB": 31
+ },
+ {
+  "origem": "bolas/bola-gelatto-pistacchio.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-pistacchio-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 119,
+  "avifKB": 52
+ },
+ {
+  "origem": "bolas/bola-gelatto-pistacchio.png",
+  "arquivo": "images/produtos/bolas/bola-gelatto-pistacchio-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 253,
+  "avifKB": 108
+ },
+ {
+  "origem": "bolas/bola-limao-siciliano.png",
+  "arquivo": "images/produtos/bolas/bola-limao-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 14,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-limao-siciliano.png",
+  "arquivo": "images/produtos/bolas/bola-limao-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 38,
+  "avifKB": 21
+ },
+ {
+  "origem": "bolas/bola-limao-siciliano.png",
+  "arquivo": "images/produtos/bolas/bola-limao-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 73,
+  "avifKB": 40
+ },
+ {
+  "origem": "bolas/bola-limao-siciliano.png",
+  "arquivo": "images/produtos/bolas/bola-limao-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 118,
+  "avifKB": 63
+ },
+ {
+  "origem": "bolas/bola-limao-siciliano.png",
+  "arquivo": "images/produtos/bolas/bola-limao-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 238,
+  "avifKB": 128
+ },
+ {
+  "origem": "bolas/bola-matcha-limao.png",
+  "arquivo": "images/produtos/bolas/bola-matcha-limao-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 15,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-matcha-limao.png",
+  "arquivo": "images/produtos/bolas/bola-matcha-limao-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 44,
+  "avifKB": 22
+ },
+ {
+  "origem": "bolas/bola-matcha-limao.png",
+  "arquivo": "images/produtos/bolas/bola-matcha-limao-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 85,
+  "avifKB": 42
+ },
+ {
+  "origem": "bolas/bola-matcha-limao.png",
+  "arquivo": "images/produtos/bolas/bola-matcha-limao-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 134,
+  "avifKB": 67
+ },
+ {
+  "origem": "bolas/bola-matcha-limao.png",
+  "arquivo": "images/produtos/bolas/bola-matcha-limao-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 259,
+  "avifKB": 132
+ },
+ {
+  "origem": "bolas/bola-morango.png",
+  "arquivo": "images/produtos/bolas/bola-morango-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 14,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-morango.png",
+  "arquivo": "images/produtos/bolas/bola-morango-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 45,
+  "avifKB": 22
+ },
+ {
+  "origem": "bolas/bola-morango.png",
+  "arquivo": "images/produtos/bolas/bola-morango-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 92,
+  "avifKB": 44
+ },
+ {
+  "origem": "bolas/bola-morango.png",
+  "arquivo": "images/produtos/bolas/bola-morango-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 153,
+  "avifKB": 72
+ },
+ {
+  "origem": "bolas/bola-morango.png",
+  "arquivo": "images/produtos/bolas/bola-morango-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 317,
+  "avifKB": 143
+ },
+ {
+  "origem": "bolas/bola-nutella-trufado.png",
+  "arquivo": "images/produtos/bolas/bola-nutella-trufado-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 15,
+  "avifKB": 8
+ },
+ {
+  "origem": "bolas/bola-nutella-trufado.png",
+  "arquivo": "images/produtos/bolas/bola-nutella-trufado-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 49,
+  "avifKB": 23
+ },
+ {
+  "origem": "bolas/bola-nutella-trufado.png",
+  "arquivo": "images/produtos/bolas/bola-nutella-trufado-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 99,
+  "avifKB": 47
+ },
+ {
+  "origem": "bolas/bola-nutella-trufado.png",
+  "arquivo": "images/produtos/bolas/bola-nutella-trufado-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 166,
+  "avifKB": 77
+ },
+ {
+  "origem": "bolas/bola-nutella-trufado.png",
+  "arquivo": "images/produtos/bolas/bola-nutella-trufado-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 352,
+  "avifKB": 154
+ },
+ {
+  "origem": "bolas/bola-pistache-italiano.png",
+  "arquivo": "images/produtos/bolas/bola-pistache-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 14,
+  "avifKB": 7
+ },
+ {
+  "origem": "bolas/bola-pistache-italiano.png",
+  "arquivo": "images/produtos/bolas/bola-pistache-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 44,
+  "avifKB": 21
+ },
+ {
+  "origem": "bolas/bola-pistache-italiano.png",
+  "arquivo": "images/produtos/bolas/bola-pistache-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 87,
+  "avifKB": 42
+ },
+ {
+  "origem": "bolas/bola-pistache-italiano.png",
+  "arquivo": "images/produtos/bolas/bola-pistache-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 144,
+  "avifKB": 69
+ },
+ {
+  "origem": "bolas/bola-pistache-italiano.png",
+  "arquivo": "images/produtos/bolas/bola-pistache-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 300,
+  "avifKB": 140
+ },
+ {
+  "origem": "bolas/bola-tiramisu.png",
+  "arquivo": "images/produtos/bolas/bola-tiramisu-200",
+  "largura": 200,
+  "altura": 200,
+  "webpKB": 14,
+  "avifKB": 8
+ },
+ {
+  "origem": "bolas/bola-tiramisu.png",
+  "arquivo": "images/produtos/bolas/bola-tiramisu-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 47,
+  "avifKB": 24
+ },
+ {
+  "origem": "bolas/bola-tiramisu.png",
+  "arquivo": "images/produtos/bolas/bola-tiramisu-600",
+  "largura": 600,
+  "altura": 600,
+  "webpKB": 98,
+  "avifKB": 50
+ },
+ {
+  "origem": "bolas/bola-tiramisu.png",
+  "arquivo": "images/produtos/bolas/bola-tiramisu-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 168,
+  "avifKB": 83
+ },
+ {
+  "origem": "bolas/bola-tiramisu.png",
+  "arquivo": "images/produtos/bolas/bola-tiramisu-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 352,
+  "avifKB": 168
+ },
+ {
+  "origem": "editorial/editorial-taca-chocolate.png",
+  "arquivo": "images/editorial-2026/taca-chocolate-800",
+  "largura": 800,
+  "altura": 533,
+  "webpKB": 71,
+  "avifKB": 41
+ },
+ {
+  "origem": "editorial/editorial-taca-chocolate.png",
+  "arquivo": "images/editorial-2026/taca-chocolate-1200",
+  "largura": 1200,
+  "altura": 800,
+  "webpKB": 128,
+  "avifKB": 76
+ },
+ {
+  "origem": "editorial/editorial-taca-chocolate.png",
+  "arquivo": "images/editorial-2026/taca-chocolate-1536",
+  "largura": 1536,
+  "altura": 1024,
+  "webpKB": 185,
+  "avifKB": 104
+ },
+ {
+  "origem": "hero/hero-casquinha-duo.jpg",
+  "arquivo": "images/hero/hero-casquinha-duo-600",
+  "largura": 600,
+  "altura": 900,
+  "webpKB": 25,
+  "avifKB": 15
+ },
+ {
+  "origem": "hero/hero-casquinha-duo.jpg",
+  "arquivo": "images/hero/hero-casquinha-duo-1000",
+  "largura": 1000,
+  "altura": 1500,
+  "webpKB": 60,
+  "avifKB": 35
+ },
+ {
+  "origem": "hero/hero-casquinha-duo.jpg",
+  "arquivo": "images/hero/hero-casquinha-duo-1600",
+  "largura": 1600,
+  "altura": 2400,
+  "webpKB": 118,
+  "avifKB": 69
+ },
+ {
+  "origem": "categorias/categoria-acai-copo.jpg",
+  "arquivo": "images/categorias/categoria-acai-copo-500",
+  "largura": 500,
+  "altura": 500,
+  "webpKB": 33,
+  "avifKB": 20
+ },
+ {
+  "origem": "categorias/categoria-acai-copo.jpg",
+  "arquivo": "images/categorias/categoria-acai-copo-900",
+  "largura": 900,
+  "altura": 900,
+  "webpKB": 78,
+  "avifKB": 47
+ },
+ {
+  "origem": "categorias/categoria-acai-copo.jpg",
+  "arquivo": "images/categorias/categoria-acai-copo-1190",
+  "largura": 1190,
+  "altura": 1190,
+  "webpKB": 114,
+  "avifKB": 75
+ },
+ {
+  "origem": "categorias/categoria-complementos.jpg",
+  "arquivo": "images/categorias/categoria-complementos-500",
+  "largura": 500,
+  "altura": 500,
+  "webpKB": 53,
+  "avifKB": 30
+ },
+ {
+  "origem": "categorias/categoria-complementos.jpg",
+  "arquivo": "images/categorias/categoria-complementos-900",
+  "largura": 900,
+  "altura": 900,
+  "webpKB": 159,
+  "avifKB": 85
+ },
+ {
+  "origem": "categorias/categoria-complementos.jpg",
+  "arquivo": "images/categorias/categoria-complementos-1400",
+  "largura": 1400,
+  "altura": 1400,
+  "webpKB": 375,
+  "avifKB": 203
+ },
+ {
+  "origem": "sobremesas/sobremesa-acai-tigela.jpg",
+  "arquivo": "images/sobremesas/sobremesa-acai-tigela-600",
+  "largura": 600,
+  "altura": 397,
+  "webpKB": 28,
+  "avifKB": 17
+ },
+ {
+  "origem": "sobremesas/sobremesa-acai-tigela.jpg",
+  "arquivo": "images/sobremesas/sobremesa-acai-tigela-1000",
+  "largura": 1000,
+  "altura": 663,
+  "webpKB": 62,
+  "avifKB": 38
+ },
+ {
+  "origem": "sobremesas/sobremesa-acai-tigela.jpg",
+  "arquivo": "images/sobremesas/sobremesa-acai-tigela-1600",
+  "largura": 1600,
+  "altura": 1060,
+  "webpKB": 116,
+  "avifKB": 73
+ },
+ {
+  "origem": "momentos/momento-maos-casquinhas.jpg",
+  "arquivo": "images/momentos/momento-maos-casquinhas-600",
+  "largura": 600,
+  "altura": 750,
+  "webpKB": 29,
+  "avifKB": 19
+ },
+ {
+  "origem": "momentos/momento-maos-casquinhas.jpg",
+  "arquivo": "images/momentos/momento-maos-casquinhas-1000",
+  "largura": 1000,
+  "altura": 1250,
+  "webpKB": 59,
+  "avifKB": 39
+ },
+ {
+  "origem": "momentos/momento-maos-casquinhas.jpg",
+  "arquivo": "images/momentos/momento-maos-casquinhas-1600",
+  "largura": 1600,
+  "altura": 1999,
+  "webpKB": 111,
+  "avifKB": 73
+ },
+ {
+  "origem": "momentos/momento-pausa.jpg",
+  "arquivo": "images/momentos/momento-pausa-600",
+  "largura": 600,
+  "altura": 750,
+  "webpKB": 36,
+  "avifKB": 22
+ },
+ {
+  "origem": "momentos/momento-pausa.jpg",
+  "arquivo": "images/momentos/momento-pausa-1000",
+  "largura": 1000,
+  "altura": 1250,
+  "webpKB": 79,
+  "avifKB": 50
+ },
+ {
+  "origem": "momentos/momento-pausa.jpg",
+  "arquivo": "images/momentos/momento-pausa-1066",
+  "largura": 1066,
+  "altura": 1333,
+  "webpKB": 93,
+  "avifKB": 61
+ },
+ {
+  "origem": "momentos/momento-acai.jpg",
+  "arquivo": "images/momentos/momento-acai-600",
+  "largura": 600,
+  "altura": 750,
+  "webpKB": 62,
+  "avifKB": 33
+ },
+ {
+  "origem": "momentos/momento-acai.jpg",
+  "arquivo": "images/momentos/momento-acai-1000",
+  "largura": 1000,
+  "altura": 1250,
+  "webpKB": 220,
+  "avifKB": 111
+ },
+ {
+  "origem": "momentos/momento-acai.jpg",
+  "arquivo": "images/momentos/momento-acai-1600",
+  "largura": 1600,
+  "altura": 2000,
+  "webpKB": 647,
+  "avifKB": 378
+ },
+ {
+  "origem": "ingredientes/ingrediente-cerejas.jpg",
+  "arquivo": "images/ingredientes/ingrediente-cerejas-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 11,
+  "avifKB": 8
+ },
+ {
+  "origem": "ingredientes/ingrediente-cerejas.jpg",
+  "arquivo": "images/ingredientes/ingrediente-cerejas-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 33,
+  "avifKB": 24
+ },
+ {
+  "origem": "ingredientes/ingrediente-morango.jpg",
+  "arquivo": "images/ingredientes/ingrediente-morango-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 27,
+  "avifKB": 16
+ },
+ {
+  "origem": "ingredientes/ingrediente-morango.jpg",
+  "arquivo": "images/ingredientes/ingrediente-morango-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 82,
+  "avifKB": 49
+ },
+ {
+  "origem": "ingredientes/ingrediente-cacau.jpg",
+  "arquivo": "images/ingredientes/ingrediente-cacau-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 37,
+  "avifKB": 22
+ },
+ {
+  "origem": "ingredientes/ingrediente-cacau.jpg",
+  "arquivo": "images/ingredientes/ingrediente-cacau-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 101,
+  "avifKB": 64
+ },
+ {
+  "origem": "ingredientes/ingrediente-baunilha.jpg",
+  "arquivo": "images/ingredientes/ingrediente-baunilha-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 13,
+  "avifKB": 8
+ },
+ {
+  "origem": "ingredientes/ingrediente-baunilha.jpg",
+  "arquivo": "images/ingredientes/ingrediente-baunilha-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 37,
+  "avifKB": 22
+ },
+ {
+  "origem": "ingredientes/ingrediente-pistache.jpg",
+  "arquivo": "images/ingredientes/ingrediente-pistache-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 13,
+  "avifKB": 8
+ },
+ {
+  "origem": "ingredientes/ingrediente-pistache.jpg",
+  "arquivo": "images/ingredientes/ingrediente-pistache-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 35,
+  "avifKB": 21
+ },
+ {
+  "origem": "ingredientes/ingrediente-limao-siciliano.jpg",
+  "arquivo": "images/ingredientes/ingrediente-limao-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 14,
+  "avifKB": 9
+ },
+ {
+  "origem": "ingredientes/ingrediente-limao-siciliano.jpg",
+  "arquivo": "images/ingredientes/ingrediente-limao-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 47,
+  "avifKB": 29
+ },
+ {
+  "origem": "ingredientes/ingrediente-maracuja.jpg",
+  "arquivo": "images/ingredientes/ingrediente-maracuja-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 10,
+  "avifKB": 7
+ },
+ {
+  "origem": "ingredientes/ingrediente-maracuja.jpg",
+  "arquivo": "images/ingredientes/ingrediente-maracuja-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 28,
+  "avifKB": 21
+ },
+ {
+  "origem": "ingredientes/ingrediente-amendoim.jpg",
+  "arquivo": "images/ingredientes/ingrediente-amendoim-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 40,
+  "avifKB": 23
+ },
+ {
+  "origem": "ingredientes/ingrediente-amendoim.jpg",
+  "arquivo": "images/ingredientes/ingrediente-amendoim-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 139,
+  "avifKB": 81
+ },
+ {
+  "origem": "ingredientes/ingrediente-acai.jpg",
+  "arquivo": "images/ingredientes/ingrediente-acai-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 50,
+  "avifKB": 28
+ },
+ {
+  "origem": "ingredientes/ingrediente-acai.jpg",
+  "arquivo": "images/ingredientes/ingrediente-acai-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 144,
+  "avifKB": 76
+ },
+ {
+  "origem": "milkshakes/milkshake-farofa.png",
+  "arquivo": "images/milkshakes/milkshake-farofa-157",
+  "largura": 157,
+  "altura": 370,
+  "webpKB": 34,
+  "avifKB": 19
+ },
+ {
+  "origem": "milkshakes/milkshake-biscoito.png",
+  "arquivo": "images/milkshakes/milkshake-biscoito-171",
+  "largura": 171,
+  "altura": 371,
+  "webpKB": 33,
+  "avifKB": 22
+ },
+ {
+  "origem": "milkshakes/milkshake-caramelo.png",
+  "arquivo": "images/milkshakes/milkshake-caramelo-159",
+  "largura": 159,
+  "altura": 363,
+  "webpKB": 21,
+  "avifKB": 14
+ }
+]
