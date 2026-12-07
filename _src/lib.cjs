@@ -5,6 +5,7 @@ const ROOT = path.resolve(__dirname, '..');
 const CONFIG = require(path.join(ROOT, 'js/config.js'));
 const CATALOGO = require(path.join(ROOT, 'js/catalog-data.js'));
 const MANIFESTO = require(path.join(ROOT, 'tools/imagens/manifesto.json'));
+const LOJA = require(path.join(ROOT, '_src/loja/index.cjs'));
 // Versão dos favicons: os arquivos mantêm os nomes do site anterior (cujos ícones tinham fundo preto).
 // Mudar este valor obriga navegadores e o iPhone a buscar os ícones de novo, em vez da cópia guardada.
 const ICONES_VERSAO = '20261203';
@@ -30,6 +31,17 @@ function foto(ctx, base, { alt = '', sizes = '100vw', prioridade = false, imedia
   // prioridade: a imagem principal da primeira tela. imediata: visível de início, sem disputar com a principal.
   const carga = prioridade ? 'fetchpriority="high" decoding="async"' : imediata ? 'fetchpriority="low" decoding="async"' : 'loading="lazy" decoding="async"';
   return `<picture${classe ? ` class="${classe}"` : ''}><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="${ctx.r}${padrao.arquivo}.webp" width="${padrao.largura}" height="${padrao.altura}" alt="${esc(alt)}" ${carga}${attrs ? ' ' + attrs : ''}></picture>`;
+}
+
+// Imagem simples (V2.2.0): um <img> com srcset em WebP, para os layouts que estilizam o próprio <img>.
+function imagem(ctx, base, { alt = '', classe = '', sizes = '100vw', prioridade = false, attrs = '' } = {}) {
+  const v = IMAGENS[base];
+  if (!v) throw new Error('Imagem ausente no manifesto: ' + base);
+  usadas.add(base);
+  const maior = v[v.length - 1];
+  const srcset = v.length > 1 ? ` srcset="${v.map(x => `${ctx.r}${x.arquivo}.webp ${x.largura}w`).join(', ')}" sizes="${sizes}"` : '';
+  const carga = prioridade ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
+  return `<img${classe ? ` class="${classe}"` : ''} src="${ctx.r}${maior.arquivo}.webp"${srcset} width="${maior.largura}" height="${maior.altura}" alt="${esc(alt)}" ${carga}${attrs ? ' ' + attrs : ''}>`;
 }
 
 // Bola de um produto: usa a foto oficial quando existir; senão, a imagem ilustrativa.
@@ -79,17 +91,16 @@ const NAVEGACAO = [
   { id: 'onde-pedir', nome: 'Onde pedir', href: 'pages/onde-pedir.html' },
   { id: 'sobre', nome: 'Sobre', href: 'pages/sobre.html' },
   { id: 'atacado', nome: 'Atacado', href: 'pages/atacado.html' },
-  { id: 'franquias', nome: 'Franquias', href: 'pages/franquias.html' },
   { id: 'suporte', nome: 'Ajuda', href: 'pages/suporte.html' },
 ];
 
 const SUBMENU_CARDAPIO = [
-  { nome: 'Todos os sabores', href: 'pages/cardapio.html' },
-  { nome: 'Tradicionais', href: 'pages/cardapio.html?linha=tradicionais' },
-  { nome: 'Especiais', href: 'pages/cardapio.html?linha=especiais' },
-  { nome: 'Gelattos', href: 'pages/cardapio.html?linha=gelattos' },
+  { nome: 'Todos os produtos', href: 'pages/cardapio.html' },
+  { nome: 'Sorvetes', href: 'pages/cardapio.html?cat=sorvetes' },
+  { nome: 'Milkshakes', href: 'pages/cardapio.html?cat=milkshakes' },
   { nome: 'Açaí', href: 'pages/cardapio.html?cat=acai' },
-  { nome: 'Complementos', href: 'pages/cardapio.html?cat=complementos' },
+  { nome: 'Sobremesas', href: 'pages/cardapio.html?cat=sobremesas' },
+  { nome: 'Os 16 sabores', href: 'pages/cardapio.html#sabores-titulo' },
 ];
 
 const urlCanonica = arquivo => CONFIG.site + '/' + (arquivo === 'index.html' ? '' : arquivo);
@@ -110,7 +121,7 @@ const trilha = (ctx, itens) => `<nav class="trilha wrap" aria-label="Você está
   i === itens.length - 1 ? `<li><span aria-current="page">${esc(it.nome)}</span></li>` : `<li><a href="${ctx.r}${it.arquivo}">${esc(it.nome)}</a></li>`).join('')}</ol></nav>`;
 
 // Busca global: a interface está em todas as páginas; o índice só é baixado quando ela é aberta.
-const ATALHOS_BUSCA = [['pages/cardapio.html', 'Cardápio'], ['pages/onde-pedir.html', 'Onde pedir'], ['pages/atacado.html', 'Atacado'], ['pages/franquias.html', 'Franquias'], ['pages/suporte.html', 'Central de ajuda']];
+const ATALHOS_BUSCA = [['pages/cardapio.html', 'Cardápio'], ['pages/onde-pedir.html', 'Onde pedir'], ['pages/atacado.html', 'Atacado'], ['pages/suporte.html', 'Central de ajuda']];
 const dialogoBusca = ({ r, versao }) => `<dialog class="busca-global" id="busca-global" aria-labelledby="busca-global-titulo" data-raiz="${r}" data-indice="${r}js/busca-indice.json?v=${versao}">
   <div class="busca-global__caixa">
     <div class="busca-global__topo"><h2 id="busca-global-titulo">Buscar no site</h2><button type="button" class="busca-global__fecha" data-fecha-busca><span class="so-leitor">Fechar busca</span>${icone('fechar')}</button></div>
@@ -133,7 +144,7 @@ function documento(ctx, pg) {
   const jsonld = [organizacao(), ...(pg.jsonld || [])];
   const atual = n => (pg.nav === n.id ? ` aria-current="${pg.arquivo === n.href ? 'page' : 'true'}"` : '');
   const navItem = n => n.id === 'cardapio'
-    ? `<li class="nav__com-sub" data-sub><a href="${r}${n.href}"${atual(n)}>${n.nome}</a><button type="button" class="nav__abre-sub" aria-expanded="false" aria-controls="sub-cardapio"><span class="so-leitor">Mostrar as linhas do cardápio</span>${icone('baixo')}</button><ul class="nav__sub" id="sub-cardapio">${SUBMENU_CARDAPIO.map(s => `<li><a href="${r}${s.href}">${s.nome}</a></li>`).join('')}</ul></li>`
+    ? `<li class="nav__com-sub" data-sub><a href="${r}${n.href}"${atual(n)}>${n.nome}</a><button type="button" class="nav__abre-sub" aria-expanded="false" aria-controls="sub-cardapio"><span class="so-leitor">Mostrar as categorias do cardápio</span>${icone('baixo')}</button><ul class="nav__sub" id="sub-cardapio">${SUBMENU_CARDAPIO.map(s => `<li><a href="${r}${s.href}">${s.nome}</a></li>`).join('')}</ul></li>`
     : `<li><a href="${r}${n.href}"${atual(n)}>${n.nome}</a></li>`;
   const contato = CONFIG.endereco;
   const redes = Object.entries(CONFIG.redes).filter(([, u]) => u);
@@ -166,10 +177,10 @@ ${pg.semIndexar ? '<meta name="robots" content="noindex">' : `<link rel="canonic
 <link rel="apple-touch-icon" sizes="180x180" href="${r}images/favicon-180.png?v=${ICONES_VERSAO}">
 <link rel="preload" href="${r}fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${r}fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-${pg.classe === 'pg-inicio' ? `<link rel="preload" href="${r}fonts/londrina-solid-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>\n` : ''}<link rel="stylesheet" href="${r}css/site.css?v=${ctx.versao}">
+<link rel="stylesheet" href="${r}css/site.css?v=${ctx.versao}">
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>
 </head>
-<body class="${pg.classe || ''}">
+<body class="${pg.classe || ''}" data-raiz="${r}">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <aside class="aviso-topo" aria-label="Informações da CreamCherry">
   <p class="aviso-topo__ponta">Sorvetes, gelattos e açaí</p>
@@ -182,6 +193,7 @@ ${pg.classe === 'pg-inicio' ? `<link rel="preload" href="${r}fonts/londrina-soli
     <nav class="nav" aria-label="Principal"><ul>${NAVEGACAO.map(navItem).join('')}</ul></nav>
     <div class="cabecalho__acoes">
       <button type="button" class="cabecalho__busca" data-abre-busca aria-haspopup="dialog" aria-expanded="false" aria-controls="busca-global"><span class="so-leitor">Buscar no site</span>${icone('busca')}</button>
+      <button type="button" class="cabecalho__carrinho" data-abre-carrinho aria-haspopup="dialog" aria-label="Abrir lista, vazia">${LOJA.I.sacola}<span class="cabecalho__contador" hidden>0</span></button>
       <a class="btn btn--cereja cabecalho__pedir" href="${r}pages/onde-pedir.html">Pedir agora${icone('seta')}</a>
       <button type="button" class="abre-menu" data-abre-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="so-leitor">Abrir menu</span>${icone('menu')}</button>
     </div>
@@ -206,12 +218,12 @@ ${pg.conteudo}
   <div class="wrap">
     <div class="rodape__chamada">
       <p>Já escolheu o seu sabor?</p>
-      <div class="botoes"><a class="btn btn--rosa" href="${r}pages/cardapio.html">Ver o cardápio${icone('seta')}</a><a class="btn btn--linha" href="${r}pages/onde-pedir.html">Ver onde pedir</a></div>
+      <div class="botoes"><a class="btn btn--branco" href="${r}pages/cardapio.html">Ver o cardápio${icone('seta')}</a><a class="btn btn--linha" href="${r}pages/onde-pedir.html">Ver onde pedir</a></div>
     </div>
     <div class="rodape__grade">
       <div class="rodape__marca">${logo(r, 'branco', 'CreamCherry', ' loading="lazy"')}<p>Sorvetes, açaí e sobremesas geladas em São Paulo.</p></div>
       <nav aria-labelledby="r-explorar"><h2 id="r-explorar">Explorar</h2><ul><li><a href="${r}pages/cardapio.html">Cardápio</a></li><li><a href="${r}pages/onde-pedir.html">Onde pedir</a></li><li><a href="${r}pages/sobre.html">Sobre a CreamCherry</a></li></ul></nav>
-      <nav aria-labelledby="r-empresas"><h2 id="r-empresas">Empresas</h2><ul><li><a href="${r}pages/atacado.html">Atacado e encomendas</a></li><li><a href="${r}pages/franquias.html">Franquias e parcerias</a></li></ul></nav>
+      <nav aria-labelledby="r-empresas"><h2 id="r-empresas">Empresas</h2><ul><li><a href="${r}pages/atacado.html">Atacado e encomendas</a></li></ul></nav>
       <nav aria-labelledby="r-ajuda"><h2 id="r-ajuda">Atendimento</h2><ul><li><a href="${r}pages/suporte.html">Central de ajuda</a></li><li><a href="${r}pages/suporte.html#contato">Fale conosco</a></li><li><a href="${r}pages/privacidade.html">Privacidade</a></li></ul></nav>
       <div class="rodape__contato"><h2>Contato</h2><address>${contato.rua}<br>${contato.bairro}, ${contato.cidade} · ${contato.uf}<br><a href="tel:+${CONFIG.whatsapp}">${CONFIG.telefone}</a><br><a href="mailto:${CONFIG.email}">${CONFIG.email}</a></address>
         ${redes.length ? `<ul>${redes.map(([n, u]) => `<li><a href="${esc(u)}" ${EXT}>${n[0].toUpperCase() + n.slice(1)}${aviso_nova_aba}</a></li>`).join('')}</ul>` : ''}</div>
@@ -219,14 +231,17 @@ ${pg.conteudo}
     <div class="rodape__base"><p class="rodape__legal"><span>© 2026 CreamCherry · CNPJ ${CONFIG.empresa.cnpj}</span><span>Imagens meramente ilustrativas.</span></p><button type="button" class="libras" data-libras>${icone('maos')}<span data-libras-texto>Ativar tradução em Libras</span></button></div>
   </div>
 </footer>
+${LOJA.camadas(r)}
 ${pg.semWhats ? '' : `<a class="whats" data-whats href="${esc(wa(MSG_PEDIDO))}" ${EXT}>${icone('conversa')}<span class="so-leitor">Falar com a CreamCherry no WhatsApp (abre em nova aba)</span></a>`}
 <script src="${r}js/config.js?v=${ctx.versao}" defer></script>
 <script src="${r}js/site.js?v=${ctx.versao}" defer></script>
 <script src="${r}js/busca.js?v=${ctx.versao}" defer></script>
+<script src="${r}js/loja-dados.js?v=${ctx.versao}" defer></script>
+<script src="${r}js/loja.js?v=${ctx.versao}" defer></script>
 ${(pg.scripts || []).map(s => `<script src="${r}js/${s}?v=${ctx.versao}" defer></script>`).join('\n')}
 </body>
 </html>
 `;
 }
 
-module.exports = { ROOT, CONFIG, CATALOGO, IMAGENS, usadas, esc, logo, foto, imagemProduto, ehIlustrativa, altProduto, icone, seta, EXT, aviso_nova_aba, wa, MSG_PEDIDO, mapaUrl, canaisDePedido, listaCanais, faq, trilha, trilhaJsonLd, urlCanonica, documento };
+module.exports = { LOJA, ROOT, CONFIG, CATALOGO, IMAGENS, usadas, esc, logo, foto, imagem, imagemProduto, ehIlustrativa, altProduto, icone, seta, EXT, aviso_nova_aba, wa, MSG_PEDIDO, mapaUrl, canaisDePedido, listaCanais, faq, trilha, trilhaJsonLd, urlCanonica, documento };

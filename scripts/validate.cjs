@@ -141,8 +141,13 @@ for (const p of cat.PRODUTOS) {
 }
 for (const f of listar('pages/sabores')) if (!cat.PRODUTOS.some(p => f === `pages/sabores/${p.slug}.html`)) falha(f, 'ficha sem produto no catálogo');
 const cardapio = html.get('pages/cardapio.html');
-const cartoes = [...cardapio.matchAll(/<li class="produto[^"]*"[^>]*data-slug="([^"]+)"/g)].map(m => m[1]);
-if (cartoes.length !== cat.PRODUTOS.filter(p => p.disponibilidade !== 'oculto').length) falha('pages/cardapio.html', `${cartoes.length} cartões`);
+// V2.2.0: o cardápio mostra os produtos (com endereço próprio) e os sabores como opções, com link para as fichas.
+const LOJA = require(path.join(root, '_src/loja/index.cjs'));
+const cartoes = [...cardapio.matchAll(/<a class="pcard__btn" href="\?produto=([a-z-]+)"/g)].map(m => m[1]);
+if (JSON.stringify(cartoes) !== JSON.stringify(LOJA.D.prods.map(p => p.id))) falha('pages/cardapio.html', `${cartoes.length} produtos (esperado ${LOJA.D.prods.length})`);
+const fichas = [...cardapio.matchAll(/<a class="stile__ficha" href="\.\.\/pages\/sabores\/([a-z-]+)\.html"/g)].map(m => m[1]);
+if (fichas.length !== cat.PRODUTOS.filter(p => p.disponibilidade !== 'oculto').length) falha('pages/cardapio.html', `${fichas.length} sabores com ficha`);
+for (const p of LOJA.D.prods) for (const u of [p.foto]) if (!fs.existsSync(path.join(root, u.replace('__RAIZ__', '')))) falha('loja', `${p.id}: foto ausente ${u}`);
 
 // Sitemap, robots e publicação
 const sitemap = ler('sitemap.xml');
@@ -165,7 +170,7 @@ for (const m of css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) if (!/^(data:|https
 // Índice da busca global: todo destino interno precisa existir (página, âncora e filtro).
 const busca = JSON.parse(ler('js/busca-indice.json'));
 const catalogo = require(path.join(root, 'js/catalog-data.js'));
-const FILTROS = { cat: catalogo.CATEGORIAS, linha: catalogo.LINHAS, perfil: catalogo.PERFIS };
+const FILTROS = { cat: LOJA.D.cats, linha: catalogo.LINHAS, perfil: catalogo.PERFIS, produto: LOJA.D.prods };
 for (const item of busca.itens) {
   const onde = `busca “${item.t}”`;
   if (!busca.grupos.includes(item.g)) falha(onde, 'grupo desconhecido ' + item.g);

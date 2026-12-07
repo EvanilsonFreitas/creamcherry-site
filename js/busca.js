@@ -20,7 +20,7 @@
   const POR_GRUPO = 6, NO_TOTAL = 24;
   const VAZIAS = new Set('a o as os um uma de da do das dos e em no na nos nas para pra por com que como qual quais onde se ou ao meu minha'.split(' '));
   // Termos equivalentes: o que a pessoa digita e o que está escrito no site.
-  const SINONIMOS = { delivery: ['entrega'], entrega: ['delivery'], comprar: ['pedir', 'pedido'], zap: ['whatsapp'], whats: ['whatsapp'], preco: ['precos', 'valores'], valor: ['precos', 'valores'], gelato: ['gelatto'], local: ['endereco'], localizacao: ['endereco'], fone: ['telefone'], revenda: ['atacado'], franqueado: ['franquia'], alergia: ['alergenicos'] };
+  const SINONIMOS = { delivery: ['entrega'], entrega: ['delivery'], comprar: ['pedir', 'pedido'], zap: ['whatsapp'], whats: ['whatsapp'], preco: ['precos', 'valores'], valor: ['precos', 'valores'], gelato: ['gelatto'], local: ['endereco'], localizacao: ['endereco'], fone: ['telefone'], revenda: ['atacado'], alergia: ['alergenicos'] };
 
   // Um caractere normalizado para cada caractere original: permite marcar o trecho encontrado.
   const letra = c => c.normalize('NFD')[0].toLowerCase();

@@ -1,0 +1,43 @@
+/* ───────── CreamCherry · Design System · botões e controles (V2.2.0) ─────────
+   Duas variantes oficiais, as mesmas do .btn da V2.1.1 (css/site.css):
+   • Default / secundária: fundo branco-quente, texto e ícone em tinta, contorno tinta, sombra sólida tinta  → .btn.btn--branco
+   • Primária / destaque:  fundo cereja, texto e ícone brancos,  contorno tinta, sombra sólida tinta        → .btn.btn--cereja
+   Controles pequenos (+, fechar, quantidade, compartilhar, setas) usam a versão simplificada: mesmas cores e contorno, sem sombra
+   ou com a sombra curta da variante. Hover do Default: fundo rosa (como .btn--branco:hover). Foco: contorno tinta de 3 px.
+   PROIBIDO em todo o site: fundo marrom (tinta) com sombra vermelha; sombra vermelha em botões; contornos e sombras de cores
+   arbitrárias; gradientes; sombras difusas; novas variantes sem necessidade funcional.
+   Estados de seleção (filtro ativo, opção escolhida) seguem o .chip[aria-pressed] da V2.1.1: fundo tinta, sem sombra. */
+
+/* Menu hambúrguer → Default (antes: fundo tinta) */
+.abre-menu { background: var(--branco-quente); color: var(--tinta); border: 2.5px solid var(--tinta); box-shadow: 0 .25rem 0 var(--tinta); cursor: pointer; transition: transform var(--m-micro) var(--m-saida), box-shadow var(--m-micro) var(--m-saida), background-color var(--m-micro) var(--m-padrao); }
+.abre-menu:hover { background: var(--rosa); transform: translateY(-2px); box-shadow: 0 .4rem 0 var(--tinta); }
+.abre-menu:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 var(--tinta); transition-duration: var(--m-imediato); }
+.abre-menu:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+/* Fechar da busca global → Default simplificado (antes: fundo tinta) */
+.busca-global__fecha { background: var(--branco-quente); color: var(--tinta); border: 2px solid var(--tinta); }
+.busca-global__fecha:hover { background: var(--rosa); }
+
+/* Hover dos controles pequenos Default: rosa, nunca tinta */
+.mais:hover, .gav__sug button:hover, .pcard__mais:hover { background: var(--rosa); color: var(--tinta); }
+
+/* Ação do aviso "Ver carrinho" → Primária simplificada (antes: fundo tinta) */
+.aviso-carrinho__ver { background: var(--cereja); color: #fff; border: 2px solid var(--tinta); }
+.aviso-carrinho__ver:hover { background: var(--cereja-forte); }
+
+/* Seleção (opção de tamanho escolhida): fundo tinta, sem sombra vermelha */
+.opcao--ativa { box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) { .abre-menu, .abre-menu:hover, .abre-menu:active { transform: none; transition: none; } }
+
+/* Botão do card da Hero ("Saiba mais") → Default (a V2.1.1 usava fundo moldura escuro nesse card) */
+.heroi__placa .btn { --b-bg: var(--branco-quente); --b-fg: var(--tinta); --b-borda: var(--tinta); --b-sombra: var(--tinta); font-weight: 800; }
+.heroi__placa .btn:hover { --b-bg: var(--rosa); --b-borda: var(--tinta); }
+
+/* Card muito estreito (≤ 165 px, telas de 320–359 px): "+" visível de 32 px, área de toque mantida em 44 px */
+.pcard { container: pc / inline-size; }
+@container pc (max-width: 165px) {
+  .pcard__mais { width: 32px; height: 32px; top: 6px; right: 6px; }
+  .pcard__mais::after { inset: -6px; }
+  .pcard__mais svg { width: 16px; height: 16px; }
+}

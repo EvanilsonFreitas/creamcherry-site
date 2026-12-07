@@ -8,7 +8,7 @@ const { BASE, subirServidor, gravar } = require('./comum.cjs');
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
 const EXECUCOES = Number(args.execucoes || 3);
-const PAGINAS = args.paginas ? args.paginas.split(',') : ['index.html', 'pages/cardapio.html', 'pages/sabores/pistache.html', 'pages/sobre.html', 'pages/atacado.html', 'pages/franquias.html', 'pages/onde-pedir.html', 'pages/suporte.html', 'pages/privacidade.html'];
+const PAGINAS = args.paginas ? args.paginas.split(',') : ['index.html', 'pages/cardapio.html', 'pages/sabores/pistache.html', 'pages/sobre.html', 'pages/atacado.html', 'pages/onde-pedir.html', 'pages/suporte.html', 'pages/privacidade.html'];
 const CATEGORIAS = ['performance', 'accessibility', 'best-practices', 'seo'];
 const mediana = v => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
 

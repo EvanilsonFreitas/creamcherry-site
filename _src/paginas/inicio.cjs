@@ -1,11 +1,8 @@
 'use strict';
 const L = require('../lib.cjs');
-const { PRODUTOS, LINHAS, APRESENTACOES } = L.CATALOGO;
+const { PRODUTOS } = L.CATALOGO;
 const porSlug = s => PRODUTOS.find(p => p.slug === s);
 
-// Ordem do trilho da vitrine: começa pelos mais reconhecíveis e alterna cores.
-const ORDEM_VITRINE = ['morango', 'chocolate', 'baunilha', 'pistache', 'cherry-cheesecake', 'acai-power', 'limao', 'tiramisu',
-  'gelatto-cioccolato-nero', 'coco-maracuja', 'gelatto-pistacchio', 'amendoim-crocante', 'gelatto-cereja', 'matcha-limao', 'nutella-trufado', 'gelatto-fiordilatte'];
 
 // Fundo da hero: raios chapados e uma curva contornada (a única do site).
 function fundoHeroi(classe, [w, h], [cx, cy], onda) {
@@ -22,187 +19,134 @@ const FUNDO_ALTO = fundoHeroi('heroi__fundo--alto', [400, 800], [200, 400], 'M-4
 
 module.exports = ctx => {
   const { r } = ctx;
-  const bola = (slug, opts = {}) => { const p = porSlug(slug); return L.foto(ctx, L.imagemProduto(p), { alt: opts.alt ?? L.altProduto(p), sizes: opts.sizes || '12rem', classe: opts.classe, prioridade: opts.prioridade, imediata: opts.imediata }); };
-  const linhaDe = p => LINHAS.find(l => l.id === p.linha);
+  const esc = L.esc, I = L.LOJA.I;
+  // Imagens da V2.2.0 (WebP com srcset; o <img> recebe as classes do layout).
+  const img = (base, opts = {}) => L.imagem(ctx, base, opts);
+  const P = require('./inicio-pecas.cjs')({ I, esc, IMG: (base, alt) => img(base, { alt, sizes: '(min-width: 62rem) 18vw, 40vw' }) });
+  const bolaImg = (slug, alt = '') => img(`images/produtos/bolas/bola-${slug}`, { alt, sizes: '(min-width: 62rem) 16vw, 44vw' });
+  const canais = L.canaisDePedido();
+  const mapa = L.mapaUrl();
+  const GOTAS = `<span class="momento__gotas gotas" aria-hidden="true">${[1, 2, 3, 4].map(n => img('images/v22/gotas-chocolate', { classe: `gotas__camada gotas__camada--${n}` })).join('')}</span>`;
 
-  // A vitrine mostra o catálogo inteiro, mesmo que ele mude.
-  const vitrine = [...ORDEM_VITRINE.map(porSlug).filter(Boolean), ...PRODUTOS.filter(p => !ORDEM_VITRINE.includes(p.slug))];
-  const amostraLinha = { tradicionais: 'baunilha', especiais: 'nutella-trufado', gelattos: 'gelatto-fiordilatte' };
-  const bandeja = ['baunilha', 'chocolate', 'morango', 'pistache', 'tiramisu', 'coco-maracuja', 'limao', 'gelatto-cereja'];
-  // Nomes com palavras longas usam um corpo menor para não quebrar no meio.
-  const tamanho = nome => (Math.max(...nome.split(' ').map(x => x.length)) >= 9 || nome.length > 18 ? ' vitrine__nome--longo' : '');
+  // Sabores populares: ordem do protótipo; o "+" abre a escolha de um produto com o sabor já marcado.
+  const ordem = L.LOJA.D.carrossel.map(porSlug).filter(Boolean);
+  const sabores = ordem.map((p, k) => `<li class="sabor${k === 0 || k === 5 ? ' sabor--borda' : ''}" data-borda style="--k: ${k}; --cor: ${p.fundo}" data-revela><div class="sabor__card">${bolaImg(p.slug, 'Bola de sorvete ' + p.nome)}<button type="button" class="mais" data-loja-sabor="${p.slug}" aria-label="Escolher um produto com ${esc(p.nome)}">${I.mais}</button></div><p class="sabor__nome"><a href="${r}pages/sabores/${p.slug}.html">${esc(p.nome)}</a></p></li>`).join('');
+
+  // Produtos favoritos: cinco formas, repetidas para o carrossel
+  P.reiniciar();
+  const seq = ['roxo', 'estrela', 'grade', 'circulo', 'selo'];
+  const prodDe = { estrela: 'acai-power', grade: 'milkshake' };
+  let kf = 0;
+  const formas = [...seq, ...seq, ...seq].map(t => P.forma(t, prodDe[t]).replace('<li class="forma ', `<li style="--k: ${kf++}" data-revela class="forma `)).join('');
+
+  const SEGMENTOS = [
+    ['Revenda', '<path d="M4 10.5V20h16v-9.5M3 10.5 5 4h14l2 6.5"/><path d="M3 10.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/>'],
+    ['Restaurantes', '<path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M16.5 21V3c2.5 1.4 3.5 4.2 3.5 8h-3.5"/>'],
+    ['Buffets', '<path d="M3 18.5h18M5 18.5a7 7 0 0 1 14 0M12 11.5V9.5M10.5 9h3"/>'],
+    ['Festas e eventos', '<path d="M12 3a5 5 0 0 1 5 5c0 3.6-3 6.3-5 6.3S7 11.6 7 8a5 5 0 0 1 5-5zM11 14.3h2l-1 1.7zM12 16c0 2.2-2.4 2.6-2.4 5"/>'],
+  ];
+  const ic = d => `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 
   const conteudo = `
 <section class="heroi" aria-labelledby="heroi-titulo">
   <div class="heroi__painel painel">
     ${FUNDO_LARGO}${FUNDO_ALTO}
-    <h1 id="heroi-titulo" class="t-display heroi__titulo"><span>O lado mais</span> <span class="heroi__destaque">gostoso</span> <span>da vida.</span></h1>
+    <h1 id="heroi-titulo" class="heroi__titulo heroi__titulo--v22"><span>A felicidade</span> <span>tem muitos</span> <span class="heroi__destaque">sabores.</span></h1>
     <div class="heroi__vitrine">
       <div class="heroi__tela">
-        <div class="heroi__palco">
-          ${L.foto(ctx, 'images/milkshakes/milkshake-farofa', { sizes: '(min-width: 62rem) 15vw, 36vw', classe: 'heroi__copo heroi__copo--esquerda', imediata: true })}
-          ${L.foto(ctx, 'images/milkshakes/milkshake-caramelo', { sizes: '(min-width: 62rem) 15vw, 36vw', classe: 'heroi__copo heroi__copo--direita', imediata: true })}
-          ${L.foto(ctx, 'images/milkshakes/milkshake-biscoito', { alt: 'Três milkshakes em copo transparente com chantilly: um com caramelo e farofa, um com biscoitos e calda de chocolate e um com calda de caramelo', sizes: '(min-width: 62rem) 19vw, 44vw', classe: 'heroi__copo heroi__copo--centro', prioridade: true })}
-        </div>
-        <p class="heroi__novidade">#novidade <span>Milkshakes</span></p>
+        ${img('images/v22/hero-dois-copos', { classe: 'heroi__foto', alt: 'Dois copos de sorvete com o símbolo da CreamCherry: um amarelo e um rosa, com bolas vermelhas, colher e biscoito wafer', prioridade: true })}
       </div>
       <div class="heroi__placa">
-        <p><b>${PRODUTOS.length}</b> <span>Sabores de<br> Sorvete e Açaí</span></p>
-        <a class="btn btn--tinta btn--compacto" href="${r}pages/cardapio.html">Ver cardápio<span class="so-leitor"> de sorvetes e açaí</span>${L.icone('seta')}</a>
+        <p><b>${PRODUTOS.length}</b> <span>Sabores no<br> cardápio</span></p>
+        <a class="btn btn--branco btn--compacto" href="${r}pages/cardapio.html">Saiba mais<span class="so-leitor"> sobre o cardápio</span>${L.icone('seta')}</a>
       </div>
     </div>
     <div class="heroi__pe">
-      <a class="btn btn--branco btn--grande" href="${r}pages/cardapio.html">Explore nossos sabores${L.icone('seta')}</a>
+      <a class="btn btn--branco btn--grande" href="${r}pages/cardapio.html">Cardápio${L.icone('seta')}</a>
       <p class="heroi__lead">Sabores irresistíveis, texturas cremosas e pequenas indulgências que transformam qualquer momento.</p>
     </div>
   </div>
-  <div class="faixa-pedido painel">
-    <p><a href="${r}pages/onde-pedir.html">Peça pelo canal que preferir</a></p>
-    <ul role="list">${L.canaisDePedido().map(c => `<li><a class="btn btn--branco" href="${L.esc(c.url)}" ${L.EXT} data-canal="${c.id}">${c.nome}${L.aviso_nova_aba}${L.icone('externo')}</a></li>`).join('')}</ul>
-  </div>
 </section>
 
-<section class="vitrine" aria-labelledby="vitrine-titulo" data-vitrine>
-  <div class="vitrine__painel painel" data-palco style="--cor:${vitrine[0].fundo}">
-    <div class="vitrine__cabeca">
-      <h2 id="vitrine-titulo" class="t-h2">Uma cor para cada vontade.</h2>
-      <a class="btn btn--tinta btn--compacto" href="${r}pages/cardapio.html">Ver os ${PRODUTOS.length} sabores</a>
+<section class="v22 p1" aria-labelledby="p1-titulo">
+  <div class="ctn1 p1-topo">
+    <div class="cab cab--p1" data-revela>${P.CORACAO}<h2 id="p1-titulo" class="cab__titulo">sabores populares</h2><span class="cab__fio" aria-hidden="true"></span><a class="pilula" href="${r}pages/cardapio.html">Cardápio</a></div>
+    <div class="car car--p1" id="car-sabores" data-car data-car-max="${ordem.length - 6}" style="--i: 0">
+      <div class="car__janela"><ul class="car__faixa" role="list" aria-label="Sabores populares">${sabores}</ul></div>
+      <button type="button" class="seta-red seta-red--esq" data-car-ant="car-sabores" aria-label="Sabores anteriores">${I.esq}</button>
+      <button type="button" class="seta-red seta-red--dir" data-car-prox="car-sabores" aria-label="Mais sabores">${I.dir}</button>
     </div>
-    <div class="vitrine__pecas" aria-live="polite">${vitrine.map((p, i) => `
-      <article class="vitrine__peca" data-peca="${p.slug}" data-cor="${p.fundo}"${i ? ' hidden' : ''}>
-        <div class="vitrine__info">
-          <p class="vitrine__linha">Linha ${linhaDe(p).nome}${p.categoria === 'acai' ? ' · Açaí' : ''}</p>
-          <h3 class="vitrine__nome${tamanho(p.nome)}">${p.nome}</h3>
-          <p class="vitrine__resumo">${p.resumo}</p>
-          <a class="btn btn--branco" href="${r}pages/sabores/${p.slug}.html" aria-label="Conhecer o sabor ${L.esc(p.nome)}">Conhecer o sabor${L.icone('seta')}</a>
-        </div>
-        <div class="vitrine__bola">${bola(p.slug, { sizes: '(min-width:62rem) 40vw, 86vw' })}</div>
-      </article>`).join('')}
+    <div class="momento">
+      <h2 class="momento__titulo" data-revela><span>Sorvete para</span><span>cada momento</span></h2>
+      ${img('images/v22/produtos/casquinha-baunilha', { classe: 'momento__cone', sizes: '(min-width: 62rem) 16vw, 40vw' })}
+      ${P.CORACOES}
+      ${GOTAS}
+      ${img('images/v22/sobremesa-calda', { classe: 'momento__doce', alt: 'Três bolas de sorvete em cestinha de waffle com calda de chocolate escorrendo', sizes: '(min-width: 62rem) 32vw, 70vw' })}
     </div>
-    <div class="vitrine__rodape">
-      <button type="button" class="vitrine__seta" data-rola="-1"><span class="so-leitor">Ver sabores anteriores</span>${L.icone('seta-esq')}</button>
-      <div class="trilho vitrine__trilho" data-trilho>
-        <ul class="trilho__faixa" role="list" aria-label="Escolha um sabor">${vitrine.map((p, i) => `
-          <li><a href="${r}pages/sabores/${p.slug}.html" class="vitrine__item${i ? '' : ' ativo'}" data-sabor="${p.slug}"${i ? '' : ' aria-current="true"'}>${bola(p.slug, { alt: '', sizes: '4.75rem' })}<span>${p.nome}</span></a></li>`).join('')}
-        </ul>
+  </div>
+  <div class="prova">
+    <div class="ctn1"><div class="prova__grade">
+      <div class="prova__col prova__col--1" style="--k: 0" data-revela><p class="prova__titulo">Sabores<br>da casa</p></div>
+      <div class="prova__col prova__col--2" style="--k: 1" data-revela>${img('images/v22/selo-qualidade', { classe: 'prova__selo', alt: 'Selo de qualidade CreamCherry' })}<p class="prova__texto">Na CreamCherry, queremos que cada colherada faça valer a pausa. Nosso propósito é oferecer sorvetes de qualidade, com sabores marcantes e cremosidade única.</p></div>
+      <div class="prova__col prova__col--3" style="--k: 2" data-revela><span class="prova__bolas" aria-hidden="true"><span>${bolaImg('morango')}</span><span>${bolaImg('pistache')}</span><span>${bolaImg('chocolate')}</span></span><p class="prova__numero"><span class="prova__elipse">${P.ELIPSE}+1.000</span><span class="prova__legenda">Avaliações dos<br>nossos clientes</span></p></div>
+    </div></div>
+  </div>
+  <div class="amarelo" id="onde-pedir">
+    <div class="ctn1">
+      ${img('images/v22/picole-amarelo', { classe: 'amarelo__foto', sizes: '(min-width: 62rem) 52vw, 100vw' })}
+      <div class="amarelo__texto" data-revela><p class="amarelo__rotulo">Onde pedir</p><h2 class="amarelo__titulo">Bateu a vontade? <span>Peça agora.</span></h2><p class="amarelo__lead">Escolha o canal. Prazos, taxas e disponibilidade são informados em cada um deles.</p></div>
+      <div class="amarelo__canais">${canais.map((c, k) => `
+        <a style="--k: ${k}" class="canal${c.id === 'keeta' ? ' canal--keeta' : ''}${c.id === 'whatsapp' ? ' canal--largo' : ''}" href="${esc(c.url)}" ${L.EXT} data-canal="${c.id}"><span><strong>${c.nome}</strong><small>${c.desc}</small></span>${I.seta}<span class="so-leitor"> (abre em nova aba)</span></a>`).join('')}
       </div>
-      <button type="button" class="vitrine__seta" data-rola="1"><span class="so-leitor">Ver mais sabores</span>${L.icone('seta')}</button>
     </div>
   </div>
 </section>
 
-<section class="secao" aria-labelledby="categorias-titulo">
-  <div class="largo">
-    <div class="cabeca cabeca--lado">
-      <h2 id="categorias-titulo" class="t-titulo">Para cada vontade,<br><span class="realce">uma colher.</span></h2>
-      ${L.seta(r + 'pages/cardapio.html', 'Ver o cardápio completo')}
-    </div>
-    <div class="categorias">
-      <a class="categoria categoria--sorvetes painel" href="${r}pages/cardapio.html?cat=sorvetes">
-        <span class="categoria__texto"><strong>Sorvetes</strong><span>Do clássico ao gelatto, em muitos sabores.</span></span>
-        <span class="categoria__trio">${bola('pistache', { alt: '', sizes: '(min-width:62rem) 24vw, 52vw' })}${bola('chocolate', { alt: '', sizes: '(min-width:62rem) 24vw, 52vw' })}${bola('morango', { alt: '', sizes: '(min-width:62rem) 32vw, 68vw' })}</span>
-      </a>
-      <a class="categoria categoria--acai painel" href="${r}pages/cardapio.html?cat=acai">
-        <span class="categoria__foto">${L.foto(ctx, 'images/sobremesas/sobremesa-acai-tigela', { alt: '', sizes: '(min-width:62rem) 28vw, 100vw' })}</span>
-        <span class="categoria__texto"><strong>Açaí</strong><span>Gelado, intenso, do seu jeito.</span></span>
-      </a>
-      <a class="categoria categoria--complementos painel" href="${r}pages/cardapio.html?cat=complementos">
-        <span class="categoria__foto">${L.foto(ctx, 'images/categorias/categoria-complementos', { alt: '', sizes: '(min-width:62rem) 28vw, 100vw' })}</span>
-        <span class="categoria__texto"><strong>Complementos</strong><span>Para completar a sobremesa.</span></span>
-      </a>
+<section class="v22 p2" aria-labelledby="p2-titulo">
+  <div class="ctn2 p2-topo">
+    <div class="cab cab--p2" data-revela>${P.ESTRELA}<h2 id="p2-titulo" class="cab__titulo">Produtos favoritos</h2><span class="cab__fio" aria-hidden="true"></span><button type="button" class="seta-red" data-car-ant="car-favoritos" aria-label="Produtos anteriores">${I.esq}</button><button type="button" class="seta-red" data-car-prox="car-favoritos" aria-label="Mais produtos">${I.dir}</button></div>
+    <div class="car car--p2" id="car-favoritos" data-car data-car-max="9" style="--i: 0"><div class="car__janela"><ul class="car__faixa" role="list" aria-label="Produtos favoritos">${formas}</ul></div></div>
+    <div class="fazemos">
+      ${img('images/v22/menina-picole', { classe: 'fazemos__foto', alt: 'Menina sorridente segurando um picolé, em preto e branco, sobre moldura vermelha', sizes: '(min-width: 62rem) 28vw, 80vw' })}
+      <div class="fazemos__texto" data-revela>
+        <h2 class="fazemos__titulo">Fazemos sorvetes <br>para momentos que <br>merecem ser lembrados.</h2>
+        ${img('images/v22/bola-chocolate', { classe: 'fazemos__bola' })}
+        <p class="fazemos__lead">Das pequenas alegrias do dia a dia aos encontros mais especiais, criamos sabores que aproximam pessoas, despertam sentimentos e tornam a vida um pouco mais doce.</p>
+        <div class="fazemos__acoes"><a class="pilula" href="${r}pages/cardapio.html">Cardápio</a><a class="chegar" href="${esc(mapa)}" ${L.EXT}>${P.PINO}Como chegar?<span class="so-leitor"> (abre em nova aba)</span></a></div>
+      </div>
+      <span class="fazemos__gotas gotas" aria-hidden="true">${[1, 2, 3, 4].map(n => img('images/v22/gotas-chocolate', { classe: `gotas__camada gotas__camada--${n}` })).join('')}</span>
     </div>
   </div>
+  <figure class="faixa-foto" style="margin: 0">${img('images/v22/menino-banner', { classe: 'faixa-foto__foto', alt: 'Menino rindo enquanto segura uma casquinha de sorvete, diante de uma parede vermelha', sizes: '100vw' })}<img class="faixa-foto__simbolo" src="${r}images/favicon-192.png" width="192" height="192" alt="" loading="lazy" decoding="async"></figure>
+  <div class="letreiro"><div class="ctn2">
+    <p class="letreiro__texto" aria-label="CreamCherry" data-revela><b>${'CREAM'.split('').map((l, k) => `<span style="--k: ${k}">${l}</span>`).join('')}</b><b>${'CHERRY'.split('').map((l, k) => `<span style="--k: ${k + 5}">${l}</span>`).join('')}</b></p>
+    <div class="letreiro__potes" aria-hidden="true">${Array.from({ length: 7 }, (_, k) => img('images/v22/produtos/pote', { attrs: `style="--k: ${k}"` })).join('')}</div>
+  </div></div>
 </section>
 
-<section class="secao secao--sem-topo" aria-labelledby="linhas-titulo">
-  <div class="largo">
-    <div class="cabeca cabeca--lado">
-      <div><span class="rotulo">Linhas do cardápio</span><h2 id="linhas-titulo" class="t-titulo">Três caminhos para escolher</h2></div>
-      <p class="cabeca__nota suave">Cada linha reúne sabores com um jeito parecido. Comece pela que combina com o seu momento.</p>
+<div class="v22 depois"><div class="ctn2"><div>
+  <section class="ocasioes atacado-v22" aria-label="Atacado e encomendas" style="width: auto; grid-template-columns: 1fr">
+    <a class="ocasiao ocasiao--atacado painel" href="${r}pages/atacado.html">
+      <span class="ocasiao__texto"><span class="rotulo">Para a sua operação e o seu evento</span><strong class="t-titulo">Atacado e encomendas</strong><span class="ocasiao__resumo">Revenda, restaurantes, buffets e festas. Conte o que precisa e a equipe responde com as condições.</span><span class="btn btn--branco">Solicitar orçamento${I.seta}</span></span>
+      <ul class="segmentos" role="list" aria-label="Para quem atendemos">${SEGMENTOS.map(([n, d], k) => `<li style="--k: ${k}" data-revela>${ic(d)}<b>${n}</b></li>`).join('')}</ul>
+    </a>
+  </section>
+  <section class="faq-caixa" aria-labelledby="duvidas-titulo">
+    <div class="duvidas">
+      <div><span class="rotulo">Antes de pedir</span><h2 id="duvidas-titulo" class="t-titulo">Perguntas rápidas</h2>${L.seta(r + 'pages/suporte.html', 'Ir à central de ajuda')}</div>
+      ${L.faq([
+        { p: 'Como faço um pedido?', r: `<p>Pela Keeta, pelo 99Food ou pelo WhatsApp. Os links estão em <a href="${r}pages/onde-pedir.html">Onde pedir</a>.</p>` },
+        { p: 'Tenho alergia ou restrição alimentar. O que faço?', r: '<p>Antes de pedir, confirme ingredientes e alergênicos com a equipe pelo WhatsApp. Não consuma sem essa confirmação.</p>' },
+        { p: 'Vocês atendem pedidos grandes?', r: `<p>Sim, envie a sua solicitação na página de <a href="${r}pages/atacado.html">Atacado e encomendas</a>. A equipe confirma disponibilidade e condições.</p>` },
+      ])}
     </div>
-    <ul class="linhas" role="list">${LINHAS.map(l => { const itens = PRODUTOS.filter(p => p.linha === l.id); return `
-      <li class="linha painel linha--${l.id}">
-        <span class="linha__bola">${bola(amostraLinha[l.id] || itens[0].slug, { alt: '', sizes: '(min-width:62rem) 22vw, 70vw' })}</span>
-        <h3 class="linha__nome">${l.nome}</h3>
-        <p>${l.resumo}</p>
-        <p class="linha__sabores">${itens.map(p => p.nome).join(', ')}</p>
-        <a class="btn btn--branco btn--compacto" href="${r}pages/cardapio.html?linha=${l.id}">Ver a linha<span class="so-leitor"> ${l.nome}</span>${L.icone('seta')}</a>
-      </li>`; }).join('')}
-    </ul>
-  </div>
-</section>
-
-<section class="casa" aria-labelledby="marca-titulo">
-  <div class="casa__painel painel">
-    <figure class="casa__foto quadro-solido">
-      ${L.foto(ctx, 'images/momentos/momento-pausa', { alt: 'Duas pessoas segurando casquinhas de sorvete, sem mostrar os rostos', sizes: '(min-width:62rem) 44vw, 100vw' })}
-    </figure>
-    <div class="casa__texto">
-      <span class="rotulo">A CreamCherry</span>
-      <h2 id="marca-titulo" class="casa__titulo">Feita para dar <span>vontade.</span></h2>
-      <p class="lead">A CreamCherry quer transformar uma pausa comum em um pequeno acontecimento: cor que chama, textura que agrada e um sabor que dá para escolher sem pressa.</p>
-      <a class="btn btn--rosa" href="${r}pages/sobre.html">Conhecer a CreamCherry${L.icone('seta')}</a>
-    </div>
-    <dl class="casa__principios">
-      <div><dt>Escolher com os olhos</dt><dd>Cada sabor aparece com a sua cor, para você reconhecer de longe.</dd></div>
-      <div><dt>Pedir sem complicação</dt><dd>Aplicativos de entrega ou conversa direta: use o canal que já é seu.</dd></div>
-      <div><dt>Perguntar sem receio</dt><dd>Dúvida sobre ingredientes ou alergia? A equipe responde antes do pedido.</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="secao" aria-labelledby="pedir-titulo" id="delivery">
-  <div class="largo pedir">
-    <div class="pedir__abre">
-      <span class="rotulo">Onde pedir</span>
-      <h2 id="pedir-titulo" class="pedir__titulo">Bateu a vontade? <span class="realce">Peça agora.</span></h2>
-      <p class="lead">Escolha o canal. Prazos, taxas e disponibilidade são informados em cada um deles.</p>
-    </div>
-    <div class="pedir__canais">${L.listaCanais()}</div>
-    <ol class="pedir__passos" role="list">
-      <li><h3>Escolha o sabor</h3><p>Navegue pelo cardápio e guarde o nome do que deu vontade.</p></li>
-      <li><h3>Abra o canal</h3><p>Keeta, 99Food ou uma conversa no WhatsApp.</p></li>
-      <li><h3>Confirme antes de pagar</h3><p>Confira disponibilidade, prazo e valores no próprio canal.</p></li>
-    </ol>
-  </div>
-</section>
-${APRESENTACOES.length ? `
-<section class="secao s-papel" aria-labelledby="formatos-titulo"><div class="largo"><h2 id="formatos-titulo" class="t-h2">Do copo à caixa.</h2><ul class="formatos" role="list">${APRESENTACOES.map(a => `<li>${L.foto(ctx, a.imagem, { alt: a.alt, sizes: '16rem' })}<h3 class="t-h4">${a.nome}</h3></li>`).join('')}</ul></div></section>` : ''}
-<section class="ocasioes" aria-label="Para empresas e parceiros">
-  <a class="ocasiao ocasiao--atacado painel" href="${r}pages/atacado.html">
-    <span class="ocasiao__texto">
-      <span class="rotulo">Para a sua operação e o seu evento</span>
-      <strong class="t-titulo">Atacado e encomendas</strong>
-      <span class="ocasiao__resumo">Revenda, restaurantes, buffets e festas. Conte o que precisa e a equipe responde com as condições.</span>
-      <span class="btn btn--branco">Solicitar orçamento${L.icone('seta')}</span>
-    </span>
-    <span class="ocasiao__bandeja" aria-hidden="true">${bandeja.map(s => bola(s, { alt: '', sizes: '(min-width:62rem) 11vw, 24vw' })).join('')}</span>
-  </a>
-  <a class="ocasiao ocasiao--parcerias painel" href="${r}pages/franquias.html">
-    <span class="ocasiao__texto">
-      <span class="rotulo">Franquias e parcerias</span>
-      <strong class="t-h2">Vamos levar a CreamCherry mais longe?</strong>
-      <span class="ocasiao__resumo">Registre o seu interesse e conte onde pretende atuar.</span>
-      <span class="btn btn--rosa">Quero conversar${L.icone('seta')}</span>
-    </span>
-  </a>
-</section>
-
-<section class="secao" aria-labelledby="duvidas-titulo">
-  <div class="largo duvidas">
-    <div><span class="rotulo">Antes de pedir</span><h2 id="duvidas-titulo" class="t-titulo">Perguntas rápidas</h2>${L.seta(r + 'pages/suporte.html', 'Ir à central de ajuda')}</div>
-    ${L.faq([
-      { p: 'Como faço um pedido?', r: `<p>Pela Keeta, pelo 99Food ou pelo WhatsApp. Os links estão em <a href="${r}pages/onde-pedir.html">Onde pedir</a>.</p>` },
-      { p: 'Tenho alergia ou restrição alimentar. O que faço?', r: '<p>Antes de pedir, confirme ingredientes e alergênicos com a equipe pelo WhatsApp. Não consuma sem essa confirmação.</p>' },
-      { p: 'Vocês atendem pedidos grandes?', r: `<p>Sim, envie a sua solicitação na página de <a href="${r}pages/atacado.html">Atacado e encomendas</a>. A equipe confirma disponibilidade e condições.</p>` },
-    ])}
-  </div>
-</section>`;
+  </section>
+</div></div></div>`;
 
   return {
-    arquivo: 'index.html', nav: 'inicio', classe: 'pg-inicio', scripts: ['vitrine.js'],
+    arquivo: 'index.html', nav: 'inicio', classe: 'pg-inicio',
     titulo: 'CreamCherry | Sorvetes e açaí em São Paulo',
-    descricao: 'Sorvetes, gelattos e açaí da CreamCherry em São Paulo. Conheça os sabores e peça pela Keeta, pelo 99Food ou pelo WhatsApp.',
+    descricao: 'Sorvetes, gelattos, milkshakes e açaí da CreamCherry em São Paulo. Conheça o cardápio, monte o seu pedido e peça pela Keeta, pelo 99Food ou pelo WhatsApp.',
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', url: L.CONFIG.site + '/', name: 'CreamCherry Sobremesas', inLanguage: 'pt-BR' }],
     conteudo,
   };

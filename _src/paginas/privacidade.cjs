@@ -26,10 +26,9 @@ module.exports = ctx => {
   <div class="tabela" tabindex="0" role="region" aria-label="Tabela de dados tratados"><table><thead><tr><th scope="col">Formulário</th><th scope="col">Dados</th><th scope="col">Finalidade</th><th scope="col">Base legal</th></tr></thead><tbody>
     <tr><th scope="row">Central de ajuda</th><td>Nome, e-mail, assunto e mensagem</td><td>Responder à sua mensagem</td><td>Legítimo interesse em atender quem nos procura (art. 7º, IX)</td></tr>
     <tr><th scope="row">Atacado e encomendas</th><td>Nome, e-mail, telefone, perfil, endereço de entrega, sabores, quantidades e observações</td><td>Analisar a solicitação e responder com as condições</td><td>Procedimentos preliminares a um contrato, a seu pedido (art. 7º, V)</td></tr>
-    <tr><th scope="row">Franquias e parcerias</th><td>Nome, e-mail, telefone, cidade de interesse e mensagem</td><td>Conversar sobre a proposta</td><td>Procedimentos preliminares a um contrato, a seu pedido (art. 7º, V)</td></tr>
     <tr><th scope="row">Novidades por e-mail</th><td>E-mail</td><td>Enviar avisos e novidades da CreamCherry</td><td>Consentimento (art. 7º, I), dado ao marcar a caixa de aceite</td></tr>
   </tbody></table></div>
-  <p>Nos formulários de contato, atacado e franquias, você também recebe uma confirmação de recebimento no endereço informado. Essa confirmação não repete o que você escreveu.</p>
+  <p>Nos formulários de contato e de atacado, você também recebe uma confirmação de recebimento no endereço informado. Essa confirmação não repete o que você escreveu.</p>
 
   <h2>Com quem os dados são compartilhados</h2>
   <p>Os dados não são vendidos nem cedidos a terceiros para fins próprios. Para funcionar, o site usa os serviços abaixo, que tratam os dados apenas para executar a sua função:</p>
@@ -45,7 +44,7 @@ module.exports = ctx => {
 
   <h2>Armazenamento e prazo de guarda</h2>
   <ul>
-    <li>O conteúdo dos formulários fica na caixa de e-mail da equipe. As solicitações de contato, atacado e franquias que não se tornarem um pedido são apagadas pela equipe em até ${empresa.retencao} depois do último contato. As que resultarem em pedido, contrato ou obrigação legal são mantidas pelos prazos aplicáveis a cada caso.</li>
+    <li>O conteúdo dos formulários fica na caixa de e-mail da equipe. As solicitações de contato e de atacado que não se tornarem um pedido são apagadas pela equipe em até ${empresa.retencao} depois do último contato. As que resultarem em pedido, contrato ou obrigação legal são mantidas pelos prazos aplicáveis a cada caso.</li>
     <li>O e-mail cadastrado para novidades é guardado enquanto você quiser recebê-las.</li>
     <li>O serviço de formulários não guarda o conteúdo enviado. Para evitar abuso e envios repetidos, usa por um período curto o endereço IP e um identificador aleatório do envio. Os registros técnicos do serviço não contêm o conteúdo dos formulários.</li>
     <li>O site não guarda os campos dos formulários no seu navegador.</li>

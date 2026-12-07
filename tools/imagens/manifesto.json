@@ -976,6 +976,182 @@
   "avifKB": 76
  },
  {
+  "origem": "v22/hero-dois-copos.png",
+  "arquivo": "images/v22/hero-dois-copos-433",
+  "largura": 433,
+  "altura": 379,
+  "webpKB": 29,
+  "avifKB": 20
+ },
+ {
+  "origem": "v22/selo-qualidade.png",
+  "arquivo": "images/v22/selo-qualidade-95",
+  "largura": 95,
+  "altura": 175,
+  "webpKB": 7,
+  "avifKB": 5
+ },
+ {
+  "origem": "v22/picole-amarelo.png",
+  "arquivo": "images/v22/picole-amarelo-600",
+  "largura": 600,
+  "altura": 307,
+  "webpKB": 15,
+  "avifKB": 8
+ },
+ {
+  "origem": "v22/picole-amarelo.png",
+  "arquivo": "images/v22/picole-amarelo-941",
+  "largura": 941,
+  "altura": 482,
+  "webpKB": 34,
+  "avifKB": 21
+ },
+ {
+  "origem": "v22/sobremesa-calda.png",
+  "arquivo": "images/v22/sobremesa-calda-400",
+  "largura": 400,
+  "altura": 458,
+  "webpKB": 41,
+  "avifKB": 27
+ },
+ {
+  "origem": "v22/sobremesa-calda.png",
+  "arquivo": "images/v22/sobremesa-calda-597",
+  "largura": 597,
+  "altura": 683,
+  "webpKB": 63,
+  "avifKB": 39
+ },
+ {
+  "origem": "v22/gotas-chocolate.png",
+  "arquivo": "images/v22/gotas-chocolate-301",
+  "largura": 301,
+  "altura": 345,
+  "webpKB": 12,
+  "avifKB": 8
+ },
+ {
+  "origem": "v22/mao-casquinha.png",
+  "arquivo": "images/v22/mao-casquinha-187",
+  "largura": 187,
+  "altura": 341,
+  "webpKB": 27,
+  "avifKB": 18
+ },
+ {
+  "origem": "v22/menina-picole.png",
+  "arquivo": "images/v22/menina-picole-534",
+  "largura": 534,
+  "altura": 774,
+  "webpKB": 81,
+  "avifKB": 43
+ },
+ {
+  "origem": "v22/menino-banner.png",
+  "arquivo": "images/v22/menino-banner-800",
+  "largura": 800,
+  "altura": 267,
+  "webpKB": 33,
+  "avifKB": 20
+ },
+ {
+  "origem": "v22/menino-banner.png",
+  "arquivo": "images/v22/menino-banner-1200",
+  "largura": 1200,
+  "altura": 400,
+  "webpKB": 58,
+  "avifKB": 34
+ },
+ {
+  "origem": "v22/menino-banner.png",
+  "arquivo": "images/v22/menino-banner-1914",
+  "largura": 1914,
+  "altura": 638,
+  "webpKB": 112,
+  "avifKB": 62
+ },
+ {
+  "origem": "v22/bola-chocolate.png",
+  "arquivo": "images/v22/bola-chocolate-168",
+  "largura": 168,
+  "altura": 168,
+  "webpKB": 18,
+  "avifKB": 14
+ },
+ {
+  "origem": "v22/pote.png",
+  "arquivo": "images/v22/produtos/pote-258",
+  "largura": 258,
+  "altura": 258,
+  "webpKB": 22,
+  "avifKB": 14
+ },
+ {
+  "origem": "v22/copo-acai.png",
+  "arquivo": "images/v22/produtos/copo-acai-170",
+  "largura": 170,
+  "altura": 282,
+  "webpKB": 30,
+  "avifKB": 21
+ },
+ {
+  "origem": "v22/bubble-waffle.png",
+  "arquivo": "images/v22/produtos/bubble-waffle-198",
+  "largura": 198,
+  "altura": 386,
+  "webpKB": 32,
+  "avifKB": 24
+ },
+ {
+  "origem": "v22/casquinha-baunilha.webp",
+  "arquivo": "images/v22/produtos/casquinha-baunilha-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 21,
+  "avifKB": 14
+ },
+ {
+  "origem": "v22/casquinha-baunilha.webp",
+  "arquivo": "images/v22/produtos/casquinha-baunilha-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 64,
+  "avifKB": 38
+ },
+ {
+  "origem": "v22/casquinha-baunilha.webp",
+  "arquivo": "images/v22/produtos/casquinha-baunilha-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 109,
+  "avifKB": 67
+ },
+ {
+  "origem": "v22/copo-sorvete-verde.webp",
+  "arquivo": "images/v22/produtos/copo-sorvete-verde-400",
+  "largura": 400,
+  "altura": 400,
+  "webpKB": 33,
+  "avifKB": 21
+ },
+ {
+  "origem": "v22/copo-sorvete-verde.webp",
+  "arquivo": "images/v22/produtos/copo-sorvete-verde-800",
+  "largura": 800,
+  "altura": 800,
+  "webpKB": 104,
+  "avifKB": 59
+ },
+ {
+  "origem": "v22/copo-sorvete-verde.webp",
+  "arquivo": "images/v22/produtos/copo-sorvete-verde-1254",
+  "largura": 1254,
+  "altura": 1254,
+  "webpKB": 177,
+  "avifKB": 111
+ },
+ {
   "origem": "milkshakes/milkshake-farofa.png",
   "arquivo": "images/milkshakes/milkshake-farofa-157",
   "largura": 157,

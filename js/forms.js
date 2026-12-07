@@ -18,12 +18,6 @@
       montar: f => ({ name: valor(f, 'formName'), email: valor(f, 'formEmail'), subject: valor(f, 'formSubject'), message: valor(f, 'formMessage') }),
       sucesso: ['Mensagem enviada', 'O servidor confirmou o recebimento. A equipe responde pelos dados informados.'],
     },
-    franquia: {
-      endpoint: '/api/franquia', assunto: 'interesse em franquia ou parceria',
-      // fCapital: campo exigido pelo contrato anterior; o site não pergunta mais faixas de investimento.
-      montar: f => ({ fName: valor(f, 'fName'), fEmail: valor(f, 'fEmail'), fPhone: valor(f, 'fPhone'), fCity: valor(f, 'fCity'), fCapital: 'Não informado', fMessage: valor(f, 'fMessage') }),
-      sucesso: ['Interesse registrado', 'O servidor confirmou o recebimento. A equipe entra em contato para conversar.'],
-    },
     atacado: {
       endpoint: '/api/atacado', assunto: 'solicitação de atacado',
       montar: f => window.CREAM_ATACADO.montar(f),

@@ -69,6 +69,25 @@ const FOTOS = {
 for (const [src, [dest, widths, opts]] of Object.entries(FOTOS)) SAIDAS.push([src, dest, widths, opts || {}]);
 // Vitrine da hero: os três milkshakes enviados pelo responsável, com fundo transparente. São pequenos
 // (cerca de 370 px de altura): ficam no tamanho original, com menos compressão, e sem ampliação.
+// V2.2.0: fotos da Home e dos produtos do cardápio (enviadas pelo responsável). Sem recorte nem aparo:
+// o enquadramento dos cards usa as medidas do arquivo original. Nunca ampliadas.
+const V22 = {
+  'hero-dois-copos.png': ['images/v22/hero-dois-copos', [433]],
+  'selo-qualidade.png': ['images/v22/selo-qualidade', [95]],
+  'picole-amarelo.png': ['images/v22/picole-amarelo', [600, 941]],
+  'sobremesa-calda.png': ['images/v22/sobremesa-calda', [400, 597]],
+  'gotas-chocolate.png': ['images/v22/gotas-chocolate', [301]],
+  'mao-casquinha.png': ['images/v22/mao-casquinha', [187]],
+  'menina-picole.png': ['images/v22/menina-picole', [534]],
+  'menino-banner.png': ['images/v22/menino-banner', [800, 1200, 1914]],
+  'bola-chocolate.png': ['images/v22/bola-chocolate', [168]],
+  'pote.png': ['images/v22/produtos/pote', [258]],
+  'copo-acai.png': ['images/v22/produtos/copo-acai', [170]],
+  'bubble-waffle.png': ['images/v22/produtos/bubble-waffle', [198]],
+  'casquinha-baunilha.webp': ['images/v22/produtos/casquinha-baunilha', [400, 800, 1254]],
+  'copo-sorvete-verde.webp': ['images/v22/produtos/copo-sorvete-verde', [400, 800, 1254]],
+};
+for (const [src, [dest, widths]] of Object.entries(V22)) SAIDAS.push(['v22/' + src, dest, widths, { nitida: true }]);
 for (const nome of ['milkshake-farofa', 'milkshake-biscoito', 'milkshake-caramelo']) SAIDAS.push([`milkshakes/${nome}.png`, `images/milkshakes/${nome}`, [600], { aparar: true, nitida: true }]);
 
 

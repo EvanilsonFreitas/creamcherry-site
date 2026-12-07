@@ -1,0 +1,30 @@
+/* ───────── V2.2.0 · integração no site (fora do protótipo) ───────── */
+
+/* Gaveta ou painel aberto: a página atrás não rola */
+.loja-travada, .loja-travada body { overflow: hidden; }
+.cabecalho__contador[hidden] { display: none; }
+
+/* Sem JavaScript: o carrinho e a montagem não funcionam, então não aparecem. O cardápio e as fichas continuam. */
+.sem-js .cabecalho__carrinho, .sem-js [data-loja], .sem-js .pcard__mais, .sem-js .p1 .mais, .sem-js .p2 .mais,
+.sem-js .car .seta-red, .sem-js .cab--p2 .seta-red, .sem-js .stile__btn { pointer-events: none; }
+.sem-js .cabecalho__carrinho, .sem-js [data-loja], .sem-js .pcard__mais, .sem-js .p1 .mais, .sem-js .p2 .mais { display: none; }
+.sem-js .car .seta-red, .sem-js .cab--p2 .seta-red { visibility: hidden; }
+/* Sem JavaScript, os carrosséis viram faixas com rolagem lateral */
+.sem-js .car__janela { overflow-x: auto; }
+
+/* Revelações por rolagem em navegadores sem animation-timeline (Safari, Firefox): IntersectionObserver
+   adiciona .visivel. Só vale com o JavaScript pronto (.io-pronto) e sem "reduzir movimento"; usa a propriedade
+   translate, que se soma aos transform de posição. Se o script falhar, nada fica escondido. */
+@media (prefers-reduced-motion: no-preference) {
+  .io-pronto [data-revela]:not(.visivel) { opacity: 0; translate: 0 18px; }
+  .io-pronto [data-revela].visivel { opacity: 1; translate: 0 0; transition: opacity var(--m-revela) var(--m-saida), translate var(--m-revela) var(--m-saida); transition-delay: calc(var(--k, 0) * var(--m-passo)); }
+}
+
+/* Nomes dos sabores populares viram links para as fichas: alvo de toque de pelo menos 24 px (WCAG 2.5.8), sem mudar o visual */
+.sabor__nome a { display: inline-block; padding-block: 2px; color: inherit; text-decoration: none; }
+.sabor__nome a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Foco nunca atrás do botão flutuante do WhatsApp: ao rolar até o elemento focado, o navegador deixa essa faixa livre */
+html { scroll-padding-bottom: 6rem; }
+/* Busca do cardápio: anel de foco na cor tinta em volta da pílula inteira (contraste suficiente) */
+.cbusca:focus-within { outline: 3px solid var(--tinta); outline-offset: 3px; }

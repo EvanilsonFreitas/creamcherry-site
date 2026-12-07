@@ -60,7 +60,7 @@ const testes = [];
 const teste = (nome, fn, opcoes = {}) => testes.push({ nome, fn, opcoes });
 const ir = (page, caminho) => page.goto(`${BASE}/${caminho}`, { waitUntil: 'load' });
 const movel = { viewport: { width: 390, height: 760 } };
-const visiveis = page => page.locator('[data-grade] > [data-slug]:not([hidden])').count();
+const produtos = page => page.locator('.pgrid .pcard').count();
 const ate = async (fn, msg, ms = 4000) => { const fim = Date.now() + ms; for (;;) { if (await fn()) return; if (Date.now() > fim) assert.fail(msg); await new Promise(r => setTimeout(r, 60)); } };
 
 teste('menu móvel abre, prende o foco, fecha com Esc e devolve o foco', async ({ page }) => {
@@ -97,66 +97,61 @@ teste('link de pular conteúdo é o primeiro foco e fica visível', async ({ pag
   await ate(async () => page.locator('.pular').evaluate(a => a.getBoundingClientRect().top >= 0), 'link de pular continua fora da tela');
 });
 
-teste('vitrine acompanha o foco e os itens são links para as fichas', async ({ page }) => {
+teste('sabores populares: o nome leva à ficha e o "+" abre a escolha de produto', async ({ page }) => {
   await ir(page, 'index.html');
-  await page.locator('[data-sabor="chocolate"]').focus();
-  assert.equal(await page.locator('[data-peca="chocolate"]').isVisible(), true);
-  assert.equal(await page.locator('[data-peca="morango"]').isVisible(), false);
-  await page.locator('[data-sabor="chocolate"]').press('Enter');
+  assert.equal(await page.locator('.p1 .sabor').count(), 16);
+  await page.locator('.p1 .sabor__nome a', { hasText: 'Chocolate' }).click();
   await page.waitForURL(/sabores\/chocolate\.html/);
+  await ir(page, 'index.html');
+  await page.locator('.p1 [data-loja-sabor="chocolate"]').click();
+  await ate(async () => (await page.locator('.cfg.aberta .esc-prod').count()) > 0, 'a escolha de produto não abriu');
 });
-
-teste('cardápio: 16 sabores, busca sem acento, contagem e URL', async ({ page }) => {
+teste('cardápio: 6 produtos, busca sem acento, contagem e URL', async ({ page }) => {
   await ir(page, 'pages/cardapio.html');
-  assert.equal(await visiveis(page), 16);
-  await page.fill('#busca', 'limao');
-  await ate(async () => (await visiveis(page)) === 2, 'busca por “limao” deveria achar 2 sabores');
-  assert.match(page.url(), /q=limao/);
-  assert.match(await page.textContent('[data-contagem]'), /^2 sabores/);
+  assert.equal(await produtos(page), 6);
+  await page.fill('#cbusca', 'acai');
+  await ate(async () => (await produtos(page)) === 1, 'busca por “acai” deveria achar 1 produto');
+  assert.match(page.url(), /q=acai/);
+  assert.match(await page.textContent('.cresult__barra'), /^1 produto/);
 });
-
-teste('cardápio: filtros combinados, estado vazio e limpeza', async ({ page }) => {
+teste('cardápio: categoria, sabor, estado vazio e limpeza', async ({ page }) => {
   await ir(page, 'pages/cardapio.html');
-  await page.click('[data-grupo="linha"][data-valor="gelattos"]');
-  assert.equal(await visiveis(page), 4);
-  assert.match(page.url(), /linha=gelattos/);
-  await page.click('[data-grupo="categoria"][data-valor="complementos"]');
-  assert.equal(await visiveis(page), 0);
-  assert.match(await page.textContent('[data-vazio-titulo]'), /Complementos/);
-  await page.click('[data-limpar-vazio]');
-  assert.equal(await visiveis(page), 16);
-  await page.click('[data-grupo="categoria"][data-valor="acai"]');
-  assert.equal(await visiveis(page), 1);
-  await page.fill('#busca', 'zzzz');
-  await ate(async () => page.locator('[data-vazio]').isVisible(), 'estado vazio não apareceu');
+  await page.locator('.cfiltros .cchip', { hasText: 'Milkshakes' }).click();
+  await ate(async () => (await produtos(page)) === 1, 'categoria Milkshakes');
+  assert.match(page.url(), /cat=milkshakes/);
+  await page.fill('#cbusca', 'zzzz');
+  await ate(async () => page.locator('.cvazio').isVisible(), 'estado vazio não apareceu');
+  await page.click('.cvazio__btn');
+  await ate(async () => (await produtos(page)) === 6, 'limpar deveria mostrar os 6 produtos');
+  await page.locator('.csabores .cchip', { hasText: 'Gelattos' }).click();
+  await ate(async () => (await page.locator('.sgrid .stile').count()) === 4, 'linha Gelattos na seção de sabores');
 }, movel);
-
-teste('cardápio: links antigos ?cat= e ?perfil= continuam funcionando', async ({ page }) => {
+teste('cardápio: links antigos ?cat=, ?linha= e ?perfil= continuam funcionando', async ({ page }) => {
   await ir(page, 'pages/cardapio.html?cat=gelattos');
-  assert.equal(await visiveis(page), 4);
-  assert.equal(await page.getAttribute('[data-grupo="linha"][data-valor="gelattos"]', 'aria-pressed'), 'true');
+  assert.equal(await page.locator('.sgrid .stile').count(), 4, '?cat=gelattos (linha) filtra os sabores');
+  assert.equal(await produtos(page), 6);
   await ir(page, 'pages/cardapio.html?cat=veganos');
-  assert.equal(await visiveis(page), 16, 'link de linha retirada deve mostrar todos os sabores');
+  assert.equal(await produtos(page), 6, 'categoria inexistente mostra todos os produtos');
   await ir(page, 'pages/cardapio.html?perfil=refrescantes');
-  assert.ok((await visiveis(page)) > 0);
-  assert.equal(await page.locator('[data-perfil-ativo]').isVisible(), true);
-  await page.click('[data-limpar]');
-  assert.equal(await visiveis(page), 16);
+  const n = await page.locator('.sgrid .stile').count();
+  assert.ok(n > 0 && n < 16, 'perfil filtra os sabores: ' + n);
+  await ir(page, 'pages/cardapio.html?cat=acai');
+  assert.equal(await produtos(page), 1);
 });
-
-teste('cardápio: “escolha pelo humor” filtra e leva aos resultados', async ({ page }) => {
+teste('cardápio: humor filtra os sabores e o sabor abre a escolha de produto', async ({ page }) => {
   await ir(page, 'pages/cardapio.html');
-  await page.click('a[data-perfil="intensos"]');
-  assert.match(page.url(), /perfil=intensos/);
-  assert.ok((await visiveis(page)) < 16);
+  await page.locator('.csabores .cchip', { hasText: 'Intensos' }).click();
+  await ate(async () => (await page.locator('.sgrid .stile').count()) < 16, 'humor não filtrou');
+  await page.locator('.sgrid .stile__btn').first().click();
+  await ate(async () => (await page.locator('.cfg.aberta .esc-prod').count()) > 0, 'a escolha de produto não abriu');
 });
-
-teste('cardápio sem JavaScript mostra todos os sabores como links', async ({ page }) => {
+teste('cardápio sem JavaScript mostra os produtos e os 16 sabores com link para as fichas', async ({ page }) => {
   await ir(page, 'pages/cardapio.html');
-  assert.equal(await page.locator('[data-grade] > li').count(), 16);
-  assert.equal(await page.locator('[data-grade] a[href*="sabores/"]').count(), 16);
+  assert.equal(await page.locator('.pgrid .pcard').count(), 6);
+  assert.equal(await page.locator('.pgrid a.pcard__btn[href*="produto="]').count(), 6);
+  assert.equal(await page.locator('.sgrid a[href*="sabores/"]').count(), 16);
+  assert.equal(await page.locator('.cabecalho__carrinho').isVisible(), false, 'carrinho não aparece sem JavaScript');
 }, { javaScriptEnabled: false });
-
 teste('sem JavaScript a navegação principal fica disponível no celular', async ({ page }) => {
   await ir(page, 'index.html');
   assert.equal(await page.locator('.cabecalho a', { hasText: 'Cardápio' }).first().isVisible(), true);
@@ -196,34 +191,30 @@ const preencherContato = async page => {
 const enviar = (page, tipo) => page.click(`form[data-form="${tipo}"] button[type="submit"]`);
 const aviso = (page, tipo) => page.locator(`form[data-form="${tipo}"] [data-status]`);
 
-teste('hero: a novidade se refere aos milkshakes e a contagem, aos sabores do cardápio', async ({ page }) => {
+teste('hero: título novo, contagem dos sabores do cardápio e botões para o cardápio', async ({ page }) => {
   for (const [largura, altura] of [[320, 640], [360, 780], [390, 844], [834, 1112], [1024, 700], [1280, 680], [1920, 1080]]) {
     await page.setViewportSize({ width: largura, height: altura });
     await ir(page, 'index.html');
     await page.evaluate(() => document.fonts.ready);
     const m = await page.evaluate(() => {
-      const um = s => document.querySelector(s), caixa = s => um(s).getBoundingClientRect();
-      const faixa = document.createRange(); faixa.selectNodeContents(um('.heroi__novidade'));
-      const texto = e => e.textContent.replace(/\s+/g, ' ').trim();
-      const conta = caixa('.heroi__placa p'), botao = caixa('.heroi__placa .btn');
-      return {
-        marcador: texto(um('.heroi__novidade')), placa: texto(um('.heroi__placa p')), botao: texto(um('.heroi__placa .btn')), destino: um('.heroi__placa .btn').getAttribute('href'),
-        legenda: !!um('.heroi__vitrine figcaption') || um('.heroi__vitrine').tagName === 'FIGURE',
-        folgaCopo: caixa('.heroi__copo--esquerda img').top - Math.max(...[...faixa.getClientRects()].map(r => r.bottom)),
-        mesmaLinha: botao.top < conta.bottom && botao.bottom > conta.top,
-      };
+      const um = s => document.querySelector(s), texto = e => e.textContent.replace(/\s+/g, ' ').trim();
+      const conta = um('.heroi__placa p').getBoundingClientRect(), botao = um('.heroi__placa .btn').getBoundingClientRect();
+      return { titulo: texto(um('#heroi-titulo')), placa: texto(um('.heroi__placa p')), botao: texto(um('.heroi__placa .btn')), destino: um('.heroi__placa .btn').getAttribute('href'),
+        cta: texto(um('.heroi__pe .btn')), ctaDestino: um('.heroi__pe .btn').getAttribute('href'), mesmaLinha: botao.top < conta.bottom && botao.bottom > conta.top,
+        semFaixa: !um('.faixa-pedido'), foto: um('.heroi__foto').alt };
     });
     const onde = `${largura}×${altura}`;
-    assert.match(m.marcador, /^#novidade Milkshakes$/, onde);
-    assert.equal(m.placa, '16 Sabores de Sorvete e Açaí', onde);
-    assert.match(m.botao, /^Ver cardápio/, onde);
+    assert.equal(m.titulo, 'A felicidade tem muitos sabores.', onde);
+    assert.equal(m.placa, '16 Sabores no cardápio', onde);
+    assert.match(m.botao, /^Saiba mais/, onde);
     assert.match(m.destino, /pages\/cardapio\.html$/, onde);
-    assert.equal(m.legenda, false, onde + ': a contagem não pode ser legenda da foto dos milkshakes');
-    assert.ok(m.folgaCopo >= 0, `${onde}: o marcador encosta no copo (${Math.round(m.folgaCopo)} px)`);
+    assert.match(m.cta, /^Cardápio/, onde);
+    assert.match(m.ctaDestino, /pages\/cardapio\.html$/, onde);
     assert.ok(m.mesmaLinha, onde + ': o botão da placa caiu para outra linha');
+    assert.ok(m.semFaixa, onde + ': a faixa de delivery abaixo da hero foi removida na V2.2.0');
+    assert.match(m.foto, /Dois copos/, onde);
   }
 });
-
 teste('logotipo: versão oficial por fundo no cabeçalho, no menu, no rodapé e nos metadados', async ({ page }) => {
   for (const pagina of ['index.html', 'pages/sobre.html', 'pages/cardapio.html', 'pages/sabores/pistache.html', '404.html']) {
     await ir(page, pagina);
@@ -248,7 +239,8 @@ teste('logotipo: versão oficial por fundo no cabeçalho, no menu, no rodapé e 
   assert.ok((await page.locator('.identidade__marca img').getAttribute('src')).endsWith('creamcherry-vermelho.svg'));
 });
 
-teste('logotipo: pelo menos 180 px no cabeçalho, sem encostar no que vem depois; favicons transparentes', async ({ page }) => {
+teste('logotipo: tamanho da V2.2.0 no cabeçalho (cerca de 15% menor), sem encostar no que vem depois; favicons transparentes', async ({ page }) => {
+  // V2.2.0: logotipo reduzido por decisão aprovada e carrinho ao lado da lupa. Piso: 153 px (180 − 15%) a partir de 390 px; 130 px abaixo disso.
   for (const largura of [320, 360, 390, 600, 1024, 1184, 1280, 1920]) {
     await page.setViewportSize({ width: largura, height: 800 });
     await ir(page, 'index.html');
@@ -258,8 +250,8 @@ teste('logotipo: pelo menos 180 px no cabeçalho, sem encostar no que vem depois
       const vizinhos = [...document.querySelectorAll('.cabecalho__interno > *')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.left >= logo.right - 1);
       return { largura: logo.width, folga: Math.min(...vizinhos.map(r => r.left)) - logo.right, rolagem: document.documentElement.scrollWidth - innerWidth };
     });
-    assert.ok(m.largura >= 179.5, `${largura}: logotipo com ${Math.round(m.largura)} px`);
-    assert.ok(m.folga >= 12 && m.rolagem <= 0, `${largura}: folga ${Math.round(m.folga)} px, rolagem ${m.rolagem}`);
+    assert.ok(m.largura >= (largura >= 390 ? 153 : 130), `${largura}: logotipo com ${Math.round(m.largura)} px`);
+    assert.ok(m.folga >= 8 && m.rolagem <= 0, `${largura}: folga ${Math.round(m.folga)} px, rolagem ${m.rolagem}`);
   }
   for (const arquivo of ['images/favicon-32.png', 'images/favicon-192.png']) {
     const cantos = await page.evaluate(async src => {
@@ -270,7 +262,6 @@ teste('logotipo: pelo menos 180 px no cabeçalho, sem encostar no que vem depois
     assert.deepEqual(cantos, [0, 0, 0, 0], arquivo + ': cantos opacos');
   }
 });
-
 teste('favicon: transparente em 16, 32 e 48 px, igual na raiz e com versão que renova o cache', async ({ page }) => {
   await ir(page, 'index.html');
   const icones = await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map(l => ({ rel: l.rel, href: l.href })));
@@ -336,20 +327,18 @@ teste('canais de pedido: só Keeta, 99Food e WhatsApp, sem iFood e sem espaço v
   assert.ok(!/ifood/i.test(await (await page.request.get(new URL('js/busca-indice.json', page.url()).href)).text()), 'o índice da busca ainda cita o iFood');
   for (const [largura, altura] of [[320, 640], [390, 844], [834, 1112], [1280, 800], [1920, 1080]]) {
     await page.setViewportSize({ width: largura, height: altura });
-    for (const [pagina, seletor] of [['index.html', '.faixa-pedido ul'], ['index.html', '.pedir__canais .canais'], ['pages/onde-pedir.html', '.onde-abre__canais .canais']]) {
-      await ir(page, pagina);
-      const m = await page.locator(seletor).evaluate(ul => {
-        const caixa = ul.getBoundingClientRect(), itens = [...ul.children].map(li => li.getBoundingClientRect());
-        const linhas = [...new Set(itens.map(r => Math.round(r.top)))].map(t => itens.filter(r => Math.round(r.top) === t));
-        // em cada linha, os itens preenchem a largura (sem coluna vazia no fim)
-        return { itens: itens.length, sobra: Math.max(...linhas.map(l => caixa.right - Math.max(...l.map(r => r.right)))), rolagem: document.documentElement.scrollWidth - innerWidth };
-      });
-      assert.equal(m.itens, 3, `${largura} ${seletor}`);
-      assert.ok(m.sobra <= 24 && m.rolagem <= 0, `${largura} ${seletor}: espaço vazio de ${Math.round(m.sobra)} px`);
-    }
+    await ir(page, 'index.html');
+    assert.deepEqual(await page.locator('.amarelo__canais a[data-canal]').evaluateAll(as => as.map(a => a.dataset.canal)), ['keeta', '99food', 'whatsapp'], largura + ': faixa amarela');
+    await ir(page, 'pages/onde-pedir.html');
+    const m = await page.locator('.onde-abre__canais .canais').evaluate(ul => {
+      const caixa = ul.getBoundingClientRect(), itens = [...ul.children].map(li => li.getBoundingClientRect());
+      const linhas = [...new Set(itens.map(r => Math.round(r.top)))].map(t => itens.filter(r => Math.round(r.top) === t));
+      return { itens: itens.length, sobra: Math.max(...linhas.map(l => caixa.right - Math.max(...l.map(r => r.right)))), rolagem: document.documentElement.scrollWidth - innerWidth };
+    });
+    assert.equal(m.itens, 3, largura + ' onde pedir');
+    assert.ok(m.sobra <= 24 && m.rolagem <= 0, `${largura} onde pedir: espaço vazio de ${Math.round(m.sobra)} px`);
   }
 });
-
 teste('dados da empresa: CNPJ, endereço, WhatsApp e e-mail iguais à configuração em todas as páginas', async ({ page }) => {
   const { empresa, endereco } = config;
   const numero = config.whatsapp.replace(/\D/g, '');
@@ -374,73 +363,58 @@ teste('dados da empresa: CNPJ, endereço, WhatsApp e e-mail iguais à configura�
   for (const parte of [empresa.razaoSocial, 'CNPJ ' + empresa.cnpj, endereco.rua, 'CEP ' + endereco.cep, config.email, empresa.retencao]) assert.ok(texto.includes(parte), 'privacidade sem: ' + parte);
 });
 
-teste('hero: título, chamada e canais de pedido na primeira tela de um notebook', async ({ page }) => {
+teste('hero: título, foto e chamada para o cardápio na primeira tela de um notebook', async ({ page }) => {
   await ir(page, 'index.html');
-  for (const sel of ['#heroi-titulo', '.heroi__pe .btn', '.faixa-pedido']) assert.ok(await page.locator(sel).evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; }), sel + ' fora da primeira tela');
-  assert.deepEqual(await page.locator('.faixa-pedido a[data-canal]').evaluateAll(as => as.map(a => a.dataset.canal)), ['keeta', '99food', 'whatsapp']);
+  for (const sel of ['#heroi-titulo', '.heroi__foto', '.heroi__pe .btn']) assert.ok(await page.locator(sel).evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; }), sel + ' fora da primeira tela');
 }, { viewport: { width: 1440, height: 900 } });
-
-teste('hero: o produto fica dentro da vitrine e o título não o cobre', async ({ page }) => {
-  for (const [largura, altura] of [[1920, 1080], [1440, 900], [1280, 680], [1152, 720], [1024, 700], [992, 800]]) {
+teste('hero: a foto fica dentro da vitrine e o título não a cobre', async ({ page }) => {
+  for (const [largura, altura] of [[320, 640], [390, 844], [834, 1112], [1024, 700], [1280, 680], [1440, 900], [1920, 1080]]) {
     await page.setViewportSize({ width: largura, height: altura });
     await ir(page, 'index.html');
     await page.evaluate(() => document.fonts.ready);
     const m = await page.evaluate(() => {
       const caixa = s => document.querySelector(s).getBoundingClientRect();
-      // Largura real do texto de cada linha do título (os blocos ocupam a coluna inteira).
-      const direita = Math.max(...[...document.querySelectorAll('.heroi__titulo span')].map(s => { const faixa = document.createRange(); faixa.selectNodeContents(s); return faixa.getBoundingClientRect().right; }));
-      const q = caixa('.heroi__vitrine'), tela = caixa('.heroi__tela'), copos = [...document.querySelectorAll('.heroi__copo img')].map(i => i.getBoundingClientRect()), centro = caixa('.heroi__copo--centro img'), painel = caixa('.heroi__painel'), pe = caixa('.heroi__pe');
-      const titulo = document.querySelector('.heroi__titulo');
-      // Distância entre a base das letras e a curva do fundo, no trecho ocupado por cada linha.
-      const curva = document.querySelector('.heroi__fundo--largo .contorno'), m = curva.getScreenCTM(), total = curva.getTotalLength();
-      const pontos = Array.from({ length: 600 }, (_, i) => curva.getPointAtLength(total * i / 599).matrixTransform(m));
-      const sobraCurva = Math.min(...[...titulo.querySelectorAll('span')].map(s => {
-        const faixa = document.createRange(); faixa.selectNodeContents(s); const r = faixa.getBoundingClientRect();
-        const base = s.getBoundingClientRect().bottom - parseFloat(getComputedStyle(s).fontSize) * .09; // as maiúsculas terminam um pouco acima da caixa
-        return Math.min(...pontos.filter(p => p.x >= r.left + 4 && p.x <= r.right - 4).map(p => p.y)) - base;
-      }));
-      return { sobraCurva, folgaVertical: pe.top - titulo.getBoundingClientRect().bottom, fonte: getComputedStyle(titulo).fontFamily.startsWith('Londrina') && document.fonts.check('900 80px Londrina'), folgaTitulo: q.left - direita, folgaPe: q.left - pe.right, dentro: q.top >= painel.top && q.bottom <= painel.bottom && q.right <= painel.right, foto: tela.height / q.height, copos: copos.length, inteiros: copos.every(c => c.top >= tela.top && c.left >= tela.left - 3 && c.right <= tela.right + 3), destaque: (Math.min(centro.bottom, tela.bottom) - centro.top) / tela.height };
+      const tela = caixa('.heroi__tela'), foto = caixa('.heroi__foto'), titulo = caixa('#heroi-titulo'), painel = caixa('.heroi__painel'), vitrine = caixa('.heroi__vitrine');
+      const sobrepoe = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      return { dentro: foto.left >= tela.left - 1 && foto.right <= tela.right + 1 && foto.top >= tela.top - 1 && foto.bottom <= tela.bottom + 1, cobre: sobrepoe(titulo, tela), noPainel: vitrine.left >= painel.left - 1 && vitrine.right <= painel.right + 1 };
     });
     const onde = `${largura}×${altura}`;
-    assert.ok(m.folgaTitulo >= 12, `${onde}: título a ${Math.round(m.folgaTitulo)} px da vitrine`);
-    assert.ok(m.fonte, onde + ': a fonte do título não carregou');
-    assert.ok(m.sobraCurva >= 0, `${onde}: o título cruza a curva do fundo em ${Math.round(-m.sobraCurva)} px`);
-    assert.ok(m.folgaVertical >= 20, `${onde}: título a ${Math.round(m.folgaVertical)} px da chamada`);
-    assert.ok(m.folgaPe >= 12, `${onde}: chamada a ${Math.round(m.folgaPe)} px da vitrine`);
-    assert.ok(m.dentro, onde + ': vitrine fora do painel');
-    assert.equal(m.copos, 3);
-    assert.ok(m.inteiros, onde + ': um copo sai pelo topo ou pelos lados do quadro');
-    assert.ok(m.foto > .7 && m.destaque > .75, `${onde}: o produto não domina a vitrine (área ${m.foto.toFixed(2)}, copo ${m.destaque.toFixed(2)})`);
+    assert.ok(m.dentro, onde + ': a foto sai da vitrine');
+    assert.ok(!m.cobre, onde + ': o título cobre a foto');
+    assert.ok(m.noPainel, onde + ': vitrine fora do painel');
   }
 });
-
-teste('vitrine: mostra os 16 sabores e a cor acompanha o escolhido', async ({ page }) => {
+teste('sabores populares: setas do carrossel avançam, voltam e param nas pontas', async ({ page }) => {
   await ir(page, 'index.html');
-  assert.equal(await page.locator('.vitrine [data-sabor]').count(), 16);
-  const cor = () => page.locator('[data-palco]').evaluate(e => e.style.getPropertyValue('--cor'));
-  const antes = await cor();
-  await page.locator('[data-sabor="pistache"]').hover();
-  assert.notEqual(await cor(), antes);
-  assert.equal(await page.locator('[data-sabor="pistache"]').getAttribute('aria-current'), 'true');
+  const ant = page.locator('[data-car-ant="car-sabores"]'), prox = page.locator('[data-car-prox="car-sabores"]');
+  assert.equal(await ant.isDisabled(), true);
+  await prox.click();
+  assert.match(await page.getAttribute('#car-sabores', 'style'), /--i: 1/);
+  await ant.click();
+  assert.match(await page.getAttribute('#car-sabores', 'style'), /--i: 0/);
+  for (let i = 0; i < 12; i++) if (!(await prox.isDisabled())) await prox.click();
+  assert.equal(await prox.isDisabled(), true, 'a seta para no último grupo');
 });
-
-teste('vitrine no toque: o primeiro toque escolhe, o segundo abre a ficha', async ({ page }) => {
+teste('produtos favoritos: açaí e milkshake abrem a montagem no toque', async ({ page }) => {
   await ir(page, 'index.html');
-  const item = page.locator('[data-sabor="chocolate"]');
-  await item.tap();
-  await ate(async () => page.locator('[data-peca="chocolate"]').isVisible(), 'o toque não escolheu o sabor');
-  assert.match(page.url(), /index\.html$/);
-  await item.tap();
-  await page.waitForURL(/sabores\/chocolate\.html/);
-}, { ...movel, hasTouch: true });
-
+  await page.locator('.p2 [data-loja-produto="acai_power"]').first().tap();
+  await ate(async () => (await page.locator('.cfg.aberta .cfg__nome').textContent().catch(() => '')) === 'Açaí no copo', 'a montagem do açaí não abriu');
+  await page.locator('.cfg.aberta .cfg__fecha').tap();
+  await ate(async () => (await page.locator('.cfg.aberta').count()) === 0, 'o painel não fechou');
+  await page.locator('[data-car-prox="car-favoritos"]').tap();
+  await page.waitForTimeout(400);
+  await page.locator('.p2 [data-loja-produto="milkshake"]').first().tap();
+  await ate(async () => (await page.locator('.cfg.aberta .cfg__nome').textContent().catch(() => '')) === 'Milkshake', 'a montagem do milkshake não abriu');
+  await page.locator('.cfg.aberta .cfg__fecha').tap();
+  await ate(async () => (await page.locator('.cfg.aberta').count()) === 0, 'o painel não fechou');
+}, { ...movel, hasTouch: true, isMobile: true });
 teste('cabeçalho: submenu do cardápio por teclado, com Esc', async ({ page }) => {
   await ir(page, 'index.html');
   const botao = page.locator('.nav__abre-sub');
   await botao.focus();
   await botao.press('Enter');
   assert.equal(await botao.getAttribute('aria-expanded'), 'true');
-  await ate(async () => page.locator('.nav__sub a', { hasText: 'Gelattos' }).isVisible(), 'submenu não abriu');
+  await ate(async () => page.locator('.nav__sub a', { hasText: 'Milkshakes' }).isVisible(), 'submenu não abriu');
   await page.keyboard.press('Escape');
   assert.equal(await botao.getAttribute('aria-expanded'), 'false');
   assert.equal(await page.evaluate(() => document.activeElement.classList.contains('nav__abre-sub')), true);
@@ -492,7 +466,7 @@ teste('busca global: resultados ao digitar, sem diferença de maiúsculas e acen
 teste('busca global: tolera pequenos erros de digitação', async ({ page }) => {
   await ir(page, 'index.html');
   await abrirBusca(page);
-  for (const [termo, esperado] of [['pistaxe', 'Pistache'], ['mornago', 'Morango Fresco'], ['baunilia', 'Baunilha Clássica'], ['franqia', /franquia/i], ['atacdo', 'Atacado e encomendas'], ['keeeta', 'Pedir pelo Keeta'], ['privacidde', 'Privacidade']]) {
+  for (const [termo, esperado] of [['pistaxe', 'Pistache'], ['mornago', 'Morango Fresco'], ['baunilia', 'Baunilha Clássica'], ['milkshak', 'Milkshake'], ['atacdo', 'Atacado e encomendas'], ['keeeta', 'Pedir pelo Keeta'], ['privacidde', 'Privacidade']]) {
     await digitar(page, termo);
     const r = await resultados(page);
     assert.ok(r.length && (esperado instanceof RegExp ? esperado.test(r[0].titulo) : r[0].titulo === esperado), `${termo}: veio “${r[0]?.titulo}”`);
@@ -506,9 +480,9 @@ teste('busca global: cobre sabores, linhas, páginas, empresas, canais, pergunta
   await ir(page, 'index.html');
   await abrirBusca(page);
   const casos = [
-    ['gelattos', 'Categorias e linhas', /linha=gelattos/], ['frutados', 'Categorias e linhas', /perfil=frutados/], ['complementos', 'Categorias e linhas', /cat=complementos/],
+    ['gelattos', 'Categorias e linhas', /linha=gelattos/], ['frutados', 'Categorias e linhas', /perfil=frutados/], ['bubble waffle', 'Produtos', /produto=waffle/], ['açaí no copo', 'Produtos', /produto=acai/],
     ['sobre a creamcherry', 'Páginas', /sobre\.html$/], ['lgpd', 'Páginas', /privacidade\.html$/],
-    ['revenda', 'Atacado e franquias', /atacado\.html/], ['franquia', 'Atacado e franquias', /franquias\.html/],
+    ['revenda', 'Atacado', /atacado\.html/],
     ['99food', 'Onde comprar', /99app/], ['keeta', 'Onde comprar', /keeta/], ['onde pedir', 'Onde comprar', /onde-pedir\.html/],
     ['alergia', 'Perguntas frequentes', /suporte\.html#ingredientes$/], ['preço', 'Perguntas frequentes', /suporte\.html#precos$/],
     ['telefone', 'Atendimento', /^tel:/], ['e-mail', 'Atendimento', /^mailto:/], ['endereço', 'Atendimento', /maps|#endereco/], ['whatsapp', 'Atendimento', /wa\.me/],
@@ -671,17 +645,12 @@ teste('busca global: índice só é baixado ao abrir; falha mostra aviso e permi
   assert.equal(pedidos.length, total, 'o índice deve ser reaproveitado');
 }, { erroEsperado: true });
 
-teste('busca de sabores do cardápio continua independente', async ({ page }) => {
+teste('busca do cardápio continua independente da busca global', async ({ page }) => {
   await ir(page, 'pages/cardapio.html');
-  await page.fill('#busca', 'limao');
-  await ate(async () => (await visiveis(page)) < 16, 'o filtro do cardápio não reagiu');
-  assert.equal(await page.locator('#busca-global[open]').count(), 0);
-  await abrirBusca(page);
-  await digitar(page, 'atacado');
-  await page.keyboard.press('Escape');
-  assert.equal(await page.inputValue('#busca'), 'limao', 'a busca global não pode mexer no filtro do cardápio');
+  await page.fill('#cbusca', 'pistache');
+  await ate(async () => (await produtos(page)) === 5, 'busca do cardápio por sabor');
+  assert.equal(await page.locator('#busca-global[open]').count(), 0, 'a busca do cardápio não abre a busca global');
 });
-
 teste('cabeçalho e rodapé ocupam toda a largura, com o conteúdo centralizado, em todas as páginas', async ({ page }) => {
   for (const [largura, altura] of [[320, 640], [390, 844], [834, 1112], [1440, 900], [1920, 1080], [2560, 1440], [1280, 2200]]) {
     await page.setViewportSize({ width: largura, height: altura });
@@ -831,20 +800,17 @@ teste('novidades: exige consentimento e envia somente o e-mail', async ({ page, 
   assert.ok(chave, 'sem Idempotency-Key');
 });
 
-teste('parcerias: máscara de telefone e payload compatível com a API', async ({ page, rede }) => {
-  await ir(page, 'pages/franquias.html');
-  await page.fill('#fName', 'Pessoa de Teste');
-  await page.fill('#fEmail', 'teste@exemplo.test');
-  await page.locator('#fPhone').pressSequentially('11987654321');
-  assert.equal(await page.inputValue('#fPhone'), '(11) 98765-4321');
-  await page.fill('#fCity', 'Campinas / SP');
-  await page.fill('#fMessage', 'Interesse de teste.');
-  await enviar(page, 'franquia');
-  await page.locator('dialog.dialogo[open]').waitFor();
-  assert.equal(rede.envios[0].caminho, '/api/franquia');
-  assert.deepEqual(Object.keys(rede.envios[0].dados), ['fName', 'fEmail', 'fPhone', 'fCity', 'fCapital', 'fMessage']);
+teste('franquias: a frente saiu do site (página, menus, busca e mapa do site)', async ({ page }) => {
+  const r = await page.request.get(`${BASE}/pages/franquias.html`);
+  assert.equal(r.status(), 404, 'o endereço antigo deve cair na página 404');
+  for (const pagina of PAGINAS) {
+    await ir(page, pagina);
+    assert.equal(await page.locator('a[href*="franquias"]').count(), 0, pagina + ': link para franquias');
+    assert.ok(!/franquia/i.test(await page.locator('header, footer, #menu').allTextContents().then(t => t.join(' '))), pagina + ': franquias no cabeçalho, menu ou rodapé');
+  }
+  assert.ok(!/franquias\.html/.test(await (await page.request.get(`${BASE}/sitemap.xml`)).text()), 'sitemap');
+  assert.ok(!/franquias\.html/.test(await (await page.request.get(`${BASE}/js/busca-indice.json`)).text()), 'índice da busca');
 });
-
 teste('atacado: sabores, quantidades, total e remoção', async ({ page }) => {
   await ir(page, 'pages/atacado.html');
   const linhas = page.locator('[data-itens] > li');
@@ -993,13 +959,15 @@ const focoAtual = () => {
   }
   const temContorno = el => { const s = getComputedStyle(el); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; };
   const depois = e.closest('.produto__nome') && getComputedStyle(e, '::after');
-  if (!temContorno(e) && !(depois && depois.outlineStyle !== 'none')) problemas.push('sem contorno de foco');
+  // V2.2.0: o anel de foco fica no componente (a pílula da busca do cardápio, a caixa da foto do card).
+  const componente = e.closest('.cbusca') || (e.matches('.pcard__btn') && e.querySelector('.pcard__caixa'));
+  if (!temContorno(e) && !(depois && depois.outlineStyle !== 'none') && !(componente && temContorno(componente))) problemas.push('sem contorno de foco');
   return { nome, problemas };
 };
 
 for (const [vista, opcoes] of [['desktop', {}], ['celular', { viewport: { width: 390, height: 760 } }]]) teste(`teclado (${vista}): foco visível e nunca encoberto, indo e voltando`, async ({ page }) => {
   const achados = [];
-  for (const arquivo of ['index.html', 'pages/cardapio.html', 'pages/sabores/morango.html', 'pages/atacado.html', 'pages/franquias.html', 'pages/suporte.html', 'pages/sobre.html', 'pages/onde-pedir.html']) {
+  for (const arquivo of ['index.html', 'pages/cardapio.html', 'pages/sabores/morango.html', 'pages/atacado.html', 'pages/suporte.html', 'pages/sobre.html', 'pages/onde-pedir.html']) {
     await ir(page, arquivo);
     for (const tecla of ['Tab', 'Shift+Tab']) {
       for (let i = 0; i < 140; i++) {

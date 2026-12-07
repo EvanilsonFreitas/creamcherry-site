@@ -1,0 +1,152 @@
+/* ───────── Carrinho V2.2.0 · escala de 8 px · raios 8/16/24/pílula · contorno 2,5 px · sombra sólida ───────── */
+.gav, .aviso-carrinho, .gav__confirma, .comanda { --cc-borda: 2.5px solid var(--tinta); --cc-sombra: 0 4px 0 var(--tinta); --cc-raio: 16px; }
+
+/* Contador no header */
+.cabecalho__carrinho svg { width: 1.625rem; height: 1.625rem; stroke-width: 2.1; }
+.cabecalho__contador { top: 4px; right: 2px; min-width: 22px; height: 22px; padding: 0 6px; font: 800 12px/18px var(--fonte-texto); border: 2px solid var(--creme); box-shadow: none; letter-spacing: -.02em; }
+.cabecalho__acoes { gap: 8px; }
+.cabecalho__busca, .cabecalho__carrinho { width: 48px; height: 48px; }
+.cabecalho__busca:focus-visible, .cabecalho__carrinho:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+
+/* Áreas de toque mínimas (44 px) sem aumentar o desenho */
+.pilula, .cab .seta-red { position: relative; }
+.pilula::after, .seta-red::after, .mais::after { content: ''; position: absolute; inset: -7px; border-radius: inherit; }
+.mais { min-width: 32px; min-height: 32px; }
+.pilula:focus-visible, .seta-red:focus-visible, .mais:focus-visible, .canal:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+/* Aviso de item adicionado */
+.aviso-carrinho { position: fixed; z-index: 60; top: calc(var(--altura-header) + 48px); right: max(16px, calc((100vw - 96rem) / 2 + 24px)); display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 384px; max-width: calc(100vw - 32px); padding: 12px 12px 12px 12px; border: 2.5px solid var(--tinta); border-radius: 24px; background: #fff; box-shadow: 0 6px 0 var(--tinta); font-family: var(--fonte-texto); }
+.aviso-carrinho__foto { position: relative; width: 64px; height: 64px; border-radius: 16px; border: 2px solid var(--tinta); display: grid; place-items: center; }
+.aviso-carrinho__foto img { width: 112%; height: 112%; object-fit: contain; margin-top: -6px; }
+.aviso-carrinho__ok { position: absolute; right: -8px; bottom: -8px; width: 24px; height: 24px; border-radius: 50%; background: var(--cereja); color: #fff; border: 2px solid #fff; display: grid; place-items: center; }
+.aviso-carrinho__ok svg { width: 14px; height: 14px; stroke-width: 3.2; }
+.aviso-carrinho p { margin: 0; display: grid; gap: 2px; }
+.aviso-carrinho small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cereja); }
+.aviso-carrinho b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--tinta); }
+.aviso-carrinho__ver { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--tinta); color: #fff; font: 800 14px var(--fonte-texto); letter-spacing: -.01em; cursor: pointer; white-space: nowrap; }
+.aviso-carrinho__ver:hover { background: var(--cereja); }
+.aviso-carrinho--estatico { position: relative; top: auto; right: auto; }
+
+/* Gaveta */
+.gav-fundo { position: fixed; inset: 0; z-index: 70; background: rgba(42, 18, 21, .5); }
+.gav { position: fixed; z-index: 71; top: 0; right: 0; bottom: 0; width: min(456px, 100%); display: flex; flex-direction: column; background: var(--creme); border-left: 2.5px solid var(--tinta); font-family: var(--fonte-texto); color: var(--tinta); }
+.gav--estatica { position: relative; height: 100%; }
+.gav__topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 20px 20px 20px 24px; background: var(--cereja); color: #fff; border-bottom: 2.5px solid var(--tinta); }
+.gav__topo h2 { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 800; letter-spacing: -.045em; line-height: .98; color: #fff; }
+.gav__qtd { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #fff; color: var(--tinta); font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+.gav__fecha { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border: 2.5px solid var(--tinta); border-radius: 50%; background: #fff; color: var(--tinta); cursor: pointer; padding: 0; box-shadow: var(--cc-sombra); }
+.gav__fecha:hover { background: var(--calda); }
+.gav__fecha svg { width: 20px; height: 20px; stroke-width: 2.8; }
+/* Aviso de cotação: informação secundária, sem faixa colorida */
+.gav__nota { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 24px; background: transparent; border-bottom: 1px solid var(--linha); color: var(--texto-suave); font-size: 13px; font-weight: 500; line-height: 1.45; }
+.gav__nota svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--texto-suave); stroke-width: 2; }
+.gav__corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 24px; }
+.gav__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.gav__item { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px; row-gap: 8px; align-items: center; padding: 12px; background: #fff; border: 2px solid var(--tinta); border-radius: 16px; transition: border-color var(--dur-r), box-shadow var(--dur-r); }
+.gav__item--destaque { border-color: var(--cereja); box-shadow: 0 0 0 3px var(--calda); }
+.gav__foto { grid-row: 1 / span 2; width: 72px; height: 72px; border-radius: 12px; display: grid; place-items: center; }
+.gav__foto img { width: 104%; height: 104%; object-fit: contain; margin-top: -4px; }
+.gav__info { min-width: 0; display: grid; gap: 2px; padding-right: 40px; align-self: end; }
+.gav__info strong { font-size: 17px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.gav__info span { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+.passo { grid-column: 2; align-self: start; justify-self: start; display: inline-grid; grid-template-columns: 44px 32px 44px; align-items: center; height: 44px; border: 2px solid var(--tinta); border-radius: 999px; background: #fff; }
+.passo button { width: 44px; height: 40px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--tinta); padding: 0; border-radius: 999px; }
+.passo button:hover { background: var(--calda); }
+.passo button:disabled { color: rgba(42, 18, 21, .3); cursor: default; background: none; }
+.passo button:focus-visible { outline: 3px solid var(--tinta); outline-offset: -3px; }
+.passo button svg { width: 16px; height: 16px; stroke-width: 3; }
+.passo output { text-align: center; font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
+.passo--mudou output { color: var(--cereja); }
+.gav__rem { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--texto-suave); border-radius: 50%; cursor: pointer; padding: 0; }
+.gav__rem:hover { background: var(--erro-fundo); color: var(--cereja); }
+.gav__rem svg { width: 18px; height: 18px; }
+.gav__desfazer { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 4px 4px 4px 16px; min-height: 48px; border-radius: 999px; background: var(--tinta); color: var(--creme); font-size: 14px; font-weight: 600; }
+.gav__desfazer svg { flex: none; width: 18px; height: 18px; color: var(--rosa); stroke-width: 2.6; }
+.gav__desfazer span { flex: 1; }
+.gav__desfazer button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--rosa); color: var(--tinta); font: 800 14px var(--fonte-texto); cursor: pointer; }
+
+/* Vazio */
+/* Estado vazio funcional: ícone → título → orientação → botão → sugestões (escala de 8 px) */
+.gav__vazio { display: grid; justify-items: center; text-align: center; padding: 32px 4px 0; }
+.gav__vetor { width: 64px; height: 64px; color: var(--tinta); margin: 0 0 16px; }
+.gav__vazio h3 { margin: 0 0 8px; font-size: 22px; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
+.gav__vazio > p { margin: 0 0 24px; color: var(--texto-suave); font-size: 15px; line-height: 1.5; max-width: 300px; }
+/* "Ver o cardápio" usa o botão do site (.btn .btn--branco), sem estilo próprio */
+/* Sugestões: miniatura fixa | nome flexível | botão de 44 px, alinhados ao centro */
+.gav__sugestoes { width: 100%; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--linha); display: grid; gap: 8px; text-align: left; }
+.gav__sugestoes > p { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
+.gav__sug { display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px; align-items: center; gap: 16px; min-height: 64px; }
+.gav__sug-foto { position: relative; width: 56px; height: 56px; border-radius: 12px; }
+.gav__sug-foto img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
+.gav__sug strong { min-width: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: break-word; }
+.gav__sug button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--tinta); background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--tinta); padding: 0; }
+.gav__sug button:hover { background: var(--tinta); color: #fff; }
+.gav__sug button svg { width: 18px; height: 18px; stroke-width: 2.8; }
+
+/* Rodapé fixo da gaveta */
+.gav__pe { position: relative; border-top: 2.5px solid var(--tinta); padding: 12px 20px 16px; display: grid; gap: 12px; background: #fff; }
+.gav__total { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gav__total p { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.gav__total span { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+.gav__total b { font-size: 26px; font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+.gav__limpar { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; background: none; border: 0; font: 700 14px var(--fonte-texto); color: var(--texto-suave); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; border-radius: 8px; }
+.gav__limpar:hover { color: var(--cereja); }
+.gav__vermsg { display: flex; justify-content: center; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin-top: -4px; background: none; border: 0; border-radius: 12px; padding: 0 12px; font: 700 14px var(--fonte-texto); color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.gav__vermsg svg { width: 16px; height: 16px; }
+.gav__enviar { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 56px; border: 2.5px solid var(--tinta); border-radius: 999px; background: var(--cereja); color: #fff; font: 800 17px var(--fonte-texto); letter-spacing: -.02em; text-decoration: none; box-shadow: 0 4px 0 var(--tinta); transition: transform var(--dur-r), box-shadow var(--dur-r); }
+.gav__enviar:hover { background: var(--cereja-forte); transform: translateY(-1px); box-shadow: 0 5px 0 var(--tinta); }
+.gav__enviar:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--tinta); }
+.gav__enviar svg { width: 24px; height: 24px; }
+
+/* Prévia da mensagem: comanda */
+.comanda { position: relative; margin: 0; max-height: min(300px, 34vh); overflow-y: auto; background: #fff; border: 2px solid var(--tinta); border-radius: 16px 16px 4px 16px; }
+.comanda__topo { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--tinta); color: var(--creme); }
+.comanda__topo img { width: 32px; height: 32px; border-radius: 50%; }
+.comanda__topo p { margin: 0; display: grid; font-size: 12px; line-height: 1.3; color: var(--rosa); }
+.comanda__topo p b { font-size: 15px; color: #fff; letter-spacing: -.01em; }
+.comanda__corpo { padding: 16px; display: grid; gap: 12px; font-size: 15px; line-height: 1.4; }
+.comanda__corpo > p { margin: 0; }
+.comanda__lista { list-style: none; margin: 0; padding: 12px 0; border-top: 2px dashed var(--linha); border-bottom: 2px dashed var(--linha); display: grid; gap: 8px; }
+.comanda__lista li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline; font-weight: 700; }
+.comanda__lista li b { color: var(--cereja); font-weight: 800; }
+.comanda__total { display: flex; justify-content: space-between; font-weight: 800; }
+.comanda__nota { font-size: 12px; color: var(--texto-suave); }
+
+/* Confirmação de limpeza */
+.gav__confirma { display: grid; gap: 16px; padding: 24px; border: 2.5px solid var(--tinta); border-radius: 24px; background: var(--creme); box-shadow: 0 6px 0 var(--tinta); }
+.gav__confirma-cab { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; }
+.gav__confirma-ico { width: 48px; height: 48px; border-radius: 50%; background: var(--erro-fundo); color: var(--cereja); border: 2px solid var(--cereja); display: grid; place-items: center; }
+.gav__confirma-ico svg { width: 22px; height: 22px; }
+.gav__confirma p { margin: 0; font-weight: 800; font-size: 20px; letter-spacing: -.035em; line-height: 1.15; }
+.gav__confirma small { display: block; margin-top: 4px; font-weight: 500; font-size: 14px; letter-spacing: 0; line-height: 1.4; color: var(--texto-suave); }
+.gav__confirma div.botoes-conf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gav__confirma button { min-height: 52px; border-radius: 999px; border: 2.5px solid var(--tinta); font: 800 16px var(--fonte-texto); cursor: pointer; }
+.gav__confirma .nao { background: #fff; color: var(--tinta); }
+.gav__confirma .sim { background: var(--cereja); color: #fff; box-shadow: 0 4px 0 var(--tinta); }
+
+@media (max-width: 40rem) {
+  .aviso-carrinho { left: 16px; right: 16px; top: auto; bottom: 96px; width: auto; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; }
+  .aviso-carrinho__foto { width: 56px; height: 56px; }
+  .gav { width: 100%; border-left: 0; }
+  .gav__topo { padding: 12px 16px 12px 20px; }
+  .gav__topo h2 { font-size: 24px; gap: 8px; }
+  .gav__nota { padding: 8px 20px; font-size: 12.5px; }
+  .gav__vazio { padding-top: 24px; }
+  .gav__sug { grid-template-columns: 48px minmax(0, 1fr) 44px; gap: 12px; min-height: 56px; }
+  .gav__sug-foto { width: 48px; height: 48px; }
+  .gav__corpo { padding: 12px 16px 16px; }
+  .gav__lista { gap: 8px; }
+  .gav__item { grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; padding: 8px; border-radius: 14px; }
+  .gav__foto { width: 64px; height: 64px; }
+  .gav__info strong { font-size: 16px; }
+  .gav__pe { padding: 8px 16px 12px; gap: 8px; }
+  .gav__total b { font-size: 22px; }
+  .gav__enviar { min-height: 52px; font-size: 16px; }
+  .gav__vetor { width: 56px; height: 56px; }
+}
+/* Aviso de item adicionado em telas estreitas: foto | texto; ação em linha própria; rótulo discreto */
+.aviso-carrinho small { text-transform: none; letter-spacing: 0; font-size: 13px; }
+@media (max-width: 26.9rem) {
+  .aviso-carrinho { grid-template-columns: 56px minmax(0, 1fr); row-gap: 12px; }
+  .aviso-carrinho__ver { grid-column: 1 / -1; justify-content: center; }
+}

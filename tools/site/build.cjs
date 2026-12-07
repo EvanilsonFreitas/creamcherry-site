@@ -22,14 +22,18 @@ const escrever = (rel, conteudo) => {
 // CSS: concatena _src/css em ordem alfabética.
 const css = fs.readdirSync(path.join(SRC, 'css')).filter(f => f.endsWith('.css')).sort()
   .map(f => fs.readFileSync(path.join(SRC, 'css', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
-escrever('css/site.css', '/* Gerado por tools/site/build.cjs a partir de _src/css. Não edite. */\n' + css);
+// Minificação conservadora (V2.2.0, o CSS dobrou com as camadas novas e bloqueia a renderização): tira comentários e
+// espaços em volta de { } ; e quebras de linha. Não mexe em seletores (o espaço antes de ":" é um combinador) nem em calc().
+const minificar = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').trim();
+escrever('css/site.css', '/* Gerado por tools/site/build.cjs a partir de _src/css. Não edite. */\n' + minificar(css) + '\n');
 
-const modulos = ['inicio', 'cardapio', 'sabores', 'sobre', 'atacado', 'franquias', 'onde-pedir', 'suporte', 'privacidade', 'nao-encontrada'];
+// A frente de franquias saiu do site na V2.2.0 (o endereço antigo cai na página 404; a API não mudou).
+const modulos = ['inicio', 'cardapio', 'sabores', 'sobre', 'atacado', 'onde-pedir', 'suporte', 'privacidade', 'nao-encontrada'];
 // 1) Monta o conteúdo de todas as páginas.
 const montadas = modulos.flatMap(nome => {
   const fabrica = require(path.join(SRC, 'paginas', nome + '.cjs'));
   // O caminho do arquivo define o prefixo relativo; a 404 usa caminhos absolutos (é servida em qualquer URL).
-  const profundidade = { sabores: 2, cardapio: 1, sobre: 1, atacado: 1, franquias: 1, 'onde-pedir': 1, suporte: 1, privacidade: 1, inicio: 0 }[nome];
+  const profundidade = { sabores: 2, cardapio: 1, sobre: 1, atacado: 1, 'onde-pedir': 1, suporte: 1, privacidade: 1, inicio: 0 }[nome];
   const ctx = { r: nome === 'nao-encontrada' ? '/' : '../'.repeat(profundidade) };
   return [].concat(fabrica(ctx)).map(pg => ({ ctx, pg }));
 });
@@ -37,9 +41,12 @@ const montadas = modulos.flatMap(nome => {
 // 2) Índice da busca global, a partir desse conteúdo.
 const indice = JSON.stringify(construirIndice({
   paginas: montadas.map(m => m.pg), catalogo: L.CATALOGO, config: L.CONFIG,
-  canais: L.canaisDePedido(), mapa: L.mapaUrl(), whatsapp: L.wa('Olá, CreamCherry!'),
+  canais: L.canaisDePedido(), mapa: L.mapaUrl(), whatsapp: L.wa('Olá, CreamCherry!'), loja: L.LOJA.D,
 })) + '\n';
 escrever('js/busca-indice.json', indice);
+
+// Loja (cardápio por produtos e carrinho): dados, modelos e lógica para o navegador.
+escrever('js/loja-dados.js', L.LOJA.dadosJs());
 
 // Versão para invalidar cache, derivada do conteúdo de CSS, JS e do índice.
 const hash = crypto.createHash('sha1').update(css).update(indice);
@@ -53,6 +60,9 @@ for (const { ctx, pg } of montadas) {
   escrever(pg.arquivo, L.documento(ctx, pg));
   geradas.push(pg);
 }
+
+// Páginas que saíram do site.
+for (const antiga of ['pages/franquias.html']) if (fs.existsSync(path.join(ROOT, antiga))) fs.unlinkSync(path.join(ROOT, antiga));
 
 // Remove fichas de sabores que saíram do catálogo.
 const dirSabores = path.join(ROOT, 'pages/sabores');

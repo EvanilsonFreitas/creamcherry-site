@@ -3,7 +3,7 @@
 // configuração e o próprio HTML de cada página. Não há serviço externo nem lista mantida à mão.
 // Campos: g grupo · t título · d descrição · u destino · k palavras-chave · x texto · e abre fora do site
 
-const GRUPOS = ['Sabores', 'Categorias e linhas', 'Onde comprar', 'Atacado e franquias', 'Perguntas frequentes', 'Atendimento', 'Páginas'];
+const GRUPOS = ['Produtos', 'Sabores', 'Categorias e linhas', 'Onde comprar', 'Atacado', 'Perguntas frequentes', 'Atendimento', 'Páginas'];
 
 const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
 const texto = html => String(html)
@@ -25,6 +25,8 @@ const encurtar = (t, n = 140) => (t.length <= n ? t : t.slice(0, t.lastIndexOf('
 const semCatalogo = html => String(html)
   .replace(/<form\b[\s\S]*?<\/form>/gi, ' ')
   .replace(/<ul\b[^>]*data-grade[^>]*>[\s\S]*?<\/ul>/gi, ' ')
+  // V2.2.0: grades de produtos e de sabores do cardápio, carrossel de sabores populares e formas da Home
+  .replace(/<ul\b[^>]*class="(?:pgrid|sgrid|car__faixa)"[\s\S]*?<\/ul>/gi, ' ')
   .replace(/<(section|div)\b[^>]*data-vitrine\b[\s\S]*?<\/\1>/gi, ' ');
 
 // Sinônimos e termos que as pessoas usam, por página.
@@ -33,15 +35,14 @@ const PAGINAS = {
   'pages/cardapio.html': { nome: 'Cardápio', grupo: 'Categorias e linhas', k: 'menu sabores sorvetes gelattos açaí produtos' },
   'pages/onde-pedir.html': { nome: 'Onde pedir', grupo: 'Onde comprar', k: 'comprar pedido pedir delivery entrega keeta 99food whatsapp aplicativo canais loja' },
   'pages/sobre.html': { nome: 'Sobre a CreamCherry', grupo: 'Páginas', k: 'quem somos marca empresa história identidade logotipo institucional' },
-  'pages/atacado.html': { nome: 'Atacado e encomendas', grupo: 'Atacado e franquias', k: 'atacado revenda encomenda orçamento restaurante buffet evento festa empresa quantidade' },
-  'pages/franquias.html': { nome: 'Franquias e parcerias', grupo: 'Atacado e franquias', k: 'franquia franqueado parceria parceiro negócio investir abrir loja' },
+  'pages/atacado.html': { nome: 'Atacado e encomendas', grupo: 'Atacado', k: 'atacado revenda encomenda orçamento restaurante buffet evento festa empresa quantidade' },
   'pages/suporte.html': { nome: 'Central de ajuda', grupo: 'Atendimento', k: 'ajuda suporte dúvidas perguntas frequentes faq atendimento contato reclamação problema' },
   'pages/privacidade.html': { nome: 'Privacidade', grupo: 'Páginas', k: 'privacidade dados pessoais lgpd cookies política' },
 };
 // Seções (com título e âncora) das páginas abaixo viram entradas próprias, com link direto.
-const COM_SECOES = new Set(['pages/onde-pedir.html', 'pages/sobre.html', 'pages/atacado.html', 'pages/franquias.html', 'pages/suporte.html', 'pages/privacidade.html']);
+const COM_SECOES = new Set(['pages/onde-pedir.html', 'pages/sobre.html', 'pages/atacado.html', 'pages/suporte.html', 'pages/privacidade.html']);
 
-function construirIndice({ paginas, catalogo, config, canais, mapa, whatsapp }) {
+function construirIndice({ paginas, catalogo, config, canais, mapa, whatsapp, loja }) {
   const itens = [];
   const add = item => itens.push(Object.fromEntries(Object.entries(item).filter(([, v]) => v)));
   const { PRODUTOS, CATEGORIAS, LINHAS, PERFIS } = catalogo;
@@ -56,9 +57,10 @@ function construirIndice({ paginas, catalogo, config, canais, mapa, whatsapp }) 
   }
 
   const nomes = filtro => visiveis.filter(filtro).map(p => p.nome).join(', ');
-  const DESCRICAO_CATEGORIA = { sorvetes: 'Sorvetes e gelattos do cardápio.', acai: 'O açaí do cardápio.', complementos: 'Casquinhas, coberturas e acompanhamentos: consulte a equipe.' };
-  const CHAVES_CATEGORIA = { sorvetes: 'sorvete categoria produtos', acai: 'açai categoria produtos tigela copo', complementos: 'complemento acompanhamento casquinha cobertura categoria produtos' };
-  for (const c of CATEGORIAS) add({ g: 'Categorias e linhas', t: c.nome, d: DESCRICAO_CATEGORIA[c.id], u: `pages/cardapio.html?cat=${c.id}`, k: CHAVES_CATEGORIA[c.id], x: nomes(p => p.categoria === c.id) });
+  // V2.2.0: produtos do cardápio (cada um com endereço próprio) e as categorias de produto.
+  for (const p of loja.prods) add({ g: 'Produtos', t: p.nome, d: p.desc, u: `pages/cardapio.html?produto=${p.id}`, k: [p.termos, nomeDe(loja.cats, p.cat), 'produto montar pedido cotação'].join(' ') });
+  const CHAVES_CATEGORIA = { sorvetes: 'sorvete categoria produtos copo casquinha pote', milkshakes: 'milkshake shake categoria produtos novidade', acai: 'açai categoria produtos copo', sobremesas: 'sobremesa categoria produtos waffle' };
+  for (const c of loja.cats) add({ g: 'Categorias e linhas', t: c.nome, d: `Produtos da categoria ${c.nome} no cardápio.`, u: `pages/cardapio.html?cat=${c.id}`, k: CHAVES_CATEGORIA[c.id] || 'categoria produtos', x: loja.prods.filter(p => p.cat === c.id).map(p => p.nome).join(', ') });
   for (const l of LINHAS) add({ g: 'Categorias e linhas', t: `Linha ${l.nome}`, d: l.resumo, u: `pages/cardapio.html?linha=${l.id}`, k: `${l.singular} linha de produtos${l.id === 'gelattos' ? ' gelato' : ''}`, x: nomes(p => p.linha === l.id) });
   for (const f of PERFIS) add({ g: 'Categorias e linhas', t: `Sabores: ${f.nome}`, d: f.frase, u: `pages/cardapio.html?perfil=${f.id}`, k: 'humor perfil vontade', x: nomes(p => p.perfis.includes(f.id)) });
 

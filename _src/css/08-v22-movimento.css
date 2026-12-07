@@ -1,0 +1,207 @@
+/* ───────── CreamCherry · Sistema de movimento V2.2.0 ─────────
+   Tokens únicos para todo o site. Só transform, opacity e clip-path (sem recálculo de layout).
+   Rolagem: animações ligadas à rolagem (animation-timeline: view()) com @supports; sem suporte, o
+   conteúdo aparece no estado final. prefers-reduced-motion: tudo fica estático. Sem JavaScript: idem. */
+:root {
+  --m-imediato: 140ms;   /* feedback de toque/clique */
+  --m-micro: 220ms;      /* hover e microinterações */
+  --m-comp: 320ms;       /* transições de componentes */
+  --m-painel: 340ms;     /* gaveta, sobreposição */
+  --m-revela: 560ms;     /* entradas de seção (carregamento) */
+  --m-passo: 60ms;       /* intervalo entre elementos em sequência */
+  --m-saida: cubic-bezier(.2, .7, .2, 1);    /* desacelera: entradas */
+  --m-entrada: cubic-bezier(.5, 0, .75, 0);  /* acelera: saídas */
+  --m-padrao: cubic-bezier(.4, 0, .2, 1);    /* mudanças de estado */
+  --m-suave: cubic-bezier(.34, 1.28, .64, 1); /* leve ultrapassagem, só em elementos pequenos */
+}
+
+/* Estados interativos (cor e sombra valem também com movimento reduzido) */
+.pilula, .seta-red, .mais, .canal, .gav__enviar, .aviso-carrinho__ver, .gav__fecha, .gav__limpar, .gav__vermsg, .passo button, .gav__rem, .gav__sug button, .cabecalho__busca, .cabecalho__carrinho, .chegar, .segmentos li, .faq summary {
+  transition: background-color var(--m-micro) var(--m-padrao), color var(--m-micro) var(--m-padrao), border-color var(--m-micro) var(--m-padrao), box-shadow var(--m-micro) var(--m-padrao), transform var(--m-micro) var(--m-saida);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── Microinterações ── */
+  .pilula:hover, .canal:hover { transform: translateY(-2px); }
+  .pilula:active, .canal:active, .gav__enviar:active { transform: translateY(2px); transition-duration: var(--m-imediato); }
+  .canal:hover { box-shadow: 0 calc(8 * var(--r)) 0 #250909; }
+  .seta-red:hover { transform: scale(1.06); }
+  .seta-red:active, .mais:active, .gav__fecha:active, .passo button:active, .gav__sug button:active { transform: scale(.9); transition-duration: var(--m-imediato); }
+  .cabecalho__carrinho:hover svg, .cabecalho__busca:hover svg { transform: translateY(-1px); }
+  .cabecalho__carrinho svg, .cabecalho__busca svg { transition: transform var(--m-micro) var(--m-saida); }
+  .chegar:hover svg { transform: translateY(-3px); }
+  .chegar svg { transition: transform var(--m-micro) var(--m-suave); }
+  .btn .icone, .canal svg { transition: transform var(--m-micro) var(--m-saida); }
+  .btn:hover .icone, .canal:hover svg { transform: translateX(4px); }
+
+  /* Contador e botões "+": pulso a cada mudança (classes alternadas reiniciam a animação) */
+  .cabecalho__contador.pulsa-a { animation: pulso-a var(--m-comp) var(--m-suave); }
+  .cabecalho__contador.pulsa-b { animation: pulso-b var(--m-comp) var(--m-suave); }
+  .mais.pulsa-a { animation: pulso-a var(--m-comp) var(--m-suave); }
+  .mais.pulsa-b { animation: pulso-b var(--m-comp) var(--m-suave); }
+  .passo output.pulsa-a { animation: numero-a var(--m-comp) var(--m-saida); }
+  .passo output.pulsa-b { animation: numero-b var(--m-comp) var(--m-saida); }
+  @keyframes pulso-a { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+  @keyframes pulso-b { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+  @keyframes numero-a { from { transform: translateY(-40%); opacity: .2; } }
+  @keyframes numero-b { from { transform: translateY(40%); opacity: .2; } }
+
+  /* ── Hero (carregamento: impacto imediato, < 700 ms) ── */
+  .heroi__titulo--v22 span { display: block; animation: titulo-sobe var(--m-revela) var(--m-saida) backwards; }
+  .heroi__titulo--v22 span:nth-child(2) { animation-delay: calc(var(--m-passo) * 1.5); }
+  .heroi__titulo--v22 span:nth-child(3) { animation-delay: calc(var(--m-passo) * 3); }
+  @keyframes titulo-sobe { from { transform: translateY(.32em); } }
+  .heroi__copo { transition: transform var(--m-comp) var(--m-saida); }
+  .heroi__vitrine:hover .heroi__copo--esquerda { transform: translateY(-3%) rotate(-3deg); }
+  .heroi__vitrine:hover .heroi__copo--centro { transform: translateY(-4%); }
+  .heroi__vitrine:hover .heroi__copo--direita { transform: translateY(-3%) rotate(3deg); }
+  .heroi__vitrine { transition: transform var(--m-comp) var(--m-saida), box-shadow var(--m-comp) var(--m-saida); }
+  /* Foto única: a composição se move como um todo (entrada, hover e profundidade na rolagem) */
+  .heroi__foto { animation: foto-entra 760ms var(--m-saida) 80ms backwards; transition: scale 600ms var(--m-saida); }
+  @keyframes foto-entra { from { transform: scale(1.08); } }
+  .heroi__vitrine:hover .heroi__foto { scale: 1.045; }
+  .heroi__vitrine:hover { transform: translateY(-4px); }
+  .heroi__placa .btn .icone { transition: transform var(--m-micro) var(--m-saida); }
+  .heroi__placa .btn:hover .icone { transform: translateX(4px); }
+
+  /* ── Carrosséis e cards ── */
+  .car__faixa { transition: transform 420ms var(--m-saida); }
+  .sabor__card img { transition: transform var(--m-comp) var(--m-saida); }
+  .sabor:hover .sabor__card img { transform: translateY(-4%) scale(1.06) rotate(-3deg); }
+  .forma img { transition: transform var(--m-comp) var(--m-saida); }
+  .forma .giro, .forma--estrela .forma__fundo, .forma--selo .forma__fundo { transform-box: fill-box; transform-origin: center; transition: transform 700ms var(--m-saida); }
+  .forma--roxo .giro { transform-origin: 14% 98%; }
+  .forma--roxo:hover .giro { transform: rotate(14deg); }
+  .forma--roxo:hover img { transform: translateY(-5%) rotate(-4deg); }
+  .forma--estrela:hover .forma__fundo { transform: rotate(16deg) scale(1.04); }
+  .forma--estrela:hover img { transform: translateY(-6%) scale(1.05); }
+  .forma--grade { transition: background-position 700ms var(--m-saida), transform var(--m-comp) var(--m-saida); }
+  .forma--grade:hover { background-position: calc(14 * var(--r) + 19 * var(--r)) calc(12 * var(--r) + 19 * var(--r)); }
+  .forma--grade:hover img { transform: translateY(-6%) rotate(3deg); }
+  .forma--circulo:hover .giro { transform: rotate(-60deg); }
+  .forma--circulo:hover img { transform: translateY(-5%) scale(1.04); }
+  .forma--selo:hover .forma__fundo { transform: rotate(-24deg); }
+  .letreiro__potes img { transition: transform var(--m-comp) var(--m-suave); }
+  .letreiro__potes img:hover { transform: translateY(-10%) rotate(-3deg); }
+  .segmentos svg { transition: transform var(--m-micro) var(--m-suave); }
+  .segmentos li:hover { background: rgba(255, 248, 240, .08); }
+  .segmentos li:hover svg { transform: translateY(-4px) scale(1.08); }
+
+  /* Perguntas: abertura suave onde o navegador permite (::details-content) */
+  .faq details { interpolate-size: allow-keywords; }
+  .faq details::details-content { height: 0; overflow: clip; transition: height var(--m-comp) var(--m-padrao), content-visibility var(--m-comp) allow-discrete; }
+  .faq details[open]::details-content { height: auto; }
+  .faq summary svg, .faq summary::after { transition: transform var(--m-comp) var(--m-saida); }
+
+  /* ── Carrinho ── */
+  .gav-fundo { transition: opacity var(--m-painel) var(--m-padrao), visibility 0s linear var(--m-painel); }
+  .gav-fundo.aberta { transition: opacity var(--m-painel) var(--m-padrao), visibility 0s; }
+  .gav:not(.gav--estatica) { transition: transform var(--m-painel) var(--m-saida), visibility 0s linear var(--m-painel); }
+  .gav.aberta { transition: transform var(--m-painel) var(--m-saida), visibility 0s; }
+  .gav:not(.aberta):not(.gav--estatica) { transform: translateX(104%); }
+  .aviso-carrinho:not(.aviso-carrinho--estatico) { transition: transform var(--m-comp) var(--m-saida), opacity var(--m-comp) var(--m-padrao), visibility 0s linear var(--m-comp); }
+  .aviso-carrinho.aviso--visivel { transition: transform var(--m-comp) var(--m-saida), opacity var(--m-comp) var(--m-padrao), visibility 0s; }
+  .aviso-carrinho:not(.aviso--visivel):not(.aviso-carrinho--estatico) { transform: translateY(-16px) scale(.98); }
+  .gav__item { animation: entra-item var(--m-comp) var(--m-saida) backwards; }
+  .gav__desfazer, .gav__confirma { animation: entra-cartao var(--m-comp) var(--m-saida) backwards; }
+  .gav__vazio > * { animation: entra-item var(--m-revela) var(--m-saida) backwards; }
+  .gav__vazio > :nth-child(2) { animation-delay: var(--m-passo); }
+  .gav__vazio > :nth-child(3) { animation-delay: calc(var(--m-passo) * 2); }
+  .gav__vazio > :nth-child(4) { animation-delay: calc(var(--m-passo) * 3); }
+  .gav__vazio > :nth-child(5) { animation-delay: calc(var(--m-passo) * 4); }
+  .comanda { animation: abre-comanda var(--m-comp) var(--m-saida); transform-origin: bottom; }
+  @keyframes entra-item { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes entra-cartao { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+  @keyframes abre-comanda { from { opacity: 0; clip-path: inset(100% 0 0 0 round 16px); } }
+  @keyframes roda { from { transform: rotate(-200deg); } }
+}
+
+/* Estado fechado (vale também com movimento reduzido: troca imediata) */
+.gav-fundo:not(.aberta) { opacity: 0; visibility: hidden; pointer-events: none; }
+.gav:not(.aberta):not(.gav--estatica) { visibility: hidden; }
+.aviso-carrinho:not(.aviso--visivel):not(.aviso-carrinho--estatico) { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* ── Revelações ligadas à rolagem (Chrome/Edge 115+; demais navegadores mostram o estado final) ── */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .canal, .forma, .letreiro__potes img, .sabor { animation-composition: add; }
+
+    /* Raios da Hero giram levemente enquanto a Hero sai da tela */
+    .heroi__fundo .raio, .heroi__fundo .calda-raio { transform-box: view-box; animation: raios linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .heroi__fundo--largo .raio, .heroi__fundo--largo .calda-raio { transform-origin: 1080px 330px; }
+    .heroi__fundo--alto .raio, .heroi__fundo--alto .calda-raio { transform-origin: 200px 400px; }
+    @keyframes raios { to { transform: rotate(7deg); } }
+    .heroi__foto { animation: foto-entra 760ms var(--m-saida) 80ms backwards, foto-profunda linear both; animation-timeline: auto, view(); animation-range: normal, exit 0% exit 100%; }
+    @keyframes foto-profunda { to { translate: 0 6%; } }
+
+    /* Cabeçalhos de seção: título revelado da esquerda, fio cresce, ícone assenta */
+    .cab__titulo { animation: revela-esq linear both; animation-timeline: view(); animation-range: entry 20% cover 32%; }
+    .cab__fio { transform-origin: left; animation: cresce-x linear both; animation-timeline: view(); animation-range: entry 30% cover 36%; }
+    .cab__icone { animation: assenta-icone linear both; animation-timeline: view(); animation-range: entry 10% cover 28%; }
+    @keyframes revela-esq { from { clip-path: inset(0 100% 0 0); transform: translateX(-12px); } to { clip-path: inset(0 -2% 0 0); transform: none; } }
+    @keyframes cresce-x { from { transform: scaleX(0); } }
+    @keyframes assenta-icone { from { transform: scale(.4) rotate(-18deg); opacity: 0; } }
+
+    /* Sabores populares: cards sobem em sequência */
+    .sabor { animation: sobe linear both; animation-timeline: view(); animation-range: entry calc(4% + var(--k, 0) * 5%) cover calc(22% + var(--k, 0) * 5%); }
+    @keyframes sobe { from { opacity: 0; transform: translateY(48px); } }
+
+    /* Sorvete para cada momento: título em duas linhas, corações, casquinha, doce em profundidade e gotas em camadas */
+    .momento__titulo span { animation: desliza-linha linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .momento__titulo span + span { animation-range: entry 6% cover 36%; }
+    @keyframes desliza-linha { from { opacity: 0; transform: translateX(-48px); } }
+    .momento__coracoes { animation: coracoes linear both; animation-timeline: view(); animation-range: entry 10% cover 42%; }
+    @keyframes coracoes { from { opacity: 0; transform: scale(.6) rotate(-14deg); } 70% { transform: scale(1.06) rotate(3deg); } }
+    .momento__cone { animation: cone-desce linear both; animation-timeline: view(); animation-range: entry 0% cover 36%; }
+    @keyframes cone-desce { from { opacity: 0; transform: translateY(-48px) rotate(8deg); } }
+    .momento__doce { animation: doce-profundo linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; transform-origin: bottom center; }
+    @keyframes doce-profundo { from { opacity: .2; transform: translateY(64px) scale(.92); } }
+    .gotas__camada { animation: gota linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    .gotas__camada--1 { --dy: -120px; } .gotas__camada--2 { --dy: -84px; } .gotas__camada--3 { --dy: -52px; } .gotas__camada--4 { --dy: -28px; }
+    @keyframes gota { from { transform: translateY(var(--dy)); opacity: 0; } 40% { opacity: 1; } }
+
+    /* Faixa institucional: colunas em sequência, selo carimba, elipse é desenhada */
+    .prova__col { animation: sobe-leve linear both; animation-timeline: view(); animation-range: entry calc(10% + var(--k, 0) * 12%) cover calc(30% + var(--k, 0) * 6%); }
+    @keyframes sobe-leve { from { opacity: 0; transform: translateY(20px); } }
+    .prova__selo { animation: carimbo linear both; animation-timeline: view(); animation-range: entry 30% cover 40%; }
+    @keyframes carimbo { from { transform: scale(1.5) rotate(-12deg); opacity: 0; } 70% { transform: scale(.94) rotate(2deg); opacity: 1; } }
+    .prova__elipse path:first-child { stroke-dasharray: 420; animation: desenha linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }
+    @keyframes desenha { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+
+    /* Faixa amarela: picolé desliza da borda, texto e canais em sequência */
+    .amarelo__foto { animation: picole linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    @keyframes picole { from { transform: translateX(-8%) rotate(-3deg); } }
+    .amarelo__texto > * { animation: sobe-leve linear both; animation-timeline: view(); animation-range: entry 10% cover 36%; }
+    .amarelo__texto > :nth-child(2) { animation-range: entry 16% cover 40%; }
+    .amarelo__texto > :nth-child(3) { animation-range: entry 22% cover 44%; }
+    .canal { animation: sobe-leve linear both; animation-timeline: view(); animation-range: entry calc(14% + var(--k, 0) * 8%) cover calc(36% + var(--k, 0) * 4%); }
+
+    /* Produtos favoritos: cada forma entra com escala própria */
+    .forma { animation: forma-entra linear both; animation-timeline: view(); animation-range: entry calc(5% + var(--k, 0) * 4%) cover calc(28% + var(--k, 0) * 3%); }
+    @keyframes forma-entra { from { opacity: 0; transform: translateY(40px) scale(.86); } }
+
+    /* Fazemos sorvetes: a moldura é revelada (a foto não se move), texto em sequência, bola e gotas em profundidade */
+    .fazemos__foto { animation: revela-foto linear both; animation-timeline: view(); animation-range: entry 5% cover 38%; }
+    @keyframes revela-foto { from { clip-path: inset(100% 0 0 0 round 24px); } to { clip-path: inset(0 0 0 0 round 0); } }
+    .fazemos__titulo { animation: sobe-leve linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; }
+    .fazemos__lead { animation: sobe-leve linear both; animation-timeline: view(); animation-range: entry 16% cover 40%; }
+    .fazemos__acoes { animation: sobe-leve linear both; animation-timeline: view(); animation-range: entry 22% cover 44%; }
+    .fazemos__bola { animation: bola-flutua linear both; animation-timeline: view(); animation-range: cover 0% cover 60%; }
+    @keyframes bola-flutua { from { transform: translateY(36px) rotate(-10deg); } }
+
+    /* Banner: abertura das laterais e leve profundidade, sem cortar o rosto */
+    .faixa-foto { animation: abre-banner linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    @keyframes abre-banner { from { clip-path: inset(0 7% round 40px); } to { clip-path: inset(0 0 round 0); } }
+    .faixa-foto__foto { animation: banner-profundo linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    @keyframes banner-profundo { from { transform: scale(1.08) translateY(-2%); } to { transform: scale(1.02) translateY(2%); } }
+
+    /* Letreiro e potes: letras sobem em sequência, potes entram depois mantendo o zigue-zague */
+    .letreiro__texto span { display: inline-block; animation: letra linear both; animation-timeline: view(); animation-range: entry calc(5% + var(--k, 0) * 3%) cover calc(25% + var(--k, 0) * 2%); }
+    @keyframes letra { from { opacity: 0; transform: translateY(55%); } }
+    .letreiro__potes img { animation: pote linear both; animation-timeline: view(); animation-range: entry calc(30% + var(--k, 0) * 5%) cover calc(42% + var(--k, 0) * 3%); }
+    @keyframes pote { from { opacity: 0; transform: translateY(72px); } }
+
+    /* Atacado: segmentos em sequência */
+    .segmentos li { animation: sobe-leve linear both; animation-timeline: view(); animation-range: entry calc(var(--k, 0) * 12%) entry 100%; }
+  }
+}

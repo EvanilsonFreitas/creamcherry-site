@@ -25,7 +25,6 @@ module.exports = ctx => {
     { id: 'empresas', nome: 'Empresas e eventos', itens: [
       { id: 'atacado', p: 'Como funciona o atacado?', r: `<p>Preencha a solicitação em ${a('pages/atacado.html', 'Atacado e encomendas')}. A equipe retorna com as condições para o seu caso. O envio não confirma o pedido.</p>` },
       { id: 'eventos', p: 'Posso encomendar para uma festa ou evento?', r: `<p>Envie a solicitação escolhendo o perfil “Eventos e Festas”, com data, endereço e sabores. A equipe confirma se é possível atender.</p>` },
-      { id: 'parcerias', p: 'Como falo sobre franquia ou parceria?', r: `<p>Registre o interesse em ${a('pages/franquias.html', 'Franquias e parcerias')}.</p>` },
     ] },
     { id: 'marca', nome: 'A CreamCherry', itens: [
       { id: 'endereco', p: 'Onde fica a CreamCherry?', r: `<p>${e.rua}, ${e.bairro}, ${e.cidade} · ${e.uf}, CEP ${e.cep}. Confirme o atendimento presencial antes de se deslocar.</p>` },
@@ -69,7 +68,7 @@ module.exports = ctx => {
       ${F.semScript('Olá, CreamCherry! Preciso de ajuda.')}
       <form class="form" data-form="contato" novalidate>
         <div class="form__linha">${F.campo({ id: 'formName', rotulo: 'Nome', erro: 'Informe seu nome.', attrs: 'autocomplete="name" maxlength="100"' })}${F.campo({ id: 'formEmail', rotulo: 'E-mail', tipo: 'email', erro: 'Informe um e-mail válido.', attrs: 'autocomplete="email" maxlength="120" data-valida="email"' })}</div>
-        ${F.campo({ id: 'formSubject', rotulo: 'Assunto', tipo: 'select', erro: 'Selecione um assunto.', opcoes: [['', 'Selecione um assunto'], ...['Pedido / Delivery', 'Reembolso / Devolução', 'Evento / Encomenda', 'Franquias', 'Outro'].map(x => [x, x])] })}
+        ${F.campo({ id: 'formSubject', rotulo: 'Assunto', tipo: 'select', erro: 'Selecione um assunto.', opcoes: [['', 'Selecione um assunto'], ...['Pedido / Delivery', 'Reembolso / Devolução', 'Evento / Encomenda', 'Outro'].map(x => [x, x])] })}
         ${F.campo({ id: 'formMessage', rotulo: 'Mensagem', tipo: 'textarea', erro: 'Escreva a sua mensagem.', attrs: 'maxlength="1500"' })}
         ${F.armadilha('contato-site')}
         <div class="form-status" data-status role="status" aria-live="polite"></div>
@@ -94,7 +93,7 @@ module.exports = ctx => {
   return {
     arquivo: 'pages/suporte.html', nav: 'suporte', classe: 'pg-ajuda', scripts: ['forms.js', 'ajuda.js'],
     titulo: 'Central de ajuda e atendimento | CreamCherry',
-    descricao: 'Perguntas frequentes sobre pedidos, sabores, ingredientes, atacado e parcerias, e os canais de atendimento da CreamCherry.',
+    descricao: 'Perguntas frequentes sobre pedidos, sabores, ingredientes e atacado, e os canais de atendimento da CreamCherry.',
     jsonld: [L.trilhaJsonLd(trilha), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: GRUPOS.flatMap(g => g.itens).map(q => ({ '@type': 'Question', name: q.p, acceptedAnswer: { '@type': 'Answer', text: q.r.replace(/<span class="so-leitor">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+([.,])/g, '$1').replace(/\s+/g, ' ').trim() } })) }],
     conteudo: L.trilha(ctx, trilha) + conteudo,
   };
