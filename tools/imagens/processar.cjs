@@ -73,6 +73,7 @@ for (const [src, [dest, widths, opts]] of Object.entries(FOTOS)) SAIDAS.push([sr
 // o enquadramento dos cards usa as medidas do arquivo original. Nunca ampliadas.
 const V22 = {
   'hero-dois-copos.png': ['images/v22/hero-dois-copos', [433]],
+  'hero-potes.png': ['images/v22/hero-potes', [600, 800, 1000, 1537], { normal: true }],
   'selo-qualidade.png': ['images/v22/selo-qualidade', [95]],
   'picole-amarelo.png': ['images/v22/picole-amarelo', [600, 941]],
   'sobremesa-calda.png': ['images/v22/sobremesa-calda', [400, 597]],
@@ -87,7 +88,8 @@ const V22 = {
   'casquinha-baunilha.webp': ['images/v22/produtos/casquinha-baunilha', [400, 800, 1254]],
   'copo-sorvete-verde.webp': ['images/v22/produtos/copo-sorvete-verde', [400, 800, 1254]],
 };
-for (const [src, [dest, widths]] of Object.entries(V22)) SAIDAS.push(['v22/' + src, dest, widths, { nitida: true }]);
+// Recortes de produto: compressão mais leve (nítida). Fotos de fundo opaco (normal: true): compressão padrão do site.
+for (const [src, [dest, widths, op]] of Object.entries(V22)) SAIDAS.push(['v22/' + src, dest, widths, op && op.normal ? {} : { nitida: true }]);
 for (const nome of ['milkshake-farofa', 'milkshake-biscoito', 'milkshake-caramelo']) SAIDAS.push([`milkshakes/${nome}.png`, `images/milkshakes/${nome}`, [600], { aparar: true, nitida: true }]);
 
 

@@ -212,7 +212,7 @@ teste('hero: título novo, contagem dos sabores do cardápio e botões para o ca
     assert.match(m.ctaDestino, /pages\/cardapio\.html$/, onde);
     assert.ok(m.mesmaLinha, onde + ': o botão da placa caiu para outra linha');
     assert.ok(m.semFaixa, onde + ': a faixa de delivery abaixo da hero foi removida na V2.2.0');
-    assert.match(m.foto, /Dois copos/, onde);
+    assert.match(m.foto, /Dois potes/, onde);
   }
 });
 teste('logotipo: versão oficial por fundo no cabeçalho, no menu, no rodapé e nos metadados', async ({ page }) => {

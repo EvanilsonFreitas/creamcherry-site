@@ -984,6 +984,38 @@
   "avifKB": 20
  },
  {
+  "origem": "v22/hero-potes.png",
+  "arquivo": "images/v22/hero-potes-600",
+  "largura": 600,
+  "altura": 399,
+  "webpKB": 19,
+  "avifKB": 11
+ },
+ {
+  "origem": "v22/hero-potes.png",
+  "arquivo": "images/v22/hero-potes-800",
+  "largura": 800,
+  "altura": 532,
+  "webpKB": 29,
+  "avifKB": 16
+ },
+ {
+  "origem": "v22/hero-potes.png",
+  "arquivo": "images/v22/hero-potes-1000",
+  "largura": 1000,
+  "altura": 666,
+  "webpKB": 40,
+  "avifKB": 21
+ },
+ {
+  "origem": "v22/hero-potes.png",
+  "arquivo": "images/v22/hero-potes-1537",
+  "largura": 1537,
+  "altura": 1023,
+  "webpKB": 70,
+  "avifKB": 36
+ },
+ {
   "origem": "v22/selo-qualidade.png",
   "arquivo": "images/v22/selo-qualidade-95",
   "largura": 95,

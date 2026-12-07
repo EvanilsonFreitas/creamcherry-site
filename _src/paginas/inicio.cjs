@@ -54,7 +54,7 @@ module.exports = ctx => {
     <h1 id="heroi-titulo" class="heroi__titulo heroi__titulo--v22"><span>A felicidade</span> <span>tem muitos</span> <span class="heroi__destaque">sabores.</span></h1>
     <div class="heroi__vitrine">
       <div class="heroi__tela">
-        ${img('images/v22/hero-dois-copos', { classe: 'heroi__foto', alt: 'Dois copos de sorvete com o símbolo da CreamCherry: um amarelo e um rosa, com bolas vermelhas, colher e biscoito wafer', prioridade: true })}
+        ${img('images/v22/hero-potes', { classe: 'heroi__foto', avif: true, sizes: '(min-width: 62rem) 34vw, 82vw', alt: 'Dois potes de sorvete CreamCherry sobre fundo rosa e vermelho: um de açaí, com tampa roxa, e outro deitado, com tampa marrom', prioridade: true })}
       </div>
       <div class="heroi__placa">
         <p><b>${PRODUTOS.length}</b> <span>Sabores no<br> cardápio</span></p>

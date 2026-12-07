@@ -325,8 +325,9 @@
 /* ── Card da Hero com a foto dos dois copos (asset oficial, sem recortes nem distorção) ── */
 .heroi__tela { background: #FFDAEB; }
 /* Mais alto que a foto: mostra a foto inteira apoiada na base (o topo continua no mesmo rosa do fundo). Mais largo: preenche sem cortar os copos. */
-.heroi__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-@container (min-aspect-ratio: 433 / 379) { .heroi__foto { object-fit: cover; object-position: 50% 70%; } }
+/* Foto da Hero (07/12/2026): dois potes sobre fundo rosa e vermelho da própria foto. Preenche a tela do card; o recorte
+   fica centrado nos potes (área real: 16% a 76% da largura e 13% a 74% da altura do arquivo), que nunca são cortados. */
+.heroi__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 44%; }
 @media (min-width: 36rem) and (max-width: 61.999rem) { .heroi__tela { aspect-ratio: 433 / 379; } }
 @media (max-width: 35.999rem) { .heroi__tela { aspect-ratio: 433 / 379; } }
 

@@ -34,14 +34,16 @@ function foto(ctx, base, { alt = '', sizes = '100vw', prioridade = false, imedia
 }
 
 // Imagem simples (V2.2.0): um <img> com srcset em WebP, para os layouts que estilizam o próprio <img>.
-function imagem(ctx, base, { alt = '', classe = '', sizes = '100vw', prioridade = false, attrs = '' } = {}) {
+function imagem(ctx, base, { alt = '', classe = '', sizes = '100vw', prioridade = false, attrs = '', avif = false } = {}) {
   const v = IMAGENS[base];
   if (!v) throw new Error('Imagem ausente no manifesto: ' + base);
   usadas.add(base);
   const maior = v[v.length - 1];
   const srcset = v.length > 1 ? ` srcset="${v.map(x => `${ctx.r}${x.arquivo}.webp ${x.largura}w`).join(', ')}" sizes="${sizes}"` : '';
   const carga = prioridade ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
-  return `<img${classe ? ` class="${classe}"` : ''} src="${ctx.r}${maior.arquivo}.webp"${srcset} width="${maior.largura}" height="${maior.altura}" alt="${esc(alt)}" ${carga}${attrs ? ' ' + attrs : ''}>`;
+  const tag = `<img${classe ? ` class="${classe}"` : ''} src="${ctx.r}${maior.arquivo}.webp"${srcset} width="${maior.largura}" height="${maior.altura}" alt="${esc(alt)}" ${carga}${attrs ? ' ' + attrs : ''}>`;
+  // avif: true (imagem principal da página) também oferece AVIF, mais leve, com o WebP como reserva.
+  return avif ? `<picture><source type="image/avif" srcset="${v.map(x => `${ctx.r}${x.arquivo}.avif ${x.largura}w`).join(', ')}" sizes="${sizes}">${tag}</picture>` : tag;
 }
 
 // Bola de um produto: usa a foto oficial quando existir; senão, a imagem ilustrativa.
