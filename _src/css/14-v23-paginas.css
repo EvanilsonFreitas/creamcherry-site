@@ -22,7 +22,9 @@
 /* ═════════════════════ SOBRE NÓS ═════════════════════ */
 
 /* 1 · Abertura */
-.sb-hero { padding: var(--beira) var(--beira) 0; }
+.sb-hero { padding: var(--beira) 0 0; }
+/* Mesma largura e centralização da hero da Home (token --largura-heroi, em 05-paginas.css). */
+.sb-hero__painel, .at-hero__painel, .aj-hero__painel { width: var(--largura-heroi); margin-inline: auto; }
 .sb-hero__painel { position: relative; min-height: 44rem; padding: 5rem clamp(1.25rem, 4.4vw, 4.5rem) 4rem; background: var(--rosa); border: var(--borda); border-radius: var(--raio-painel); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .sb-hero__painel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(255, 255, 255, .22) 46px 92px); }
@@ -238,7 +240,7 @@
 @keyframes v23-surge { from { opacity: 0; transform: translateY(-.375rem); } }
 
 /* ═════════════════════ ATACADO ═════════════════════ */
-.at-hero { padding: var(--beira) var(--beira) 0; }
+.at-hero { padding: var(--beira) 0 0; }
 .at-hero__painel { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); column-gap: 3rem; padding: 4.5rem clamp(1.25rem, 4.4vw, 4.5rem) 0; background: var(--cereja); color: var(--creme); border: var(--borda); border-radius: var(--raio-painel); }
 .at-hero__painel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at 78% 30%, rgba(255, 196, 204, .28), transparent 42%); }
 .at-hero__texto { position: relative; z-index: 2; align-self: center; padding-bottom: 3rem; }
@@ -453,7 +455,7 @@
 }
 
 /* ═════════════════════ AJUDA ═════════════════════ */
-.aj-hero { padding: var(--beira) var(--beira) 0; }
+.aj-hero { padding: var(--beira) 0 0; }
 .aj-hero__painel { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 2rem; padding: 4.5rem clamp(1.25rem, 4.4vw, 4.5rem) 8rem; background: var(--sabor-pistache); border: var(--borda); border-radius: var(--raio-painel); }
 .aj-hero__painel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: radial-gradient(rgba(42, 18, 21, .14) 1.5px, transparent 1.8px); background-size: 22px 22px; -webkit-mask-image: linear-gradient(110deg, transparent 45%, #000 85%); mask-image: linear-gradient(110deg, transparent 45%, #000 85%); }
 .aj-hero__texto { position: relative; z-index: 2; }
@@ -622,10 +624,11 @@
 
 /* ═════════════════════ HOME · PRODUTOS FAVORITOS (só comportamento) ═════════════════════ */
 .v23-fav .car__janela { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-.v23-fav .car--p2 .car__faixa { translate: var(--arrasto, 0px) 0; transition-duration: 700ms; }
-.v23-fav .car--sem-transicao .car__faixa { transition: none !important; }
-.v23-fav .car--arrastando .car__janela { cursor: grabbing; }
+/* V2.3.2: movimento linear contínuo; a posição vem de js/loja.js a cada quadro (sem transição de CSS). */
+.v23-fav .car--p2.car--continuo .car__faixa { transition: none !important; will-change: transform; }
 .v23-fav .forma img { -webkit-user-drag: none; }
+/* V2.3.2: a área de toque ampliada (::after) fica presa ao próprio botão; no celular ela cobria a faixa e engolia os toques. */
+.car-pausa { position: relative; }
 .cab--p2 .car-pausa svg { width: 40%; height: 40%; }
 .cab--p2 .car-pausa[aria-pressed="true"] { background: var(--rosa); }
 @media (prefers-reduced-motion: reduce) { .v23-fav .car--p2 .car__faixa { transition: none; } }
@@ -816,5 +819,9 @@
   .v23-fav__cel .car-pausa svg { width: 40%; height: 40%; }
   .v23-fav__cel .car-pausa[aria-pressed="true"] { background: var(--rosa); }
 }
-/* V2.3.1: com JavaScript, o deslocamento do carrossel de favoritos vem da posição real das formas (js/loja.js). */
-.v23-fav .car--p2.car--medido .car__faixa { transform: translateX(var(--desloc, 0px)); }
+/* V2.3.2: Sabores populares também aceita arrastar e deslizar; a faixa acompanha o dedo e volta à posição com transição. */
+.car--p1 .car__janela { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.car--p1 .car__faixa { translate: var(--arrasto, 0px) 0; transition-property: transform, translate; }
+.car--p1.car--arrastando .car__faixa { transition: none; }
+.car--p1 .car__janela img { -webkit-user-drag: none; }
+.car--arrastando .car__janela { cursor: grabbing; }

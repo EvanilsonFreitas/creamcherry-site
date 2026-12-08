@@ -18,7 +18,8 @@
 /* Hero de campanha: título dominante, produto dentro de uma vitrine e fundo gráfico.
    A curva contornada é a única do site; os raios são chapados, sem brilho nem degradê.
    Contornos finos: o peso fica no título e na sombra da vitrine. */
-.heroi { --largura-heroi: min(100vw - 2 * var(--beira), var(--largura-painel)); }
+/* Largura oficial das heroes (V2.3.2): a da Home vale também para as heroes institucionais (Sobre nós, Atacado e Ajuda). */
+.heroi, .sb-hero, .at-hero, .aj-hero { --largura-heroi: min(100vw - 2 * var(--beira), var(--largura-painel)); }
 .heroi__painel { width: var(--largura-heroi); margin-inline: auto; display: flex; flex-direction: column; padding: clamp(1.25rem, 3vw, 2rem) clamp(.875rem, 3vw, 2rem) 1.5rem; background: var(--cereja); border-width: 2px; isolation: isolate; }
 .heroi__fundo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .heroi__fundo .raio { fill: #D81B39; }

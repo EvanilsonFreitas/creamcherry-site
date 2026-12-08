@@ -205,10 +205,39 @@
   if (app) window.addEventListener('popstate', () => { Object.assign(st, estadoDaUrl()); ultimoDetalheUrl = st.detalhe; agendar(); });
 
   /* ───── Carrosséis da Home ───── */
+  // Arrastar e deslizar (toque, caneta ou mouse) para os carrosséis: só vira arraste depois de 8 px na horizontal,
+  // a rolagem vertical continua com o navegador (touch-action: pan-y) e o clique que encerra um arraste é descartado.
+  function arrastavel(janela, { inicio, mover, fim }) {
+    let toque = null, arrastou = false;
+    janela.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      arrastou = false;
+      toque = { x: e.clientX, y: e.clientY, id: e.pointerId, tipo: e.pointerType };
+      inicio(toque);
+    });
+    janela.addEventListener('pointermove', e => {
+      if (!toque || toque.id !== e.pointerId) return;
+      const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+      if (!arrastou && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { arrastou = true; try { janela.setPointerCapture(e.pointerId); } catch (_) { /* sem captura */ } }
+      if (arrastou) mover(dx);
+    });
+    const soltar = e => {
+      if (!toque || toque.id !== e.pointerId) return;
+      const t = toque; toque = null;
+      fim(arrastou ? e.clientX - t.x : 0, t.tipo, e.type === 'pointercancel');
+      if (arrastou) setTimeout(() => { arrastou = false; }, 0);
+    };
+    janela.addEventListener('pointerup', soltar);
+    janela.addEventListener('pointercancel', soltar);
+    janela.addEventListener('click', e => { if (arrastou) { e.preventDefault(); e.stopPropagation(); } }, true);
+  }
+
+  // Sabores populares: carrossel por posições. O arraste acompanha o dedo e, ao soltar, vai à posição mais próxima.
   document.querySelectorAll('[data-car]').forEach(car => {
     if (car.hasAttribute('data-car-loop')) return carrosselLoop(car);
     const max = +car.getAttribute('data-car-max') || 0;
     const botoes = { ant: document.querySelectorAll(`[data-car-ant="${car.id}"]`), prox: document.querySelectorAll(`[data-car-prox="${car.id}"]`) };
+    const faixa = car.querySelector('.car__faixa'), janela = car.querySelector('.car__janela');
     let i = 0;
     const mostrar = () => {
       car.style.setProperty('--i', i);
@@ -218,128 +247,174 @@
     };
     botoes.ant.forEach(b => b.addEventListener('click', () => { i = Math.max(0, i - 1); mostrar(); }));
     botoes.prox.forEach(b => b.addEventListener('click', () => { i = Math.min(max, i + 1); mostrar(); }));
+    if (janela && faixa) {
+      const passo = () => { const a = faixa.children[0], b = faixa.children[1]; return a && b ? b.offsetLeft - a.offsetLeft : 200; };
+      arrastavel(janela, {
+        inicio: () => {},
+        mover: dx => {
+          // Nas pontas, o conteúdo resiste (um terço do movimento), sinalizando o fim da lista.
+          const borda = (dx > 0 && i <= 0) || (dx < 0 && i >= max);
+          car.classList.add('car--arrastando');
+          car.style.setProperty('--arrasto', (borda ? dx / 3 : dx).toFixed(1) + 'px');
+        },
+        fim: dx => {
+          car.classList.remove('car--arrastando');
+          car.style.setProperty('--arrasto', '0px');
+          if (Math.abs(dx) < 40) return;
+          const n = Math.max(1, Math.round(Math.abs(dx) / passo()));
+          i = Math.max(0, Math.min(max, i + (dx < 0 ? n : -n)));
+          mostrar();
+        },
+      });
+    }
     mostrar();
   });
 
-  /* ───── Produtos favoritos (V2.3.0): reprodução automática em loop contínuo ─────
-     Quatro voltas das cinco formas: o índice anda e, ao fim da transição, volta sem animação ao ponto equivalente
-     (mesma imagem), sem salto. Pausa no hover, no foco, no toque/arraste, fora da tela, com a aba oculta e quando a
-     pessoa pede; com "reduzir movimento" não há reprodução automática. Formas fora da janela ficam inert. */
+  /* ───── Produtos favoritos (V2.3.2): faixa em movimento linear contínuo ─────
+     A faixa anda a uma velocidade constante, em px/s, medida pelo tempo real entre quadros (igual em 60 Hz e 120 Hz).
+     Quatro voltas das cinco formas: a posição fica sempre dentro da segunda volta, e a troca por uma volta equivalente
+     (mesma imagem) é invisível. Pausa no hover sobre as formas, no foco por teclado, no toque/arraste, fora da tela, com
+     a aba oculta e quando a pessoa pede; ao retomar, sai da mesma posição, ganhando velocidade em 0,7 s. As setas levam
+     suavemente à forma seguinte ou anterior. Com "reduzir movimento", não há movimento automático. Formas fora da janela
+     ficam inert e aria-hidden (fora do Tab e da leitura), para as cópias do loop não se repetirem. */
   function carrosselLoop(car) {
-    const N = +car.dataset.carN || 5, INI = N, PASSO = 4500, LIMIAR = 48;
+    const N = +car.dataset.carN || 5, RAMPA = 700, SETA = 650;
     const faixa = car.querySelector('.car__faixa'), janela = car.querySelector('.car__janela');
     const itens = [...faixa.children];
     const cab = car.parentElement.querySelector('.cab--p2');
     const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+    const estreita = matchMedia('(max-width: 899px)');
+    const VEL = () => (estreita.matches ? 26 : 32); // px/s
     const pausas = [...document.querySelectorAll(`[data-car-pausa="${car.id}"]`)];
     const est = { pedida: false, hover: false, foco: false, toque: false, visivel: true };
-    let i = INI, relogioId = 0, toque = null, arrastou = false, retoma = 0;
-    const norm = k => { while (k >= INI + N) k -= N; while (k < INI) k += N; return k; };
+    let pos = 0, volta = 0, base = 0, offs = [], larg = [], janW = 0, ativo = [];
+    let quadro = 0, ultimo = 0, fator = 0, anim = null, retoma = 0, arrastoDe = 0;
     const pausado = () => est.pedida || est.hover || est.foco || est.toque || !est.visivel || reduz.matches || document.hidden;
-    // Formas fora da janela ficam inert (fora do Tab e da leitura), pela geometria real, em qualquer largura.
-    // d: passos que a faixa ainda vai andar; as formas que vão entrar na janela já ficam ativas.
-    const marcar = (d = 0) => {
-      const jan = janela.getBoundingClientRect();
-      const vis = itens.map(li => { const r = li.getBoundingClientRect(); return r.right > jan.left && r.left < jan.right; });
+    const normal = p => { if (!volta) return p; let q = (p - volta) % volta; if (q < 0) q += volta; return q + volta; };
+    // Formas que tocam a janela ficam ativas, mais uma de cada lado (para o Tab poder seguir; o foco traz a forma à vista).
+    const marcar = x => {
+      const vis = itens.map((li, k) => offs[k] + x + larg[k] > 0 && offs[k] + x < janW);
       const idx = vis.map((v, k) => (v ? k : -1)).filter(k => k >= 0);
-      if (idx.length && d > 0) for (let k = 1; k <= d; k++) vis[Math.min(itens.length - 1, idx[idx.length - 1] + k)] = true;
-      if (idx.length && d < 0) for (let k = 1; k <= -d; k++) vis[Math.max(0, idx[0] - k)] = true;
-      itens.forEach((li, k) => { li.inert = !vis[k]; if (vis[k]) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true'); });
+      if (idx.length) { if (idx[0] > 0) vis[idx[0] - 1] = true; if (idx[idx.length - 1] < itens.length - 1) vis[idx[idx.length - 1] + 1] = true; }
+      itens.forEach((li, k) => {
+        if (ativo[k] === vis[k]) return;
+        ativo[k] = vis[k]; li.inert = !vis[k];
+        if (vis[k]) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true');
+      });
     };
-    // Deslocamento pela posição real de cada forma (elas têm larguras diferentes): cada passo leva a forma seguinte
-    // exatamente ao lugar da anterior, e cinco passos somam o comprimento real de uma volta, sem salto no loop.
-    // A base é a posição que o CSS da V2.2.0 dá à primeira forma; recalculada quando a largura muda.
-    let base = 0, offs = [];
-    const aplicar = () => { if (offs.length) car.style.setProperty('--desloc', (base - (offs[i] - offs[0])).toFixed(2) + 'px'); };
+    const pintar = () => {
+      if (!volta) return;
+      const x = base - normal(pos);
+      faixa.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      marcar(x);
+    };
+    const quadroDe = t => {
+      quadro = 0;
+      const dt = ultimo ? Math.min(t - ultimo, 64) : 0;
+      ultimo = t;
+      if (anim) {
+        const k = Math.min(1, (t - anim.t0) / anim.dur);
+        pos = anim.de + (anim.para - anim.de) * (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+        if (k >= 1) { anim = null; pos = normal(pos); fator = 0; }
+      } else if (!pausado()) {
+        fator = Math.min(1, fator + dt / RAMPA);
+        pos = normal(pos + VEL() * fator * dt / 1000);
+      }
+      pintar();
+      if (anim || !pausado()) quadro = requestAnimationFrame(quadroDe);
+      else { ultimo = 0; fator = 0; }
+    };
+    // Um único ciclo de animação por vez: só agenda se não houver um quadro pendente.
+    const agendar = () => { if (!quadro && volta && (anim || !pausado())) { ultimo = 0; quadro = requestAnimationFrame(quadroDe); } };
+    const animar = (para, dur) => {
+      if (reduz.matches) { anim = null; pos = normal(para); pintar(); return; }
+      anim = { de: pos, para, t0: performance.now(), dur };
+      agendar();
+    };
+    // Setas: até a próxima (ou anterior) posição real de forma, a partir de onde a faixa está (ou vai parar).
+    const ir = d => {
+      if (!volta) return;
+      const ref = anim ? anim.para : pos, n = normal(ref), desvio = ref - n;
+      // Se a faixa já está quase numa forma (menos de 30% de uma forma), a seta segue para a outra, para o passo ser visível.
+      const alvos = offs.map(o => o - offs[0]), m = 0.3 * volta / N;
+      const para = d > 0 ? alvos.find(a => a > n + m) : alvos.filter(a => a < n - m).pop();
+      if (para !== undefined) animar(para + desvio, SETA);
+    };
     const medir = () => {
-      car.classList.add('car--sem-transicao');
-      car.classList.remove('car--medido');
+      const fr = volta ? (normal(pos) - volta) / volta : 0;
+      faixa.style.transform = '';
       car.style.setProperty('--i', 0);
       const t = getComputedStyle(faixa).transform;
       base = t && t !== 'none' ? new DOMMatrixReadOnly(t).m41 : 0;
       offs = itens.map(li => li.offsetLeft);
-      car.style.setProperty('--i', i);
-      aplicar();
-      car.classList.add('car--medido');
-      marcar();
-      requestAnimationFrame(() => requestAnimationFrame(() => car.classList.remove('car--sem-transicao')));
+      larg = itens.map(li => li.offsetWidth);
+      janW = janela.clientWidth;
+      volta = offs[N] - offs[0];
+      pos = volta * (1 + fr);
+      if (anim) anim = null;
+      car.classList.add('car--continuo');
+      ativo = [];
+      pintar();
+      agendar();
     };
-    const pintar = (anim, d = 0) => {
-      car.classList.toggle('car--sem-transicao', !anim);
-      if (anim) marcar(d);
-      car.style.setProperty('--i', i);
-      aplicar();
-      if (!anim) marcar();
-    };
-    const relogio = () => { clearInterval(relogioId); relogioId = setInterval(() => { if (!pausado()) ir(1, false); }, PASSO); };
-    const ir = (d, manual) => {
-      faixa.setAttribute('aria-live', manual ? 'polite' : 'off');
-      if (reduz.matches) { i = norm(i + d); pintar(false); } else { i += d; pintar(true, d); }
-      if (manual) relogio();
-    };
-    faixa.addEventListener('transitionend', e => {
-      if (e.target !== faixa) return;
-      const n = norm(i);
-      if (n === i) { marcar(); return; }
-      i = n; pintar(false);
-      requestAnimationFrame(() => requestAnimationFrame(() => car.classList.remove('car--sem-transicao')));
-    });
-    document.querySelectorAll(`[data-car-ant="${car.id}"]`).forEach(b => b.addEventListener('click', () => ir(-1, true)));
-    document.querySelectorAll(`[data-car-prox="${car.id}"]`).forEach(b => b.addEventListener('click', () => ir(1, true)));
+    document.querySelectorAll(`[data-car-ant="${car.id}"]`).forEach(b => b.addEventListener('click', () => ir(-1)));
+    document.querySelectorAll(`[data-car-prox="${car.id}"]`).forEach(b => b.addEventListener('click', () => ir(1)));
     const atualizarPausa = () => pausas.forEach(b => {
       b.hidden = reduz.matches;
       b.setAttribute('aria-pressed', String(est.pedida));
       b.setAttribute('aria-label', est.pedida ? 'Retomar a passagem automática dos produtos' : 'Pausar a passagem automática dos produtos');
     });
-    // Retomar dá um retorno imediato: a próxima forma entra logo, e o ciclo de 4,5 s recomeça a partir dela.
-    pausas.forEach(b => b.addEventListener('click', () => {
-      est.pedida = !est.pedida; atualizarPausa(); relogio();
-      if (!est.pedida) setTimeout(() => { if (!pausado()) { ir(1, false); relogio(); } }, 450);
-    }));
-    if (reduz.addEventListener) reduz.addEventListener('change', atualizarPausa);
-    // Hover: só sobre as formas (não sobre a faixa inteira nem sobre as setas e o botão de pausa).
-    faixa.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') est.hover = !!e.target.closest('.forma'); });
-    faixa.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') est.hover = false; });
+    // Pausa pedida: para na hora e só termina por outro toque no botão (hover, foco, visibilidade e setas não a desfazem).
+    pausas.forEach(b => b.addEventListener('click', () => { est.pedida = !est.pedida; atualizarPausa(); agendar(); }));
+    if (reduz.addEventListener) reduz.addEventListener('change', () => { atualizarPausa(); agendar(); });
+    // Hover: só sobre as formas (não sobre a faixa inteira nem sobre as setas e o botão de pausa), e só pelo movimento
+    // real do mouse. Com o cursor parado, o vão entre duas formas passando por baixo dele não liga nem desliga a pausa
+    // (sem isso, a faixa parava e retomava em sequência, num efeito de travamento).
+    let cursor = null;
+    janela.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || (cursor && cursor.x === e.clientX && cursor.y === e.clientY)) return;
+      cursor = { x: e.clientX, y: e.clientY };
+      const h = !!e.target.closest('.forma');
+      if (h !== est.hover) { est.hover = h; agendar(); }
+    });
+    janela.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { cursor = null; est.hover = false; agendar(); } });
     // Foco: só o foco por teclado (:focus-visible) pausa; o foco que fica no botão depois de um clique não pausa.
+    // Uma forma focada pelo teclado que esteja cortada desliza até ficar inteira na janela.
     for (const alvo of [car, cab].filter(Boolean)) {
-      alvo.addEventListener('focusin', e => { est.foco = e.target.matches(':focus-visible'); });
-      alvo.addEventListener('focusout', e => { if (!e.relatedTarget || !(car.contains(e.relatedTarget) || (cab && cab.contains(e.relatedTarget)))) est.foco = false; });
+      alvo.addEventListener('focusin', e => {
+        est.foco = e.target.matches(':focus-visible');
+        const li = est.foco && e.target.closest('.car__faixa > li');
+        if (li && volta) {
+          const k = itens.indexOf(li), x = base - normal(pos), esq = offs[k] + x, dir = esq + larg[k], m = 16;
+          if (esq < m) animar(pos + esq - m, 400); else if (dir > janW - m) animar(pos + dir - janW + m, 400);
+        }
+        agendar();
+      });
+      alvo.addEventListener('focusout', e => { if (!e.relatedTarget || !(car.contains(e.relatedTarget) || (cab && cab.contains(e.relatedTarget)))) { est.foco = false; agendar(); } });
     }
+    document.addEventListener('visibilitychange', agendar);
     let quadroMedida;
     addEventListener('resize', () => { cancelAnimationFrame(quadroMedida); quadroMedida = requestAnimationFrame(medir); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { est.visivel = es[0].isIntersecting; }, { threshold: .25 }).observe(car);
-    // Arrastar e deslizar: só depois de 8 px na horizontal; o clique que encerra um arraste é descartado.
-    janela.addEventListener('pointerdown', e => {
-      if (e.button > 0) return;
-      clearTimeout(retoma); arrastou = false;
-      toque = { x: e.clientX, y: e.clientY, id: e.pointerId };
-      est.toque = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { est.visivel = es[0].isIntersecting; agendar(); }, { threshold: .25 }).observe(car);
+    // Toque e arraste: a faixa segue o dedo livremente (o loop continua durante o arraste) e, ao soltar, a passagem
+    // retoma suavemente do ponto em que ficou, depois de 1,2 s no toque.
+    arrastavel(janela, {
+      inicio: () => {
+        clearTimeout(retoma);
+        if (anim) { pos = normal(pos); anim = null; }
+        arrastoDe = pos; est.toque = true;
+      },
+      mover: dx => { car.classList.add('car--arrastando'); pos = arrastoDe - dx; pintar(); },
+      fim: (dx, tipo) => {
+        car.classList.remove('car--arrastando');
+        pos = normal(pos);
+        retoma = setTimeout(() => { est.toque = false; agendar(); }, tipo === 'mouse' ? 0 : 1200);
+      },
     });
-    janela.addEventListener('pointermove', e => {
-      if (!toque || toque.id !== e.pointerId) return;
-      const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
-      if (!arrastou && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { arrastou = true; try { janela.setPointerCapture(e.pointerId); } catch (_) { /* sem captura */ } car.classList.add('car--arrastando', 'car--sem-transicao'); }
-      if (arrastou) car.style.setProperty('--arrasto', Math.max(-200, Math.min(200, dx)) + 'px');
-    });
-    const soltar = e => {
-      if (!toque) return;
-      const dx = arrastou ? e.clientX - toque.x : 0;
-      toque = null;
-      car.classList.remove('car--arrastando', 'car--sem-transicao');
-      car.style.setProperty('--arrasto', '0px');
-      if (dx <= -LIMIAR) ir(1, true); else if (dx >= LIMIAR) ir(-1, true);
-      relogio();
-      retoma = setTimeout(() => { est.toque = false; }, e.pointerType === 'mouse' ? 0 : 2500);
-      if (arrastou) setTimeout(() => { arrastou = false; }, 0);
-    };
-    janela.addEventListener('pointerup', soltar);
-    janela.addEventListener('pointercancel', soltar);
-    janela.addEventListener('click', e => { if (arrastou) { e.preventDefault(); e.stopPropagation(); } }, true);
     medir();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
     addEventListener('load', medir);
     atualizarPausa();
-    relogio();
   }
 
   /* ───── Revelações por rolagem sem animation-timeline (Safari, Firefox) ───── */
