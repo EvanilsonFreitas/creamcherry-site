@@ -91,6 +91,9 @@ const V22 = {
 // Recortes de produto: compressão mais leve (nítida). Fotos de fundo opaco (normal: true): compressão padrão do site.
 for (const [src, [dest, widths, op]] of Object.entries(V22)) SAIDAS.push(['v22/' + src, dest, widths, op && op.normal ? {} : { nitida: true }]);
 for (const nome of ['milkshake-farofa', 'milkshake-biscoito', 'milkshake-caramelo']) SAIDAS.push([`milkshakes/${nome}.png`, `images/milkshakes/${nome}`, [600], { aparar: true, nitida: true }]);
+// V2.3.0: abertura do Sobre nós (foto de Svitlana na Unsplash, licença Unsplash; registro em docs/privado) e taça de três sabores (Atacado · Buffets).
+SAIDAS.push(['v23/cones-morango.jpg', 'images/v23/cones-morango', [600, 900, 1200], {}]);
+SAIDAS.push(['editorial/editorial-taca-tres-sabores.png', 'images/v23/taca-tres-sabores', [800, 1200], {}]);
 
 
 async function recortar(buffer, { ratio, x, y, zoom }) {

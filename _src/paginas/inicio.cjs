@@ -37,7 +37,8 @@ module.exports = ctx => {
   const seq = ['roxo', 'estrela', 'grade', 'circulo', 'selo'];
   const prodDe = { estrela: 'acai-power', grade: 'milkshake' };
   let kf = 0;
-  const formas = [...seq, ...seq, ...seq].map(t => P.forma(t, prodDe[t]).replace('<li class="forma ', `<li style="--k: ${kf++}" data-revela class="forma `)).join('');
+  // V2.3.0: quatro voltas da sequência; o carrossel avança sozinho em loop (js/loja.js) e volta ao ponto equivalente sem salto.
+  const formas = [...seq, ...seq, ...seq, ...seq].map(t => P.forma(t, prodDe[t]).replace('<li class="forma ', `<li style="--k: ${kf++}" data-revela class="forma `)).join('');
 
   const SEGMENTOS = [
     ['Revenda', '<path d="M4 10.5V20h16v-9.5M3 10.5 5 4h14l2 6.5"/><path d="M3 10.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/>'],
@@ -46,6 +47,9 @@ module.exports = ctx => {
     ['Festas e eventos', '<path d="M12 3a5 5 0 0 1 5 5c0 3.6-3 6.3-5 6.3S7 11.6 7 8a5 5 0 0 1 5-5zM11 14.3h2l-1 1.7zM12 16c0 2.2-2.4 2.6-2.4 5"/>'],
   ];
   const ic = d => `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+
+  // Controle discreto de pausar e retomar (aparece só quando há reprodução automática).
+  const PAUSA = `<button type="button" class="seta-red car-pausa" data-car-pausa="car-favoritos" aria-controls="car-favoritos" aria-pressed="false" aria-label="Pausar a passagem automática dos produtos" hidden><svg class="icone car-pausa__pausa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg><svg class="icone car-pausa__play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`;
 
   const conteudo = `
 <section class="heroi" aria-labelledby="heroi-titulo">
@@ -102,10 +106,11 @@ module.exports = ctx => {
   </div>
 </section>
 
-<section class="v22 p2" aria-labelledby="p2-titulo">
+<section class="v22 p2 v23-fav" aria-labelledby="p2-titulo">
   <div class="ctn2 p2-topo">
-    <div class="cab cab--p2" data-revela>${P.ESTRELA}<h2 id="p2-titulo" class="cab__titulo">Produtos favoritos</h2><span class="cab__fio" aria-hidden="true"></span><button type="button" class="seta-red" data-car-ant="car-favoritos" aria-label="Produtos anteriores">${I.esq}</button><button type="button" class="seta-red" data-car-prox="car-favoritos" aria-label="Mais produtos">${I.dir}</button></div>
-    <div class="car car--p2" id="car-favoritos" data-car data-car-max="9" style="--i: 0"><div class="car__janela"><ul class="car__faixa" role="list" aria-label="Produtos favoritos">${formas}</ul></div></div>
+    <div class="cab cab--p2" data-revela>${P.ESTRELA}<h2 id="p2-titulo" class="cab__titulo">Produtos favoritos</h2><span class="cab__fio" aria-hidden="true"></span><button type="button" class="seta-red" data-car-ant="car-favoritos" aria-label="Produtos anteriores">${I.esq}</button><button type="button" class="seta-red" data-car-prox="car-favoritos" aria-label="Mais produtos">${I.dir}</button>${PAUSA}</div>
+    <div class="car car--p2" id="car-favoritos" role="region" aria-roledescription="carrossel" aria-label="Formas dos produtos favoritos" data-car data-car-loop data-car-n="5" style="--i: 5"><div class="car__janela"><ul class="car__faixa" role="list" aria-label="Produtos favoritos" aria-live="off">${formas}</ul></div></div>
+    <div class="v23-fav__cel">${PAUSA}</div>
     <div class="fazemos">
       ${img('images/v22/menina-picole', { classe: 'fazemos__foto', alt: 'Menina sorridente segurando um picolé, em preto e branco, sobre moldura vermelha', sizes: '(min-width: 62rem) 28vw, 80vw' })}
       <div class="fazemos__texto" data-revela>
@@ -135,7 +140,7 @@ module.exports = ctx => {
     <div class="duvidas">
       <div><span class="rotulo">Antes de pedir</span><h2 id="duvidas-titulo" class="t-titulo">Perguntas rápidas</h2>${L.seta(r + 'pages/suporte.html', 'Ir à central de ajuda')}</div>
       ${L.faq([
-        { p: 'Como faço um pedido?', r: `<p>Pela Keeta, pelo 99Food ou pelo WhatsApp. Os links estão em <a href="${r}pages/onde-pedir.html">Onde pedir</a>.</p>` },
+        { p: 'Como faço um pedido?', r: `<p>Pela Keeta, pelo 99Food ou pelo WhatsApp. Os links estão na seção <a href="#onde-pedir">Bateu a vontade? Peça agora.</a>, aqui na página inicial.</p>` },
         { p: 'Tenho alergia ou restrição alimentar. O que faço?', r: '<p>Antes de pedir, confirme ingredientes e alergênicos com a equipe pelo WhatsApp. Não consuma sem essa confirmação.</p>' },
         { p: 'Vocês atendem pedidos grandes?', r: `<p>Sim, envie a sua solicitação na página de <a href="${r}pages/atacado.html">Atacado e encomendas</a>. A equipe confirma disponibilidade e condições.</p>` },
       ])}

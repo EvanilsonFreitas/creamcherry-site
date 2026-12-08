@@ -28,12 +28,12 @@ const minificar = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').r
 escrever('css/site.css', '/* Gerado por tools/site/build.cjs a partir de _src/css. Não edite. */\n' + minificar(css) + '\n');
 
 // A frente de franquias saiu do site na V2.2.0 (o endereço antigo cai na página 404; a API não mudou).
-const modulos = ['inicio', 'cardapio', 'sabores', 'sobre', 'atacado', 'onde-pedir', 'suporte', 'privacidade', 'nao-encontrada'];
+const modulos = ['inicio', 'cardapio', 'sabores', 'sobre', 'atacado', 'suporte', 'privacidade', 'nao-encontrada'];
 // 1) Monta o conteúdo de todas as páginas.
 const montadas = modulos.flatMap(nome => {
   const fabrica = require(path.join(SRC, 'paginas', nome + '.cjs'));
   // O caminho do arquivo define o prefixo relativo; a 404 usa caminhos absolutos (é servida em qualquer URL).
-  const profundidade = { sabores: 2, cardapio: 1, sobre: 1, atacado: 1, 'onde-pedir': 1, suporte: 1, privacidade: 1, inicio: 0 }[nome];
+  const profundidade = { sabores: 2, cardapio: 1, sobre: 1, atacado: 1, suporte: 1, privacidade: 1, inicio: 0 }[nome];
   const ctx = { r: nome === 'nao-encontrada' ? '/' : '../'.repeat(profundidade) };
   return [].concat(fabrica(ctx)).map(pg => ({ ctx, pg }));
 });
@@ -63,6 +63,24 @@ for (const { ctx, pg } of montadas) {
 
 // Páginas que saíram do site.
 for (const antiga of ['pages/franquias.html']) if (fs.existsSync(path.join(ROOT, antiga))) fs.unlinkSync(path.join(ROOT, antiga));
+
+// V2.3.0: a página "Onde pedir" saiu (os canais estão na Home, seção #onde-pedir). O endereço antigo vira só um
+// encaminhamento mínimo, fora do sitemap e do índice da busca, com noindex: sem infraestrutura de redirecionamento.
+escrever('pages/onde-pedir.html', `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canais de pedido | CreamCherry</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="${L.CONFIG.site}/">
+<meta http-equiv="refresh" content="0; url=../index.html#onde-pedir">
+</head>
+<body>
+<p>Os canais de pedido da CreamCherry estão na <a href="../index.html#onde-pedir">página inicial</a>.</p>
+</body>
+</html>
+`);
 
 // Remove fichas de sabores que saíram do catálogo.
 const dirSabores = path.join(ROOT, 'pages/sabores');

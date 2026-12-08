@@ -206,6 +206,7 @@
 
   /* ───── Carrosséis da Home ───── */
   document.querySelectorAll('[data-car]').forEach(car => {
+    if (car.hasAttribute('data-car-loop')) return carrosselLoop(car);
     const max = +car.getAttribute('data-car-max') || 0;
     const botoes = { ant: document.querySelectorAll(`[data-car-ant="${car.id}"]`), prox: document.querySelectorAll(`[data-car-prox="${car.id}"]`) };
     let i = 0;
@@ -219,6 +220,88 @@
     botoes.prox.forEach(b => b.addEventListener('click', () => { i = Math.min(max, i + 1); mostrar(); }));
     mostrar();
   });
+
+  /* ───── Produtos favoritos (V2.3.0): reprodução automática em loop contínuo ─────
+     Quatro voltas das cinco formas: o índice anda e, ao fim da transição, volta sem animação ao ponto equivalente
+     (mesma imagem), sem salto. Pausa no hover, no foco, no toque/arraste, fora da tela, com a aba oculta e quando a
+     pessoa pede; com "reduzir movimento" não há reprodução automática. Formas fora da janela ficam inert. */
+  function carrosselLoop(car) {
+    const N = +car.dataset.carN || 5, INI = N, PASSO = 4500, LIMIAR = 48;
+    const faixa = car.querySelector('.car__faixa'), janela = car.querySelector('.car__janela');
+    const itens = [...faixa.children];
+    const cab = car.parentElement.querySelector('.cab--p2');
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+    const pausas = [...document.querySelectorAll(`[data-car-pausa="${car.id}"]`)];
+    const est = { pedida: false, hover: false, foco: false, toque: false, visivel: true };
+    let i = INI, relogioId = 0, toque = null, arrastou = false, retoma = 0;
+    const norm = k => { while (k >= INI + N) k -= N; while (k < INI) k += N; return k; };
+    const pausado = () => est.pedida || est.hover || est.foco || est.toque || !est.visivel || reduz.matches || document.hidden;
+    const pintar = anim => {
+      car.classList.toggle('car--sem-transicao', !anim);
+      car.style.setProperty('--i', i);
+      itens.forEach((li, k) => { const dentro = k >= i - 1 && k <= i + 4; li.inert = !dentro; if (dentro) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true'); });
+    };
+    const relogio = () => { clearInterval(relogioId); relogioId = setInterval(() => { if (!pausado()) ir(1, false); }, PASSO); };
+    const ir = (d, manual) => {
+      faixa.setAttribute('aria-live', manual ? 'polite' : 'off');
+      if (reduz.matches) { i = norm(i + d); pintar(false); } else { i += d; pintar(true); }
+      if (manual) relogio();
+    };
+    faixa.addEventListener('transitionend', e => {
+      if (e.target !== faixa) return;
+      const n = norm(i);
+      if (n === i) return;
+      i = n; pintar(false);
+      requestAnimationFrame(() => requestAnimationFrame(() => car.classList.remove('car--sem-transicao')));
+    });
+    document.querySelectorAll(`[data-car-ant="${car.id}"]`).forEach(b => b.addEventListener('click', () => ir(-1, true)));
+    document.querySelectorAll(`[data-car-prox="${car.id}"]`).forEach(b => b.addEventListener('click', () => ir(1, true)));
+    const atualizarPausa = () => pausas.forEach(b => {
+      b.hidden = reduz.matches;
+      b.setAttribute('aria-pressed', String(est.pedida));
+      b.setAttribute('aria-label', est.pedida ? 'Retomar a passagem automática dos produtos' : 'Pausar a passagem automática dos produtos');
+    });
+    pausas.forEach(b => b.addEventListener('click', () => { est.pedida = !est.pedida; atualizarPausa(); relogio(); }));
+    if (reduz.addEventListener) reduz.addEventListener('change', atualizarPausa);
+    for (const alvo of [car, cab].filter(Boolean)) {
+      alvo.addEventListener('mouseenter', () => { est.hover = true; });
+      alvo.addEventListener('mouseleave', () => { est.hover = false; });
+      alvo.addEventListener('focusin', () => { est.foco = true; });
+      alvo.addEventListener('focusout', e => { if (!e.relatedTarget || !(car.contains(e.relatedTarget) || (cab && cab.contains(e.relatedTarget)))) est.foco = false; });
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { est.visivel = es[0].isIntersecting; }, { threshold: .25 }).observe(car);
+    // Arrastar e deslizar: só depois de 8 px na horizontal; o clique que encerra um arraste é descartado.
+    janela.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      clearTimeout(retoma); arrastou = false;
+      toque = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      est.toque = true;
+    });
+    janela.addEventListener('pointermove', e => {
+      if (!toque || toque.id !== e.pointerId) return;
+      const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+      if (!arrastou && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { arrastou = true; try { janela.setPointerCapture(e.pointerId); } catch (_) { /* sem captura */ } car.classList.add('car--arrastando', 'car--sem-transicao'); }
+      if (arrastou) car.style.setProperty('--arrasto', Math.max(-200, Math.min(200, dx)) + 'px');
+    });
+    const soltar = e => {
+      if (!toque) return;
+      const dx = arrastou ? e.clientX - toque.x : 0;
+      toque = null;
+      car.classList.remove('car--arrastando', 'car--sem-transicao');
+      car.style.setProperty('--arrasto', '0px');
+      if (dx <= -LIMIAR) ir(1, true); else if (dx >= LIMIAR) ir(-1, true);
+      relogio();
+      retoma = setTimeout(() => { est.toque = false; }, e.pointerType === 'mouse' ? 0 : 2500);
+      if (arrastou) setTimeout(() => { arrastou = false; }, 0);
+    };
+    janela.addEventListener('pointerup', soltar);
+    janela.addEventListener('pointercancel', soltar);
+    janela.addEventListener('click', e => { if (arrastou) { e.preventDefault(); e.stopPropagation(); } }, true);
+    pintar(false);
+    requestAnimationFrame(() => car.classList.remove('car--sem-transicao'));
+    atualizarPausa();
+    relogio();
+  }
 
   /* ───── Revelações por rolagem sem animation-timeline (Safari, Firefox) ───── */
   // Com suporte nativo, o CSS cuida de tudo. Sem ele, um IntersectionObserver mostra cada bloco ao entrar na tela.

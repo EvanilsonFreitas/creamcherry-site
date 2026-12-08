@@ -33,14 +33,13 @@ const semCatalogo = html => String(html)
 const PAGINAS = {
   'index.html': { nome: 'Início', grupo: 'Páginas', k: 'home página inicial creamcherry sobremesas sorveteria' },
   'pages/cardapio.html': { nome: 'Cardápio', grupo: 'Categorias e linhas', k: 'menu sabores sorvetes gelattos açaí produtos' },
-  'pages/onde-pedir.html': { nome: 'Onde pedir', grupo: 'Onde comprar', k: 'comprar pedido pedir delivery entrega keeta 99food whatsapp aplicativo canais loja' },
   'pages/sobre.html': { nome: 'Sobre a CreamCherry', grupo: 'Páginas', k: 'quem somos marca empresa história identidade logotipo institucional' },
   'pages/atacado.html': { nome: 'Atacado e encomendas', grupo: 'Atacado', k: 'atacado revenda encomenda orçamento restaurante buffet evento festa empresa quantidade' },
   'pages/suporte.html': { nome: 'Central de ajuda', grupo: 'Atendimento', k: 'ajuda suporte dúvidas perguntas frequentes faq atendimento contato reclamação problema' },
   'pages/privacidade.html': { nome: 'Privacidade', grupo: 'Páginas', k: 'privacidade dados pessoais lgpd cookies política' },
 };
 // Seções (com título e âncora) das páginas abaixo viram entradas próprias, com link direto.
-const COM_SECOES = new Set(['pages/onde-pedir.html', 'pages/sobre.html', 'pages/atacado.html', 'pages/suporte.html', 'pages/privacidade.html']);
+const COM_SECOES = new Set(['pages/sobre.html', 'pages/atacado.html', 'pages/suporte.html', 'pages/privacidade.html']);
 
 function construirIndice({ paginas, catalogo, config, canais, mapa, whatsapp, loja }) {
   const itens = [];
@@ -65,6 +64,8 @@ function construirIndice({ paginas, catalogo, config, canais, mapa, whatsapp, lo
   for (const f of PERFIS) add({ g: 'Categorias e linhas', t: `Sabores: ${f.nome}`, d: f.frase, u: `pages/cardapio.html?perfil=${f.id}`, k: 'humor perfil vontade', x: nomes(p => p.perfis.includes(f.id)) });
 
   const CHAVES_CANAL = { keeta: 'keeta delivery entrega aplicativo pedir comprar pedido', '99food': '99food 99 food delivery entrega aplicativo pedir comprar pedido', whatsapp: 'whatsapp zap pedir comprar pedido conversa' };
+  // V2.3.0: os canais ficam na Home (seção #onde-pedir); a página dedicada saiu.
+  add({ g: 'Onde comprar', t: 'Canais de pedido', d: 'Keeta, 99Food e WhatsApp, reunidos na página inicial.', u: 'index.html#onde-pedir', k: 'onde pedir comprar pedido delivery entrega keeta 99food whatsapp aplicativo canais loja' });
   for (const c of canais) add({ g: 'Onde comprar', t: `Pedir pelo ${c.nome}`, d: c.desc, u: c.url, e: true, k: CHAVES_CANAL[c.id] || c.nome });
 
   const e = config.endereco;
@@ -81,7 +82,7 @@ function construirIndice({ paginas, catalogo, config, canais, mapa, whatsapp, lo
     add({ g: info.grupo, t: info.nome, d: encurtar(pg.descricao), u: pg.arquivo === 'index.html' ? 'index.html' : pg.arquivo, k: info.k, x: trechos(proprio, 'h1|h2|h3|p|li|dt|dd').join(' ') });
 
     if (pg.arquivo === 'pages/suporte.html') {
-      for (const m of html.matchAll(/<details[^>]*\sid="([^"]+)"[^>]*>\s*<summary>([\s\S]*?)<\/summary>\s*<div class="faq__resposta">([\s\S]*?)<\/div>\s*<\/details>/g)) {
+      for (const m of html.matchAll(/<details[^>]*\sid="([^"]+)"[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>\s*<div class="faq__resposta[^"]*">([\s\S]*?)<\/div>\s*<\/details>/g)) {
         const resposta = texto(m[3]);
         add({ g: 'Perguntas frequentes', t: texto(m[2]), d: encurtar(resposta), u: `${pg.arquivo}#${m[1]}`, x: resposta });
       }

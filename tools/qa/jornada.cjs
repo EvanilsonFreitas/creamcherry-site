@@ -141,7 +141,7 @@ const navegadores = args.navegador ? args.navegador.split(',') : ['chromium'];
     ok('Sabor vem marcado no produto', (await page.locator('.cfg.aberta .sabor-op--sel .sabor-op__nome').allInnerTexts()).join() === 'Pistache');
     await page.click('.cfg.aberta .cfg__add'); await esperar();
     ok('Produto entra pela Home', (await contador()) === 1);
-    await page.locator('.p2 [data-loja-produto="acai_power"]').first().click(); await esperar();
+    await page.locator('.p2 li:not([inert]) [data-loja-produto="acai_power"]').first().click(); await esperar();
     ok('Produtos favoritos: açaí abre a montagem', (await txt('.cfg.aberta .cfg__nome')) === 'Açaí no copo');
     await page.click('.cfg.aberta .cfg__fecha'); await esperar();
     ok('Fechar não adiciona nada', (await contador()) === 1 && (await n('.cfg.aberta')) === 0);

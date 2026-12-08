@@ -214,23 +214,6 @@
 .casa :focus-visible { outline-color: var(--creme); }
 @media (min-width: 62rem) { .casa__painel { grid-template-columns: 1.05fr 1fr; } .casa__foto { min-height: 31rem; } .casa__principios { grid-column: 1 / -1; } }
 
-/* Onde pedir */
-.pedir { display: grid; gap: clamp(2rem, 1rem + 3vw, 3.5rem); }
-.pedir__abre { display: grid; gap: var(--e4); justify-items: start; align-content: center; padding-inline: clamp(.25rem, 2vw, 2.25rem); }
-.pedir__titulo { font-size: clamp(2.75rem, 1.3rem + 4.8vw, 5.25rem); font-weight: 800; letter-spacing: -.045em; line-height: .98; }
-.pedir__titulo .realce { display: block; }
-.pedir__canais { align-self: center; }
-.pedir__canais .canais { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 36rem) { .pedir__canais .canais { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pedir__canais .canais > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-.pedir__passos { list-style: none; counter-reset: passo; display: grid; gap: var(--vao); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
-.pedir__passos li { counter-increment: passo; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .125rem var(--e4); align-content: start; padding: var(--e5); border-radius: 1.125rem; background: var(--papel); }
-.pedir__passos li::before { content: counter(passo); grid-row: span 2; font-size: 3rem; font-weight: 800; line-height: .9; letter-spacing: -.05em; color: var(--cereja); }
-.pedir__passos h3 { font-size: var(--t-h4); font-weight: 800; }
-.pedir__passos p { font-size: var(--t-pequeno); line-height: 1.5; }
-@media (min-width: 62rem) { .pedir { grid-template-columns: .92fr 1.08fr; column-gap: var(--e7); } .pedir__passos { grid-column: 1 / -1; } }
-
-.formatos { list-style: none; display: grid; gap: var(--e5); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin-top: var(--e6); }
-
 /* Atacado e parcerias */
 .ocasioes { width: min(100% - 2 * var(--beira), var(--largura-painel)); margin-inline: auto; display: grid; gap: var(--vao); }
 .ocasiao { display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
@@ -421,34 +404,6 @@
 .reflexoes li { background: var(--creme); border-radius: var(--raio-g); padding: var(--e6) var(--e5); display: grid; gap: var(--e3); align-content: start; }
 .reflexoes strong { font-size: var(--t-h2-alt); letter-spacing: -.02em; color: var(--cereja); }
 
-/* ───────── Onde pedir ───────── */
-.onde-abre { display: grid; gap: var(--e7); align-items: center; }
-.onde-abre > div:first-child { display: grid; gap: var(--e5); justify-items: start; }
-.onde-abre__canais { border-radius: var(--raio-g); padding: var(--e3) clamp(1.25rem, .5rem + 2.5vw, 2.75rem) var(--e5); }
-/* Canais em uma coluna no celular e em duas a partir de 36rem; o último, se sobrar, ocupa a linha inteira. */
-.onde-abre__canais .canais { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 36rem) { .onde-abre__canais .canais { grid-template-columns: repeat(2, minmax(0, 1fr)); } .onde-abre__canais .canais > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-@media (min-width: 62rem) { .onde-abre { grid-template-columns: 1fr 1.1fr; gap: var(--e9); } }
-.decisao { list-style: none; display: grid; gap: var(--e4); grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
-.decisao a { display: grid; gap: var(--e3); align-content: start; height: 100%; padding: var(--e6) var(--e5); border-radius: var(--raio-g); background: var(--creme); text-decoration: none; transition: transform var(--dur) var(--ease); }
-.decisao a:hover { transform: translateY(-4px); }
-.decisao strong { font-size: var(--t-h3); line-height: 1.25; }
-.decisao a > span:not(.so-leitor) { color: var(--tinta-suave); font-size: var(--t-pequeno); }
-.decisao svg { width: 1.75rem; height: 1.75rem; color: var(--cereja); margin-top: auto; justify-self: end; }
-.onde-meio { display: grid; }
-.onde-meio__foto { margin: 0; position: relative; min-height: 22rem; }
-.onde-meio__foto picture, .onde-meio__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.onde-meio__texto { display: grid; gap: var(--e5); align-content: center; justify-items: start; padding: var(--secao) var(--margem); }
-@media (min-width: 62rem) { .onde-meio { grid-template-columns: .8fr 1fr; } .onde-meio__texto { padding-inline: clamp(3rem, 6vw, 6.5rem); } }
-.endereco-bloco { display: grid; gap: var(--e7); }
-.endereco-bloco > div { display: grid; gap: var(--e4); justify-items: start; align-content: start; }
-.contatos { margin: 0; border-top: 2px solid var(--tinta); }
-.contatos div { padding: var(--e4) 0; border-bottom: 1px solid rgba(42, 18, 21, .2); }
-.contatos dt { font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.contatos dd { margin: 0; font-size: var(--t-lead); overflow-wrap: anywhere; }
-.contatos a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
-@media (min-width: 62rem) { .endereco-bloco { grid-template-columns: 1.3fr 1fr; gap: var(--e9); } }
-
 /* ───────── Central de ajuda ───────── */
 .ajuda-topo__grade { display: grid; gap: var(--e6); padding-block: clamp(2rem, 1rem + 4vw, 4.5rem); align-items: end; }
 .ajuda-topo__grade > div:first-child { display: grid; gap: var(--e4); justify-items: start; }
@@ -486,7 +441,7 @@
 @media (min-width: 62rem) { .nao-encontrada { grid-template-columns: 1fr 1.2fr; } }
 
 /* ───────── Linguagem de painel nas páginas internas ───────── */
-.cardapio-topo, .topo-comercial, .parcerias-abre, .sobre-abre, .ajuda-topo, .onde-meio,
+.cardapio-topo, .topo-comercial, .parcerias-abre, .sobre-abre, .ajuda-topo,
 .secao.s-tinta, .secao.s-cereja, .secao.s-papel, .secao.s-calda {
   width: min(100% - 2 * var(--beira), var(--largura-painel)); margin-inline: auto; border: var(--borda); border-radius: var(--raio-painel); overflow: hidden; }
 /* Seções com conteúdo fixo na lateral não podem cortar o transbordo, senão o "sticky" deixa de funcionar. */
@@ -496,8 +451,6 @@
 .ajuda-topo.s-papel { background: var(--baunilha-painel); }
 .sobre-abre { background: var(--rosa); }
 .parcerias-abre.s-tinta { background: var(--chocolate-painel); }
-.onde-meio { background: var(--papel); margin-block: var(--vao); }
-.onde-abre__canais { border: var(--borda); }
 .chamada { border-top: 0; }
 
 .ficha__bandeja picture { border: var(--borda); }
@@ -506,8 +459,6 @@
 .vertente-faixa, .checklist, .vazio, .vertente__arte--leque { border: var(--borda); }
 .vertente__arte.foto > .quadro { border: var(--borda); }
 .reflexoes li { border: var(--borda); box-shadow: var(--solida); }
-.decisao a { border: var(--borda); box-shadow: var(--solida); }
-.decisao a:hover { box-shadow: 0 .55rem 0 var(--tinta); }
 .item-pedido { border: 2px solid var(--tinta); }
 .qtd__btn { border-width: 2px; }
 .vizinhos { width: min(100% - 2 * var(--beira), var(--largura-painel)); margin-inline: auto; border: var(--borda); border-radius: var(--raio-painel); overflow: hidden; }

@@ -173,9 +173,9 @@ teste('ajuda: busca, assunto, estado vazio e âncora de pergunta', async ({ page
   await ate(async () => { const n = await page.locator('[data-grupo-faq] details:visible').count(); return n > 0 && n < total; }, 'busca não filtrou');
   await page.fill('#busca-faq', 'qwxz');
   await ate(async () => page.locator('[data-faq-vazio]').isVisible(), 'sem estado vazio');
-  await page.click('[data-faq-limpar]');
+  await page.click('.aj-vazio [data-faq-limpar]');
   await ate(async () => (await page.locator('[data-grupo-faq] details:visible').count()) === total, 'limpar não restaurou');
-  await page.click('[data-assunto="empresas"]');
+  await page.click('[data-assunto="atacado"]');
   assert.equal(await page.locator('[data-grupo-faq]:visible').count(), 1);
   await ir(page, 'index.html');
   await ir(page, 'pages/suporte.html#gelatto');
@@ -236,7 +236,7 @@ teste('logotipo: versão oficial por fundo no cabeçalho, no menu, no rodapé e 
   assert.ok(dados.includes('/images/marca/creamcherry-vermelho-640.png'), 'dados estruturados');
   for (const arquivo of ['images/marca/creamcherry-vermelho-640.png', 'images/og-creamcherry-2026.jpg', 'images/marca/creamcherry-branco.svg']) assert.equal((await page.request.get(new URL(arquivo, page.url()).href)).status(), 200, arquivo);
   await ir(page, 'pages/sobre.html');
-  assert.ok((await page.locator('.identidade__marca img').getAttribute('src')).endsWith('creamcherry-vermelho.svg'));
+  assert.ok((await page.locator('.sb-manif__assina img').getAttribute('src')).endsWith('creamcherry-branco.svg'));
 });
 
 teste('logotipo: tamanho da V2.2.0 no cabeçalho (cerca de 15% menor), sem encostar no que vem depois; favicons transparentes', async ({ page }) => {
@@ -329,14 +329,54 @@ teste('canais de pedido: só Keeta, 99Food e WhatsApp, sem iFood e sem espaço v
     await page.setViewportSize({ width: largura, height: altura });
     await ir(page, 'index.html');
     assert.deepEqual(await page.locator('.amarelo__canais a[data-canal]').evaluateAll(as => as.map(a => a.dataset.canal)), ['keeta', '99food', 'whatsapp'], largura + ': faixa amarela');
-    await ir(page, 'pages/onde-pedir.html');
-    const m = await page.locator('.onde-abre__canais .canais').evaluate(ul => {
-      const caixa = ul.getBoundingClientRect(), itens = [...ul.children].map(li => li.getBoundingClientRect());
-      const linhas = [...new Set(itens.map(r => Math.round(r.top)))].map(t => itens.filter(r => Math.round(r.top) === t));
-      return { itens: itens.length, sobra: Math.max(...linhas.map(l => caixa.right - Math.max(...l.map(r => r.right)))), rolagem: document.documentElement.scrollWidth - innerWidth };
-    });
-    assert.equal(m.itens, 3, largura + ' onde pedir');
-    assert.ok(m.sobra <= 24 && m.rolagem <= 0, `${largura} onde pedir: espaço vazio de ${Math.round(m.sobra)} px`);
+  }
+});
+teste('produtos favoritos (V2.3.0): reprodução automática em loop, pausa, setas e formas fora da janela inertes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); // a suíte usa "reduzir movimento" por padrão
+  await ir(page, 'index.html');
+  const car = page.locator('#car-favoritos');
+  await car.scrollIntoViewIfNeeded();
+  await page.mouse.move(2, 2);
+  const i = () => car.evaluate(c => +c.style.getPropertyValue('--i'));
+  const i0 = await i();
+  await ate(async () => (await i()) !== i0, 'não avançou sozinho', 7000);
+  assert.equal(await page.locator('#car-favoritos li').count(), 20);
+  assert.ok(await page.locator('#car-favoritos li[inert]').count() >= 10, 'formas fora da janela devem ficar inertes');
+  for (let k = 0; k < 7; k++) { await page.click('[data-car-prox="car-favoritos"]'); await page.waitForTimeout(800); }
+  const n = await i();
+  assert.ok(n >= 5 && n <= 9, 'o índice deveria voltar à faixa do loop: ' + n);
+  const pausa = page.locator('.cab--p2 [data-car-pausa]');
+  await pausa.click();
+  assert.equal(await pausa.getAttribute('aria-pressed'), 'true');
+  await page.mouse.move(2, 2);
+  const p0 = await i(); await page.waitForTimeout(5200);
+  assert.equal(await i(), p0, 'a pausa pedida deve se manter');
+  await pausa.click();
+  assert.equal(await pausa.getAttribute('aria-pressed'), 'false');
+});
+teste('produtos favoritos (V2.3.0): com "reduzir movimento", sem reprodução automática', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ir(page, 'index.html');
+  const car = page.locator('#car-favoritos');
+  await car.scrollIntoViewIfNeeded();
+  const i0 = await car.evaluate(c => c.style.getPropertyValue('--i'));
+  await page.waitForTimeout(5200);
+  assert.equal(await car.evaluate(c => c.style.getPropertyValue('--i')), i0);
+  assert.equal(await page.locator('[data-car-pausa]:visible').count(), 0);
+});
+teste('onde pedir (V2.3.0): a página saiu; o endereço antigo leva à seção de canais da Home', async ({ page }) => {
+  await ir(page, 'pages/onde-pedir.html');
+  await page.waitForURL(/index\.html#onde-pedir$/);
+  assert.ok(await page.locator('#onde-pedir').isVisible());
+  assert.deepEqual(await page.locator('#onde-pedir a[data-canal]').evaluateAll(as => as.map(a => a.dataset.canal)), ['keeta', '99food', 'whatsapp']);
+  for (const pagina of PAGINAS) {
+    await ir(page, pagina);
+    assert.equal(await page.locator('a[href*="onde-pedir.html"]').count(), 0, pagina + ': ainda aponta para a página Onde pedir');
+  }
+  for (const pagina of ['pages/sobre.html', 'pages/suporte.html']) {
+    await ir(page, pagina);
+    await page.click('.cabecalho__pedir');
+    await page.waitForURL(/index\.html#onde-pedir$/);
   }
 });
 teste('dados da empresa: CNPJ, endereço, WhatsApp e e-mail iguais à configuração em todas as páginas', async ({ page }) => {
@@ -397,13 +437,13 @@ teste('sabores populares: setas do carrossel avançam, voltam e param nas pontas
 });
 teste('produtos favoritos: açaí e milkshake abrem a montagem no toque', async ({ page }) => {
   await ir(page, 'index.html');
-  await page.locator('.p2 [data-loja-produto="acai_power"]').first().tap();
+  await page.locator('.p2 li:not([inert]) [data-loja-produto="acai_power"]').first().tap();
   await ate(async () => (await page.locator('.cfg.aberta .cfg__nome').textContent().catch(() => '')) === 'Açaí no copo', 'a montagem do açaí não abriu');
   await page.locator('.cfg.aberta .cfg__fecha').tap();
   await ate(async () => (await page.locator('.cfg.aberta').count()) === 0, 'o painel não fechou');
   await page.locator('[data-car-prox="car-favoritos"]').tap();
   await page.waitForTimeout(400);
-  await page.locator('.p2 [data-loja-produto="milkshake"]').first().tap();
+  await page.locator('.p2 li:not([inert]) [data-loja-produto="milkshake"]').first().tap();
   await ate(async () => (await page.locator('.cfg.aberta .cfg__nome').textContent().catch(() => '')) === 'Milkshake', 'a montagem do milkshake não abriu');
   await page.locator('.cfg.aberta .cfg__fecha').tap();
   await ate(async () => (await page.locator('.cfg.aberta').count()) === 0, 'o painel não fechou');
@@ -483,7 +523,7 @@ teste('busca global: cobre sabores, linhas, páginas, empresas, canais, pergunta
     ['gelattos', 'Categorias e linhas', /linha=gelattos/], ['frutados', 'Categorias e linhas', /perfil=frutados/], ['bubble waffle', 'Produtos', /produto=waffle/], ['açaí no copo', 'Produtos', /produto=acai/],
     ['sobre a creamcherry', 'Páginas', /sobre\.html$/], ['lgpd', 'Páginas', /privacidade\.html$/],
     ['revenda', 'Atacado', /atacado\.html/],
-    ['99food', 'Onde comprar', /99app/], ['keeta', 'Onde comprar', /keeta/], ['onde pedir', 'Onde comprar', /onde-pedir\.html/],
+    ['99food', 'Onde comprar', /99app/], ['keeta', 'Onde comprar', /keeta/], ['onde pedir', 'Onde comprar', /index\.html#onde-pedir$/],
     ['alergia', 'Perguntas frequentes', /suporte\.html#ingredientes$/], ['preço', 'Perguntas frequentes', /suporte\.html#precos$/],
     ['telefone', 'Atendimento', /^tel:/], ['e-mail', 'Atendimento', /^mailto:/], ['endereço', 'Atendimento', /maps|#endereco/], ['whatsapp', 'Atendimento', /wa\.me/],
   ];
@@ -828,6 +868,7 @@ teste('atacado: sabores, quantidades, total e remoção', async ({ page }) => {
 
 teste('atacado: escolher um perfil preenche o formulário', async ({ page }) => {
   await ir(page, 'pages/atacado.html');
+  await page.click('[data-seg="1"]'); // V2.3.0: o público é escolhido no seletor e o botão do palco preenche o perfil
   await page.click('[data-escolhe-perfil="restaurante"]');
   assert.equal(await page.inputValue('#perfil'), 'restaurante');
 });
@@ -967,7 +1008,7 @@ const focoAtual = () => {
 
 for (const [vista, opcoes] of [['desktop', {}], ['celular', { viewport: { width: 390, height: 760 } }]]) teste(`teclado (${vista}): foco visível e nunca encoberto, indo e voltando`, async ({ page }) => {
   const achados = [];
-  for (const arquivo of ['index.html', 'pages/cardapio.html', 'pages/sabores/morango.html', 'pages/atacado.html', 'pages/suporte.html', 'pages/sobre.html', 'pages/onde-pedir.html']) {
+  for (const arquivo of ['index.html', 'pages/cardapio.html', 'pages/sabores/morango.html', 'pages/atacado.html', 'pages/suporte.html', 'pages/sobre.html']) {
     await ir(page, arquivo);
     for (const tecla of ['Tab', 'Shift+Tab']) {
       for (let i = 0; i < 140; i++) {

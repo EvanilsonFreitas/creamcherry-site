@@ -100,7 +100,7 @@ module.exports = ({ I, img, VETOR_VAZIO, INFO }) => {
   </sc-if>
   <section class="cantes" aria-labelledby="antes-titulo"><div class="cwrap cantes__grade">
     <div><h2 id="antes-titulo" class="chumor__titulo">Antes de pedir</h2><p>O cardápio do site é informativo. Disponibilidade, valores e prazos são confirmados pela equipe.</p></div>
-    <div class="cantes__lado"><p class="cantes__alerta"><strong>Alergia ou restrição alimentar?</strong> Confirme ingredientes, alergênicos e possibilidade de contato cruzado com a equipe antes de consumir.</p><div class="cantes__acoes"><a class="btn btn--cereja" href="__RAIZ__pages/onde-pedir.html">Ver canais de pedido${I.seta}</a><a class="btn btn--linha" href="__RAIZ__pages/atacado.html">Pedido em quantidade</a></div></div>
+    <div class="cantes__lado"><p class="cantes__alerta"><strong>Alergia ou restrição alimentar?</strong> Confirme ingredientes, alergênicos e possibilidade de contato cruzado com a equipe antes de consumir.</p><div class="cantes__acoes"><a class="btn btn--cereja" href="__RAIZ__index.html#onde-pedir">Ver canais de pedido${I.seta}</a><a class="btn btn--linha" href="__RAIZ__pages/atacado.html">Pedido em quantidade</a></div></div>
   </div></section>
 </div>`;
 

@@ -1206,5 +1206,45 @@
   "altura": 363,
   "webpKB": 21,
   "avifKB": 14
+ },
+ {
+  "origem": "v23/cones-morango.jpg",
+  "arquivo": "images/v23/cones-morango-600",
+  "largura": 600,
+  "altura": 750,
+  "webpKB": 74,
+  "avifKB": 46
+ },
+ {
+  "origem": "v23/cones-morango.jpg",
+  "arquivo": "images/v23/cones-morango-900",
+  "largura": 900,
+  "altura": 1125,
+  "webpKB": 143,
+  "avifKB": 89
+ },
+ {
+  "origem": "v23/cones-morango.jpg",
+  "arquivo": "images/v23/cones-morango-1200",
+  "largura": 1200,
+  "altura": 1500,
+  "webpKB": 237,
+  "avifKB": 146
+ },
+ {
+  "origem": "editorial/editorial-taca-tres-sabores.png",
+  "arquivo": "images/v23/taca-tres-sabores-800",
+  "largura": 800,
+  "altura": 533,
+  "webpKB": 120,
+  "avifKB": 37
+ },
+ {
+  "origem": "editorial/editorial-taca-tres-sabores.png",
+  "arquivo": "images/v23/taca-tres-sabores-1200",
+  "largura": 1200,
+  "altura": 800,
+  "webpKB": 286,
+  "avifKB": 69
  }
 ]

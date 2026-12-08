@@ -90,7 +90,6 @@ const faq = (itens, { aberto = -1 } = {}) => `<div class="faq">${itens.map((q, i
 /* ─────────────── Estrutura da página ─────────────── */
 const NAVEGACAO = [
   { id: 'cardapio', nome: 'Cardápio', href: 'pages/cardapio.html' },
-  { id: 'onde-pedir', nome: 'Onde pedir', href: 'pages/onde-pedir.html' },
   { id: 'sobre', nome: 'Sobre', href: 'pages/sobre.html' },
   { id: 'atacado', nome: 'Atacado', href: 'pages/atacado.html' },
   { id: 'suporte', nome: 'Ajuda', href: 'pages/suporte.html' },
@@ -123,7 +122,7 @@ const trilha = (ctx, itens) => `<nav class="trilha wrap" aria-label="Você está
   i === itens.length - 1 ? `<li><span aria-current="page">${esc(it.nome)}</span></li>` : `<li><a href="${ctx.r}${it.arquivo}">${esc(it.nome)}</a></li>`).join('')}</ol></nav>`;
 
 // Busca global: a interface está em todas as páginas; o índice só é baixado quando ela é aberta.
-const ATALHOS_BUSCA = [['pages/cardapio.html', 'Cardápio'], ['pages/onde-pedir.html', 'Onde pedir'], ['pages/atacado.html', 'Atacado'], ['pages/suporte.html', 'Central de ajuda']];
+const ATALHOS_BUSCA = [['pages/cardapio.html', 'Cardápio'], ['index.html#onde-pedir', 'Canais de pedido'], ['pages/atacado.html', 'Atacado'], ['pages/suporte.html', 'Central de ajuda']];
 const dialogoBusca = ({ r, versao }) => `<dialog class="busca-global" id="busca-global" aria-labelledby="busca-global-titulo" data-raiz="${r}" data-indice="${r}js/busca-indice.json?v=${versao}">
   <div class="busca-global__caixa">
     <div class="busca-global__topo"><h2 id="busca-global-titulo">Buscar no site</h2><button type="button" class="busca-global__fecha" data-fecha-busca><span class="so-leitor">Fechar busca</span>${icone('fechar')}</button></div>
@@ -186,7 +185,7 @@ ${pg.semIndexar ? '<meta name="robots" content="noindex">' : `<link rel="canonic
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <aside class="aviso-topo" aria-label="Informações da CreamCherry">
   <p class="aviso-topo__ponta">Sorvetes, gelattos e açaí</p>
-  <p><a href="${r}pages/onde-pedir.html">Peça na Keeta, no 99Food ou no WhatsApp</a></p>
+  <p><a href="${r}index.html#onde-pedir">Peça na Keeta, no 99Food ou no WhatsApp</a></p>
   <p class="aviso-topo__ponta">${contato.cidade} · <a href="tel:+${CONFIG.whatsapp}">${CONFIG.telefone}</a></p>
 </aside>
 <header class="cabecalho" data-cabecalho>
@@ -196,7 +195,7 @@ ${pg.semIndexar ? '<meta name="robots" content="noindex">' : `<link rel="canonic
     <div class="cabecalho__acoes">
       <button type="button" class="cabecalho__busca" data-abre-busca aria-haspopup="dialog" aria-expanded="false" aria-controls="busca-global"><span class="so-leitor">Buscar no site</span>${icone('busca')}</button>
       <button type="button" class="cabecalho__carrinho" data-abre-carrinho aria-haspopup="dialog" aria-label="Abrir lista, vazia">${LOJA.I.sacola}<span class="cabecalho__contador" hidden>0</span></button>
-      <a class="btn btn--cereja cabecalho__pedir" href="${r}pages/onde-pedir.html">Pedir agora${icone('seta')}</a>
+      <a class="btn btn--cereja cabecalho__pedir" href="${r}index.html#onde-pedir">Pedir agora${icone('seta')}</a>
       <button type="button" class="abre-menu" data-abre-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="so-leitor">Abrir menu</span>${icone('menu')}</button>
     </div>
   </div>
@@ -208,7 +207,7 @@ ${pg.semIndexar ? '<meta name="robots" content="noindex">' : `<link rel="canonic
   </div>
   <div class="menu__rolagem">
     <nav aria-label="Menu principal"><ul>${[{ id: 'inicio', nome: 'Início', href: 'index.html' }, ...NAVEGACAO].map(n => `<li><a href="${r}${n.href}"${pg.nav === n.id ? ' aria-current="page"' : ''}>${n.nome}${icone('seta')}</a></li>`).join('')}</ul></nav>
-    <div class="botoes"><a class="btn btn--cereja btn--bloco" href="${r}pages/onde-pedir.html">Pedir agora</a><a class="btn btn--linha btn--bloco" style="--b-fg:var(--creme);--b-borda:var(--creme)" href="${esc(wa(MSG_PEDIDO))}" ${EXT}>Falar no WhatsApp${aviso_nova_aba}</a></div>
+    <div class="botoes"><a class="btn btn--cereja btn--bloco" href="${r}index.html#onde-pedir">Pedir agora</a><a class="btn btn--linha btn--bloco" style="--b-fg:var(--creme);--b-borda:var(--creme)" href="${esc(wa(MSG_PEDIDO))}" ${EXT}>Falar no WhatsApp${aviso_nova_aba}</a></div>
     <p class="menu__contato">${contato.rua}<br>${contato.bairro}, ${contato.cidade}<br>${CONFIG.telefone}</p>
   </div>
 </dialog>
@@ -220,11 +219,11 @@ ${pg.conteudo}
   <div class="wrap">
     <div class="rodape__chamada">
       <p>Já escolheu o seu sabor?</p>
-      <div class="botoes"><a class="btn btn--branco" href="${r}pages/cardapio.html">Ver o cardápio${icone('seta')}</a><a class="btn btn--linha" href="${r}pages/onde-pedir.html">Ver onde pedir</a></div>
+      <div class="botoes"><a class="btn btn--branco" href="${r}pages/cardapio.html">Ver o cardápio${icone('seta')}</a><a class="btn btn--linha" href="${r}index.html#onde-pedir">Como pedir</a></div>
     </div>
     <div class="rodape__grade">
       <div class="rodape__marca">${logo(r, 'branco', 'CreamCherry', ' loading="lazy"')}<p>Sorvetes, açaí e sobremesas geladas em São Paulo.</p></div>
-      <nav aria-labelledby="r-explorar"><h2 id="r-explorar">Explorar</h2><ul><li><a href="${r}pages/cardapio.html">Cardápio</a></li><li><a href="${r}pages/onde-pedir.html">Onde pedir</a></li><li><a href="${r}pages/sobre.html">Sobre a CreamCherry</a></li></ul></nav>
+      <nav aria-labelledby="r-explorar"><h2 id="r-explorar">Explorar</h2><ul><li><a href="${r}pages/cardapio.html">Cardápio</a></li><li><a href="${r}pages/sobre.html">Sobre a CreamCherry</a></li></ul></nav>
       <nav aria-labelledby="r-empresas"><h2 id="r-empresas">Empresas</h2><ul><li><a href="${r}pages/atacado.html">Atacado e encomendas</a></li></ul></nav>
       <nav aria-labelledby="r-ajuda"><h2 id="r-ajuda">Atendimento</h2><ul><li><a href="${r}pages/suporte.html">Central de ajuda</a></li><li><a href="${r}pages/suporte.html#contato">Fale conosco</a></li><li><a href="${r}pages/privacidade.html">Privacidade</a></li></ul></nav>
       <div class="rodape__contato"><h2>Contato</h2><address>${contato.rua}<br>${contato.bairro}, ${contato.cidade} · ${contato.uf}<br><a href="tel:+${CONFIG.whatsapp}">${CONFIG.telefone}</a><br><a href="mailto:${CONFIG.email}">${CONFIG.email}</a></address>

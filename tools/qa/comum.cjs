@@ -14,7 +14,7 @@ const BASE = `http://127.0.0.1:${PORTA}`;
 const config = require(path.join(ROOT, 'js/config.js'));
 const API = new URL(config.api).host;
 
-const PAGINAS = ['index.html', ...['pages', 'pages/sabores'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.html')).map(f => `${d}/${f}`)), '404.html'];
+const PAGINAS = ['index.html', ...['pages', 'pages/sabores'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.html')).map(f => `${d}/${f}`)).filter(f => f !== 'pages/onde-pedir.html'), '404.html']; // V2.3.0: onde-pedir.html só encaminha para a Home
 
 const NAVEGADORES = {
   chromium: () => chromium.launch({ channel: 'chrome' }),

@@ -11,6 +11,17 @@ const listar = dir => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWit
 const paginas = [...listar('.'), ...listar('pages'), ...listar('pages/sabores')];
 const erros = [];
 const falha = (arquivo, msg) => erros.push(`${arquivo}: ${msg}`);
+// V2.3.0: endereços antigos que só encaminham (sem conteúdo próprio, fora do sitemap e com noindex).
+const ENCAMINHAMENTOS = { 'pages/onde-pedir.html': '../index.html#onde-pedir' };
+for (const [arq, destino] of Object.entries(ENCAMINHAMENTOS)) {
+  const i = paginas.indexOf(arq);
+  if (i < 0) continue;
+  paginas.splice(i, 1);
+  const h = fs.readFileSync(path.join(root, arq), 'utf8');
+  if (!/<meta name="robots" content="noindex/.test(h)) falha(arq, 'encaminhamento sem noindex');
+  if (!h.includes(`url=${destino}"`) || !h.includes(`href="${destino}"`)) falha(arq, 'encaminhamento sem destino ' + destino);
+  if (/<(script|form|iframe)/.test(h)) falha(arq, 'encaminhamento com conteúdo ativo');
+}
 
 // Termos que não podem aparecer na interface pública (pendências internas e afirmações não comprovadas).
 const PROIBIDOS = [
