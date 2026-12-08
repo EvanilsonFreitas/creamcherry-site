@@ -857,3 +857,23 @@
   .sb-hero__lead { max-width: min(40rem, 46vw); font-size: 1.0625rem; }
   .at-hero__indice a { min-height: 4.25rem; padding-block: .5rem; }
 }
+/* V2.3.4: Sabores populares na largura da hero da Home (token --largura-heroi, centralizado como ela). A janela do
+   carrossel vai de borda a borda da hero; as setas ficam dentro dela, e o primeiro sabor começa inteiro, depois da seta.
+   O cabeçalho da seção mantém o mesmo recuo em relação à janela. Cards, fotos, espaçamentos e "+" não mudam. */
+.car--p1 { left: calc((100cqw - var(--largura-heroi)) / 2); width: var(--largura-heroi); }
+.cab--p1 { left: calc((100cqw - var(--largura-heroi)) / 2 + 35 * var(--r)); right: calc((100cqw - var(--largura-heroi)) / 2 + 35 * var(--r)); }
+/* --p1-limite (js/loja.js): o último passo para com o último sabor na mesma folga do início, sem vazio no fim. */
+.car--p1 .car__faixa { transform: translateX(max(calc((72 - 264 * var(--i, 0)) * var(--r)), var(--p1-limite, -100000px))); }
+/* As setas ficam na altura do meio do card, abaixo do "+" em qualquer momento, inclusive durante a entrada por rolagem
+   (o card sobe 48 px) e com o tamanho mínimo de 32 px do "+"; a área de toque delas nunca o cobre. */
+.car--p1 .seta-red { top: max(calc(121 * var(--r)), calc(24 * var(--r) + 90px)); }
+.car--p1 .seta-red--esq { left: calc(12 * var(--r)); }
+.car--p1 .seta-red--dir { right: calc(12 * var(--r)); }
+@container (max-width: 899px) {
+  .car--p1 { left: auto; width: var(--largura-heroi); margin-inline: auto; }
+  .cab--p1 { margin-inline: calc((100cqw - var(--largura-heroi)) / 2 + 10px); }
+  .car--p1 .car__faixa { transform: translateX(max(calc(30px - 195px * var(--i, 0)), var(--p1-limite, -100000px))); }
+  .car--p1 .seta-red { top: 106px; }
+  .car--p1 .seta-red--esq { left: 6px; }
+  .car--p1 .seta-red--dir { right: 6px; }
+}

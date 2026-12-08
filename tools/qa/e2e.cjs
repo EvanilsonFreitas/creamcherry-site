@@ -597,6 +597,30 @@ teste('toque (V2.3.2): Sabores populares e Produtos favoritos deslizam com o ded
   await page.locator('.p2 li:not([inert]) [data-loja-produto]').first().tap();
   await ate(async () => (await page.locator('.cfg.aberta').count()) === 1, 'o "+" de Produtos favoritos não abriu a montagem no toque');
 }, { ...movel, hasTouch: true, isMobile: true, somente: 'chromium' });
+teste('sabores populares (V2.3.4): janela na largura da hero da Home, primeiro e último sabor inteiros, "+" livres', async ({ page }) => {
+  for (const [largura, altura] of [[1920, 1080], [1366, 768], [1024, 768], [768, 1024], [390, 844], [320, 640]]) {
+    await page.setViewportSize({ width: largura, height: altura });
+    await ir(page, 'index.html');
+    await page.evaluate(() => document.querySelector('#car-sabores').scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(500);
+    const medir = () => page.evaluate(() => {
+      const R = e => e.getBoundingClientRect(), jan = R(document.querySelector('#car-sabores .car__janela')), hero = R(document.querySelector('.heroi__painel'));
+      const cards = [...document.querySelectorAll('#car-sabores .sabor')].map(R), dentro = r => r.left >= jan.left - .5 && r.right <= jan.right + .5;
+      const cobertos = [...document.querySelectorAll('#car-sabores .mais')].filter(m => { const r = R(m); if (r.left < jan.left || r.right > jan.right) return false; return [[.5, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8]].some(([x, y]) => { const e = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return !e || !(e === m || m.contains(e)); }); }).length;
+      return { esq: jan.left - hero.left, dir: jan.right - hero.right, primeiro: dentro(cards[0]), ultimo: dentro(cards[cards.length - 1]), cobertos };
+    });
+    const onde = `${largura}×${altura}`, m0 = await medir();
+    assert.ok(Math.abs(m0.esq) < 1 && Math.abs(m0.dir) < 1, `${onde}: janela fora das bordas da hero (${m0.esq.toFixed(1)} / ${m0.dir.toFixed(1)})`);
+    assert.ok(m0.primeiro, onde + ': o primeiro sabor deveria aparecer inteiro');
+    assert.equal(m0.cobertos, 0, onde + ': "+" encoberto no início');
+    const prox = page.locator('[data-car-prox="car-sabores"]');
+    for (let k = 0; k < 20 && !(await prox.isDisabled()); k++) await prox.click();
+    await page.mouse.move(1, 1); await page.waitForTimeout(600);
+    const m1 = await medir();
+    assert.ok(m1.ultimo, onde + ': o último sabor deveria aparecer inteiro no fim');
+    assert.equal(m1.cobertos, 0, onde + ': "+" encoberto no fim');
+  }
+});
 teste('produtos favoritos: açaí e milkshake abrem a montagem no toque', async ({ page }) => {
   await ir(page, 'index.html');
   await page.locator('.p2 li:not([inert]) [data-loja-produto="acai_power"]').first().tap();

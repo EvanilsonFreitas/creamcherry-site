@@ -235,7 +235,9 @@
   // Sabores populares: carrossel por posições. O arraste acompanha o dedo e, ao soltar, vai à posição mais próxima.
   document.querySelectorAll('[data-car]').forEach(car => {
     if (car.hasAttribute('data-car-loop')) return carrosselLoop(car);
-    const max = +car.getAttribute('data-car-max') || 0;
+    // Limite das setas pela geometria real (V2.3.4): o último sabor precisa caber inteiro, com a mesma folga do início.
+    // O valor do HTML (data-car-max) fica como reserva até a primeira medida.
+    let max = +car.getAttribute('data-car-max') || 0;
     const botoes = { ant: document.querySelectorAll(`[data-car-ant="${car.id}"]`), prox: document.querySelectorAll(`[data-car-prox="${car.id}"]`) };
     const faixa = car.querySelector('.car__faixa'), janela = car.querySelector('.car__janela');
     let i = 0;
@@ -247,6 +249,23 @@
     };
     botoes.ant.forEach(b => b.addEventListener('click', () => { i = Math.max(0, i - 1); mostrar(); }));
     botoes.prox.forEach(b => b.addEventListener('click', () => { i = Math.min(max, i + 1); mostrar(); }));
+    const medirLimite = () => {
+      const itens = faixa.children, ult = itens[itens.length - 1];
+      if (!janela || !ult || itens.length < 2) return;
+      const passo = itens[1].offsetLeft - itens[0].offsetLeft;
+      car.classList.add('car--arrastando'); // sem transição durante a leitura
+      car.style.setProperty('--i', 0);
+      const t = getComputedStyle(faixa).transform, inicio = t && t !== 'none' ? new DOMMatrixReadOnly(t).m41 : 0;
+      const fim = ult.offsetLeft + ult.offsetWidth + 2 * inicio - janela.clientWidth;
+      car.style.setProperty('--p1-limite', Math.min(inicio, janela.clientWidth - inicio - ult.offsetLeft - ult.offsetWidth).toFixed(1) + 'px');
+      max = passo > 0 ? Math.max(0, Math.ceil(fim / passo - .02)) : 0;
+      i = Math.min(i, max);
+      mostrar();
+      requestAnimationFrame(() => requestAnimationFrame(() => car.classList.remove('car--arrastando')));
+    };
+    let quadroLimite;
+    addEventListener('resize', () => { cancelAnimationFrame(quadroLimite); quadroLimite = requestAnimationFrame(medirLimite); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirLimite);
     if (janela && faixa) {
       const passo = () => { const a = faixa.children[0], b = faixa.children[1]; return a && b ? b.offsetLeft - a.offsetLeft : 200; };
       arrastavel(janela, {
@@ -268,6 +287,7 @@
       });
     }
     mostrar();
+    medirLimite();
   });
 
   /* ───── Produtos favoritos (V2.3.2): faixa em movimento linear contínuo ─────
