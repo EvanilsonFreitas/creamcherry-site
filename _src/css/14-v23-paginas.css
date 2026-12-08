@@ -816,3 +816,5 @@
   .v23-fav__cel .car-pausa svg { width: 40%; height: 40%; }
   .v23-fav__cel .car-pausa[aria-pressed="true"] { background: var(--rosa); }
 }
+/* V2.3.1: com JavaScript, o deslocamento do carrossel de favoritos vem da posição real das formas (js/loja.js). */
+.v23-fav .car--p2.car--medido .car__faixa { transform: translateX(var(--desloc, 0px)); }

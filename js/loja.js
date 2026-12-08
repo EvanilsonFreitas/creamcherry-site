@@ -236,21 +236,51 @@
     let i = INI, relogioId = 0, toque = null, arrastou = false, retoma = 0;
     const norm = k => { while (k >= INI + N) k -= N; while (k < INI) k += N; return k; };
     const pausado = () => est.pedida || est.hover || est.foco || est.toque || !est.visivel || reduz.matches || document.hidden;
-    const pintar = anim => {
-      car.classList.toggle('car--sem-transicao', !anim);
+    // Formas fora da janela ficam inert (fora do Tab e da leitura), pela geometria real, em qualquer largura.
+    // d: passos que a faixa ainda vai andar; as formas que vão entrar na janela já ficam ativas.
+    const marcar = (d = 0) => {
+      const jan = janela.getBoundingClientRect();
+      const vis = itens.map(li => { const r = li.getBoundingClientRect(); return r.right > jan.left && r.left < jan.right; });
+      const idx = vis.map((v, k) => (v ? k : -1)).filter(k => k >= 0);
+      if (idx.length && d > 0) for (let k = 1; k <= d; k++) vis[Math.min(itens.length - 1, idx[idx.length - 1] + k)] = true;
+      if (idx.length && d < 0) for (let k = 1; k <= -d; k++) vis[Math.max(0, idx[0] - k)] = true;
+      itens.forEach((li, k) => { li.inert = !vis[k]; if (vis[k]) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true'); });
+    };
+    // Deslocamento pela posição real de cada forma (elas têm larguras diferentes): cada passo leva a forma seguinte
+    // exatamente ao lugar da anterior, e cinco passos somam o comprimento real de uma volta, sem salto no loop.
+    // A base é a posição que o CSS da V2.2.0 dá à primeira forma; recalculada quando a largura muda.
+    let base = 0, offs = [];
+    const aplicar = () => { if (offs.length) car.style.setProperty('--desloc', (base - (offs[i] - offs[0])).toFixed(2) + 'px'); };
+    const medir = () => {
+      car.classList.add('car--sem-transicao');
+      car.classList.remove('car--medido');
+      car.style.setProperty('--i', 0);
+      const t = getComputedStyle(faixa).transform;
+      base = t && t !== 'none' ? new DOMMatrixReadOnly(t).m41 : 0;
+      offs = itens.map(li => li.offsetLeft);
       car.style.setProperty('--i', i);
-      itens.forEach((li, k) => { const dentro = k >= i - 1 && k <= i + 4; li.inert = !dentro; if (dentro) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true'); });
+      aplicar();
+      car.classList.add('car--medido');
+      marcar();
+      requestAnimationFrame(() => requestAnimationFrame(() => car.classList.remove('car--sem-transicao')));
+    };
+    const pintar = (anim, d = 0) => {
+      car.classList.toggle('car--sem-transicao', !anim);
+      if (anim) marcar(d);
+      car.style.setProperty('--i', i);
+      aplicar();
+      if (!anim) marcar();
     };
     const relogio = () => { clearInterval(relogioId); relogioId = setInterval(() => { if (!pausado()) ir(1, false); }, PASSO); };
     const ir = (d, manual) => {
       faixa.setAttribute('aria-live', manual ? 'polite' : 'off');
-      if (reduz.matches) { i = norm(i + d); pintar(false); } else { i += d; pintar(true); }
+      if (reduz.matches) { i = norm(i + d); pintar(false); } else { i += d; pintar(true, d); }
       if (manual) relogio();
     };
     faixa.addEventListener('transitionend', e => {
       if (e.target !== faixa) return;
       const n = norm(i);
-      if (n === i) return;
+      if (n === i) { marcar(); return; }
       i = n; pintar(false);
       requestAnimationFrame(() => requestAnimationFrame(() => car.classList.remove('car--sem-transicao')));
     });
@@ -261,14 +291,22 @@
       b.setAttribute('aria-pressed', String(est.pedida));
       b.setAttribute('aria-label', est.pedida ? 'Retomar a passagem automática dos produtos' : 'Pausar a passagem automática dos produtos');
     });
-    pausas.forEach(b => b.addEventListener('click', () => { est.pedida = !est.pedida; atualizarPausa(); relogio(); }));
+    // Retomar dá um retorno imediato: a próxima forma entra logo, e o ciclo de 4,5 s recomeça a partir dela.
+    pausas.forEach(b => b.addEventListener('click', () => {
+      est.pedida = !est.pedida; atualizarPausa(); relogio();
+      if (!est.pedida) setTimeout(() => { if (!pausado()) { ir(1, false); relogio(); } }, 450);
+    }));
     if (reduz.addEventListener) reduz.addEventListener('change', atualizarPausa);
+    // Hover: só sobre as formas (não sobre a faixa inteira nem sobre as setas e o botão de pausa).
+    faixa.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') est.hover = !!e.target.closest('.forma'); });
+    faixa.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') est.hover = false; });
+    // Foco: só o foco por teclado (:focus-visible) pausa; o foco que fica no botão depois de um clique não pausa.
     for (const alvo of [car, cab].filter(Boolean)) {
-      alvo.addEventListener('mouseenter', () => { est.hover = true; });
-      alvo.addEventListener('mouseleave', () => { est.hover = false; });
-      alvo.addEventListener('focusin', () => { est.foco = true; });
+      alvo.addEventListener('focusin', e => { est.foco = e.target.matches(':focus-visible'); });
       alvo.addEventListener('focusout', e => { if (!e.relatedTarget || !(car.contains(e.relatedTarget) || (cab && cab.contains(e.relatedTarget)))) est.foco = false; });
     }
+    let quadroMedida;
+    addEventListener('resize', () => { cancelAnimationFrame(quadroMedida); quadroMedida = requestAnimationFrame(medir); });
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { est.visivel = es[0].isIntersecting; }, { threshold: .25 }).observe(car);
     // Arrastar e deslizar: só depois de 8 px na horizontal; o clique que encerra um arraste é descartado.
     janela.addEventListener('pointerdown', e => {
@@ -297,8 +335,9 @@
     janela.addEventListener('pointerup', soltar);
     janela.addEventListener('pointercancel', soltar);
     janela.addEventListener('click', e => { if (arrastou) { e.preventDefault(); e.stopPropagation(); } }, true);
-    pintar(false);
-    requestAnimationFrame(() => car.classList.remove('car--sem-transicao'));
+    medir();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+    addEventListener('load', medir);
     atualizarPausa();
     relogio();
   }

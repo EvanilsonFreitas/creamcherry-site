@@ -331,30 +331,64 @@ teste('canais de pedido: só Keeta, 99Food e WhatsApp, sem iFood e sem espaço v
     assert.deepEqual(await page.locator('.amarelo__canais a[data-canal]').evaluateAll(as => as.map(a => a.dataset.canal)), ['keeta', '99food', 'whatsapp'], largura + ': faixa amarela');
   }
 });
-teste('produtos favoritos (V2.3.0): reprodução automática em loop, pausa, setas e formas fora da janela inertes', async ({ page }) => {
+teste('produtos favoritos (V2.3.0/2.3.1): a faixa anda de verdade, em loop, e Play/Pause, setas, hover e teclado se comportam', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' }); // a suíte usa "reduzir movimento" por padrão
   await ir(page, 'index.html');
   const car = page.locator('#car-favoritos');
   await car.scrollIntoViewIfNeeded();
   await page.mouse.move(2, 2);
-  const i = () => car.evaluate(c => +c.style.getPropertyValue('--i'));
-  const i0 = await i();
-  await ate(async () => (await i()) !== i0, 'não avançou sozinho', 7000);
+  // posição real na tela da primeira forma da faixa (não só o estado interno)
+  const x = () => car.evaluate(c => c.querySelector('.car__faixa > li').getBoundingClientRect().left);
+  const mudou = async (antes, ms, msg) => ate(async () => Math.abs((await x()) - antes) > 20, msg, ms);
   assert.equal(await page.locator('#car-favoritos li').count(), 20);
   assert.equal(await page.locator('.v23-fav__cel').isVisible(), false, 'no desktop o controle de pausa fica só no cabeçalho da seção');
   await page.locator('.p2 li:not([inert]) [data-loja-produto="acai_power"]').first().click({ trial: true }); // o "+" não pode estar encoberto
-  assert.ok(await page.locator('#car-favoritos li[inert]').count() >= 10, 'formas fora da janela devem ficar inertes');
-  for (let k = 0; k < 7; k++) { await page.click('[data-car-prox="car-favoritos"]'); await page.waitForTimeout(800); }
-  const n = await i();
-  assert.ok(n >= 5 && n <= 9, 'o índice deveria voltar à faixa do loop: ' + n);
-  const pausa = page.locator('.cab--p2 [data-car-pausa]');
-  await pausa.click();
-  assert.equal(await pausa.getAttribute('aria-pressed'), 'true');
   await page.mouse.move(2, 2);
-  const p0 = await i(); await page.waitForTimeout(5200);
-  assert.equal(await i(), p0, 'a pausa pedida deve se manter');
-  await pausa.click();
+  await mudou(await x(), 6500, 'a faixa não andou sozinha');
+  // várias voltas: o índice volta à faixa do loop e a tela se repete
+  for (let k = 0; k < 7; k++) { await page.click('[data-car-prox="car-favoritos"]'); await page.waitForTimeout(800); }
+  const n = await car.evaluate(c => +c.style.getPropertyValue('--i'));
+  assert.ok(n >= 5 && n <= 9, 'o índice deveria voltar à faixa do loop: ' + n);
+  assert.equal(await page.locator('#car-favoritos li:not([inert])').evaluateAll(l => l.every(li => { const r = li.getBoundingClientRect(), j = li.closest('.car__janela').getBoundingClientRect(); return r.right > j.left && r.left < j.right; })), true, 'só as formas visíveis ficam ativas');
+  // depois de clicar numa seta com o mouse, a reprodução continua (o foco do clique não pausa)
+  await page.mouse.move(2, 2);
+  await mudou(await x(), 6500, 'depois da seta, a faixa parou');
+  const pausa = page.locator('.cab--p2 [data-car-pausa]');
+  await pausa.click(); await page.mouse.move(2, 2);
+  assert.equal(await pausa.getAttribute('aria-pressed'), 'true');
+  assert.ok(await pausa.locator('.car-pausa__play').isVisible(), 'pausado: o botão mostra "reproduzir"');
+  await page.waitForTimeout(900);
+  const p0 = await x(); await page.waitForTimeout(5200);
+  assert.ok(Math.abs((await x()) - p0) < 1, 'a pausa pedida deve se manter');
+  await pausa.click(); await page.mouse.move(2, 2);
   assert.equal(await pausa.getAttribute('aria-pressed'), 'false');
+  assert.ok(await pausa.locator('.car-pausa__pausa').isVisible(), 'rodando: o botão mostra "pausar"');
+  await mudou(p0, 1800, 'ao retomar, a faixa não voltou a andar');
+  // hover sobre uma forma pausa; fora dela, não
+  await page.waitForTimeout(900);
+  const caixa = await page.locator('#car-favoritos li:not([inert])').nth(1).boundingBox();
+  await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+  const h0 = await x(); await page.waitForTimeout(5200);
+  assert.ok(Math.abs((await x()) - h0) < 1, 'o mouse sobre uma forma deve pausar');
+  // foco por teclado pausa
+  await page.mouse.move(2, 2);
+  await page.locator('[data-car-ant="car-favoritos"]').focus();
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
+  await page.waitForTimeout(900);
+  const k0 = await x(); await page.waitForTimeout(5200);
+  assert.ok(Math.abs((await x()) - k0) < 1, 'o foco por teclado deve pausar');
+  // arrastar para a esquerda avança uma forma, sem abrir a montagem
+  await page.evaluate(() => document.activeElement.blur());
+  await car.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+  const j = await page.locator('#car-favoritos .car__janela').boundingBox();
+  const a0 = await car.evaluate(c => +c.style.getPropertyValue('--i'));
+  await page.mouse.move(j.x + j.width * .6, j.y + 6); await page.mouse.down();
+  await page.mouse.move(j.x + j.width * .45, j.y + 8, { steps: 6 }); await page.mouse.move(j.x + j.width * .35, j.y + 8, { steps: 4 }); await page.mouse.up();
+  await page.waitForTimeout(900);
+  const a1 = await car.evaluate(c => +c.style.getPropertyValue('--i'));
+  assert.ok(a1 === a0 + 1 || a1 === a0 - 4, `o arraste deveria avançar uma forma (${a0} → ${a1})`);
+  assert.equal(await page.locator('.cfg.aberta').count(), 0, 'o arraste não pode abrir a montagem');
 });
 teste('produtos favoritos (V2.3.0): com "reduzir movimento", sem reprodução automática', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
