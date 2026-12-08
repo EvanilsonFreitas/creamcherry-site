@@ -246,6 +246,8 @@
 .at-hero__texto { position: relative; z-index: 2; align-self: center; padding-bottom: 3rem; }
 .at-hero__titulo { font-family: var(--fonte-texto); font-weight: 800; font-size: clamp(3rem, .9rem + 5.4vw, 6.4rem); line-height: 1.02; letter-spacing: -.05em; }
 .at-v { display: inline-block; padding: 0 .14em .04em; margin: .03em 0; border: 3px solid var(--tinta); border-radius: .2em; color: var(--tinta); line-height: .98; box-shadow: .06em .07em 0 var(--tinta); }
+/* V2.3.3: a pontuação fica presa à palavra destacada (a vírgula e o ponto nunca abrem uma linha). */
+.at-junto { white-space: nowrap; }
 .at-v--a { background: #FCD301; transform: rotate(-2.5deg); }
 .at-v--b { background: var(--rosa); transform: rotate(1.5deg); }
 .at-v--c { background: var(--gelatto-painel); transform: rotate(-1.2deg); }
@@ -825,3 +827,33 @@
 .car--p1.car--arrastando .car__faixa { transition: none; }
 .car--p1 .car__janela img { -webkit-user-drag: none; }
 .car--arrastando .car__janela { cursor: grabbing; }
+/* V2.3.3: ocupação vertical das heroes de Sobre nós e Atacado no desktop (a partir de 900 px de largura).
+   --alto é a altura que o painel pode ocupar na primeira dobra: a janela menos a faixa superior, o header, a margem
+   de cima e uma folga embaixo (no Sobre, também as camadas da foto que passam da borda). Título, espaçamentos e
+   vitrine usam o menor entre o tamanho homologado (pela largura) e o que cabe nessa altura. O piso de --alto mantém a
+   altura natural e a rolagem em janelas excepcionalmente baixas; no celular e no tablet nada muda. */
+@media (min-width: 900px) {
+  .sb-hero { --alto: max(31rem, 100svh - 14.5rem); }
+  .sb-hero__painel { min-height: min(44rem, var(--alto)); padding-top: min(5rem, var(--alto) * .075); padding-bottom: min(4rem, var(--alto) * .06); }
+  .sb-hero__titulo { font-size: min(clamp(3.5rem, 1rem + 6.8vw, 7.4rem), var(--alto) * .13); }
+  .sb-hero__lead { margin-top: min(2rem, var(--alto) * .035) !important; }
+  .sb-hero__acoes { margin-top: min(2rem, var(--alto) * .035); }
+  .sb-hero__fatos { margin-top: min(3.5rem, var(--alto) * .05) !important; }
+
+  .at-hero { --alto: max(31rem, 100svh - 10.5rem); --topo: min(4.5rem, var(--alto) * .07); --linha: calc(var(--alto) - var(--topo) - 6.75rem); }
+  .at-hero__painel { padding-top: var(--topo); }
+  .at-hero__titulo { font-size: min(clamp(3rem, .9rem + 5.4vw, 6.4rem), var(--alto) * .105); }
+  .at-hero__lead { margin-top: min(1.75rem, var(--alto) * .028) !important; }
+  .at-hero__acoes { margin-top: min(2rem, var(--alto) * .032); column-gap: min(1.75rem, var(--alto) * .025); }
+  .at-hero__texto { padding-bottom: min(3rem, var(--alto) * .04); }
+  .at-hero__vitrine { min-height: min(34rem, var(--linha)); }
+  .at-hero__foto { width: min(94%, var(--linha) * 1.12); }
+  .at-hero__pote { width: min(13rem, var(--linha) * .4); }
+  .at-hero__shake { width: min(6.5rem, var(--linha) * .2); }
+}
+/* Janelas baixas: o parágrafo do Sobre usa um pouco mais de largura (o mesmo texto, em menos linhas) e a faixa dos
+   públicos do Atacado fica mais compacta na vertical. */
+@media (min-width: 900px) and (max-height: 820px) {
+  .sb-hero__lead { max-width: min(40rem, 46vw); font-size: 1.0625rem; }
+  .at-hero__indice a { min-height: 4.25rem; padding-block: .5rem; }
+}

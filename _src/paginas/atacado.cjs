@@ -57,7 +57,7 @@ module.exports = ctx => {
   <div class="at-hero__painel">
     <div class="at-hero__texto">
       <p class="v23-rotulo v23-rotulo--claro">Atacado e encomendas</p>
-      <h1 id="at-titulo" class="at-hero__titulo">Sorvete para <span class="at-v at-v--a">vender</span>, <span class="at-v at-v--b">servir</span> e <span class="at-v at-v--c">celebrar</span>.</h1>
+      <h1 id="at-titulo" class="at-hero__titulo">Sorvete para <span class="at-junto"><span class="at-v at-v--a">vender</span>,</span> <span class="at-v at-v--b">servir</span> e <span class="at-junto"><span class="at-v at-v--c">celebrar</span>.</span></h1>
       <p class="at-hero__lead">Para revenda, restaurantes, buffets, festas e eventos. Conte o que você precisa e a equipe da CreamCherry retorna com as condições para o seu caso.</p>
       <div class="at-hero__acoes"><a class="btn btn--branco btn--grande" href="#solicitacao">Solicitar orçamento${I.seta}</a><a class="at-link-claro" href="${L.esc(L.wa('Olá, CreamCherry! Gostaria de saber sobre atacado e encomendas.'))}" ${L.EXT}>${I.conversa}Prefere conversar? Fale no WhatsApp${L.aviso_nova_aba}</a></div>
     </div>
