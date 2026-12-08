@@ -341,6 +341,8 @@ teste('produtos favoritos (V2.3.0): reprodução automática em loop, pausa, set
   const i0 = await i();
   await ate(async () => (await i()) !== i0, 'não avançou sozinho', 7000);
   assert.equal(await page.locator('#car-favoritos li').count(), 20);
+  assert.equal(await page.locator('.v23-fav__cel').isVisible(), false, 'no desktop o controle de pausa fica só no cabeçalho da seção');
+  await page.locator('.p2 li:not([inert]) [data-loja-produto="acai_power"]').first().click({ trial: true }); // o "+" não pode estar encoberto
   assert.ok(await page.locator('#car-favoritos li[inert]').count() >= 10, 'formas fora da janela devem ficar inertes');
   for (let k = 0; k < 7; k++) { await page.click('[data-car-prox="car-favoritos"]'); await page.waitForTimeout(800); }
   const n = await i();

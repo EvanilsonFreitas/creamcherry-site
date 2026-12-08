@@ -807,3 +807,12 @@
   .sb-chip-cor strong { font-size: .875rem; }
   .sb-chip-cor small { font-size: .6875rem; }
 }
+/* Controle de pausa dos Produtos favoritos: no desktop fica no cabeçalho da seção; no celular, abaixo do carrossel. */
+.v23-fav__cel { display: none; }
+@media (max-width: 899px) {
+  .v23-fav .cab--p2 .car-pausa { display: none; }
+  .v23-fav__cel { display: flex; justify-content: flex-end; padding: .25rem 1.25rem 0; }
+  .v23-fav__cel .car-pausa { display: grid; width: 2.5rem; height: 2.5rem; }
+  .v23-fav__cel .car-pausa svg { width: 40%; height: 40%; }
+  .v23-fav__cel .car-pausa[aria-pressed="true"] { background: var(--rosa); }
+}
